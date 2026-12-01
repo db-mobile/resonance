@@ -206,19 +206,19 @@ describe('SchemaEditor', () => {
 describe('ResponseEditor', () => {
     test('detects the language from the content type', () => {
         const editor = new ResponseEditor(mount());
-        expect(editor.detectLanguageFromContentType('application/json; charset=utf-8').type).toBe('json');
-        expect(editor.detectLanguageFromContentType('text/xml').type).toBe('xml');
-        expect(editor.detectLanguageFromContentType('text/html').type).toBe('html');
-        expect(editor.detectLanguageFromContentType('text/plain').type).toBe('text');
+        expect(editor.detectLanguageFromContentType('application/json; charset=utf-8')).toBe('json');
+        expect(editor.detectLanguageFromContentType('text/xml')).toBe('xml');
+        expect(editor.detectLanguageFromContentType('text/html')).toBe('html');
+        expect(editor.detectLanguageFromContentType('text/plain')).toBe('text');
         expect(editor.detectLanguageFromContentType('application/octet-stream')).toBeNull();
         editor.destroy();
     });
 
     test('sniffs the language from the body when no content type is given', () => {
         const editor = new ResponseEditor(mount());
-        expect(editor.detectLanguage('{"a":1}').type).toBe('json');
-        expect(editor.detectLanguage('<?xml version="1.0"?><a/>').type).toBe('xml');
-        expect(editor.detectLanguage('<!DOCTYPE html><html></html>').type).toBe('html');
+        expect(editor.detectLanguage('{"a":1}')).toBe('json');
+        expect(editor.detectLanguage('<?xml version="1.0"?><a/>')).toBe('xml');
+        expect(editor.detectLanguage('<!DOCTYPE html><html></html>')).toBe('html');
         expect(editor.detectLanguage('plain words')).toBeNull();
         editor.destroy();
     });

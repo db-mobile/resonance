@@ -33,7 +33,7 @@ export class ResponseEditor extends BaseCodeEditor {
 
     /**
      * @param {string} contentType
-     * @returns {object|null}
+     * @returns {string|null}
      */
     detectLanguageFromContentType(contentType) {
         if (!contentType) {return null;}
@@ -43,23 +43,23 @@ export class ResponseEditor extends BaseCodeEditor {
         if (lowerContentType.includes('application/json') ||
             lowerContentType.includes('application/ld+json') ||
             lowerContentType.includes('application/vnd.api+json')) {
-            return { extension: json(), type: 'json' };
+            return 'json';
         }
 
         if (lowerContentType.includes('application/xml') ||
             lowerContentType.includes('text/xml') ||
             lowerContentType.includes('application/rss+xml') ||
             lowerContentType.includes('application/atom+xml')) {
-            return { extension: xml(), type: 'xml' };
+            return 'xml';
         }
 
         if (lowerContentType.includes('text/html') ||
             lowerContentType.includes('application/xhtml+xml')) {
-            return { extension: html(), type: 'html' };
+            return 'html';
         }
 
         if (lowerContentType.includes('text/plain')) {
-            return { type: 'text' };
+            return 'text';
         }
 
         return null;
@@ -67,7 +67,7 @@ export class ResponseEditor extends BaseCodeEditor {
 
     /**
      * @param {string} content
-     * @returns {object|null}
+     * @returns {string|null}
      */
     detectLanguage(content) {
         const trimmed = content.trim();
@@ -75,7 +75,7 @@ export class ResponseEditor extends BaseCodeEditor {
         if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
             try {
                 JSON.parse(trimmed);
-                return { extension: json(), type: 'json' };
+                return 'json';
             } catch {
             }
         }
@@ -83,9 +83,9 @@ export class ResponseEditor extends BaseCodeEditor {
         if (trimmed.startsWith('<?xml') || trimmed.match(/^<[^>]+>/)) {
             if (trimmed.toLowerCase().includes('<!doctype html') ||
                 trimmed.toLowerCase().includes('<html')) {
-                return { extension: html(), type: 'html' };
+                return 'html';
             }
-            return { extension: xml(), type: 'xml' };
+            return 'xml';
         }
 
         return null;
@@ -164,16 +164,8 @@ export class ResponseEditor extends BaseCodeEditor {
             return;
         }
 
-        let detectedLanguage = null;
-        if (contentType) {
-            detectedLanguage = this.detectLanguageFromContentType(contentType);
-        }
-
-        if (!detectedLanguage) {
-            detectedLanguage = this.detectLanguage(content);
-        }
-
-        const languageType = detectedLanguage ? detectedLanguage.type : null;
+        const languageType = this.detectLanguageFromContentType(contentType)
+            ?? this.detectLanguage(content);
         this._updateEditorWithLanguage(content, languageType);
     }
 
