@@ -3,6 +3,7 @@
  * @module services/CollectionService
  */
 
+import { withErrorReporting } from './withErrorReporting.js';
 import {
     flattenRequests,
     topLevelFolders,
@@ -40,20 +41,6 @@ export class CollectionService {
         this.statusDisplay = statusDisplay;
     }
 
-    /**
-     * @param {string} label
-     * @param {function(): Promise<*>} work
-     * @returns {Promise<*>}
-     */
-    async _reporting(label, work) {
-        try {
-            return await work();
-        } catch (error) {
-            this.statusDisplay.update(`${label}: ${error.message}`, null);
-            throw error;
-        }
-    }
-
     /** @returns {Promise<Array<Object>>} */
     async loadCollections() {
         try {
@@ -71,7 +58,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async renameCollection(collectionId, newName) {
-        return this._reporting('Error renaming collection', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error renaming collection', async () => {
             this.statusDisplay.update('Renaming collection...', null);
 
             const updatedCollection = await this.repository.updateMetadata(collectionId, { name: newName });
@@ -188,7 +175,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async createCollection(nameOrOptions) {
-        return this._reporting('Error creating collection', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error creating collection', async () => {
             const options = typeof nameOrOptions === 'string'
                 ? { name: nameOrOptions }
                 : (nameOrOptions || {});
@@ -244,7 +231,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async addRequestToCollection(collectionId, requestData) {
-        return this._reporting('Error adding request', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error adding request', async () => {
             this.statusDisplay.update('Adding new request...', null);
 
             const collection = await this._requireFresh(collectionId);
@@ -454,7 +441,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async renameRequest(collectionId, endpointId, newName) {
-        return this._reporting('Error renaming request', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error renaming request', async () => {
             this.statusDisplay.update('Renaming request...', null);
 
             const collection = await this._requireFresh(collectionId);
@@ -480,7 +467,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async setRequestTags(collectionId, endpointId, tags) {
-        return this._reporting('Error updating request tags', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error updating request tags', async () => {
             const collection = await this._requireFresh(collectionId);
 
             const updated = updateRequest(collection, endpointId, { tags: normalizeTags(tags) });
@@ -500,7 +487,7 @@ export class CollectionService {
      * @returns {Promise<boolean>}
      */
     async deleteRequestFromCollection(collectionId, endpointId) {
-        return this._reporting('Error deleting request', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error deleting request', async () => {
             this.statusDisplay.update('Deleting request...', null);
 
             const collection = await this._requireFresh(collectionId);

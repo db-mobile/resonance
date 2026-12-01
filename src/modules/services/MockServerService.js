@@ -3,6 +3,7 @@
  * @module services/MockServerService
  */
 
+import { withErrorReporting } from './withErrorReporting.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
 
 export class MockServerService {
@@ -24,20 +25,6 @@ export class MockServerService {
      */
     addChangeListener(callback) {
         this._events.add(callback);
-    }
-
-    /**
-     * @param {string} label
-     * @param {function(): Promise<*>} work
-     * @returns {Promise<*>}
-     */
-    async _reporting(label, work) {
-        try {
-            return await work();
-        } catch (error) {
-            this.statusDisplay.update(`${label}: ${error.message}`, null);
-            throw error;
-        }
     }
 
     /** Serialize lifecycle and settings changes against the live server. */
@@ -164,7 +151,7 @@ export class MockServerService {
 
     /** @returns {Promise<Object>} */
     async getSettings() {
-        return this._reporting('Error loading mock server settings', () => this.repository.getSettings());
+        return withErrorReporting(this.statusDisplay, 'Error loading mock server settings', () => this.repository.getSettings());
     }
 
     /**
@@ -176,7 +163,7 @@ export class MockServerService {
     }
 
     async _updateSettings(updates) {
-        return this._reporting('Error updating mock server settings', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error updating mock server settings', async () => {
             const status = await this.getStatus();
             const requiresRestart = status.running && updates.port !== undefined;
 
@@ -203,7 +190,7 @@ export class MockServerService {
     }
 
     async _setEndpointDelay(collectionId, endpointId, delayMs) {
-        return this._reporting('Error setting endpoint delay', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error setting endpoint delay', async () => {
             const errors = this.validateDelay(delayMs);
             if (errors.length > 0) {
                 throw new Error(errors.join(', '));
@@ -228,7 +215,7 @@ export class MockServerService {
     }
 
     async _setCustomResponse(collectionId, endpointId, response) {
-        return this._reporting('Error setting custom response', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error setting custom response', async () => {
             const result = await this.repository.setCustomResponse(collectionId, endpointId, response);
 
             await this._reloadServerSettings();
@@ -261,7 +248,7 @@ export class MockServerService {
     }
 
     async _setCustomStatusCode(collectionId, endpointId, statusCode) {
-        return this._reporting('Error setting custom status code', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error setting custom status code', async () => {
             const result = await this.repository.setCustomStatusCode(collectionId, endpointId, statusCode);
 
             await this._reloadServerSettings();
@@ -288,7 +275,7 @@ export class MockServerService {
      * @returns {Promise<boolean>}
      */
     toggleCollectionEnabled(collectionId) {
-        return this._serialize(() => this._reporting('Error toggling collection', async () => {
+        return this._serialize(() => withErrorReporting(this.statusDisplay, 'Error toggling collection', async () => {
             const previous = await this.repository.getSettings();
             const status = await window.backendAPI.mockServer.status();
             const collections = status.running ? await this.getCollections() : [];
