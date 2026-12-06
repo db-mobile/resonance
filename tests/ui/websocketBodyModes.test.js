@@ -1,7 +1,7 @@
 /* global document */
-import { GraphQLBodyManager } from '../../src/modules/graphqlBodyManager.js';
-import { app } from '../../src/modules/appContext.js';
-import { setRequestMode } from '../../src/modules/requestModeManager.js';
+import { GraphQLBodyManager } from '../../src/modules/graphql/GraphQLBodyManager.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { setRequestMode } from '../../src/modules/request/requestModeManager.js';
 import { requestBarMarkup } from '../helpers/requestBarMarkup.js';
 
 describe('WebSocket text and JSON composer', () => {

@@ -1,0 +1,935 @@
+/**
+ * @fileoverview Postman-style click-build GraphQL query explorer.
+ * @module graphql/GraphQLExplorer
+ */
+
+import { parse, print, visit, parseType, Kind, getNamedType, isObjectType, isScalarType, isEnumType, isRequiredArgument } from 'graphql';
+import { inputKindForType, enumValuesForType, coerceInputValue } from './graphqlTypeUtils.js';
+import { debounce } from '../utils/debounce.js';
+import { el } from '../core/htmlUtils.js';
+
+const PATH_SEP = '.';
+
+const ROOT_SECTIONS = [
+    { label: 'Query', operationType: 'query', getter: 'getQueryType' },
+    { label: 'Mutation', operationType: 'mutation', getter: 'getMutationType' },
+    { label: 'Subscription', operationType: 'subscription', getter: 'getSubscriptionType' }
+];
+
+const DEFAULT_OPERATION_NAMES = { query: 'MyQuery', mutation: 'MyMutation', subscription: 'MySubscription' };
+
+/**
+ * @param {Array} definitions
+ * @param {string} operationType
+ * @param {string|null} operationName
+ * @returns {object|null}
+ */
+function findOperation(definitions, operationType, operationName) {
+    const ops = definitions.filter(def => def.kind === Kind.OPERATION_DEFINITION);
+    if (operationName) {
+        const named = ops.find(
+            op => op.name && op.name.value === operationName && op.operation === operationType
+        );
+        if (named) {
+            return named;
+        }
+    }
+    return ops.find(op => op.operation === operationType) || null;
+}
+
+/**
+ * @param {string} operationType
+ * @returns {object}
+ */
+function createOperation(operationType) {
+    return {
+        kind: Kind.OPERATION_DEFINITION,
+        operation: operationType,
+        name: undefined,
+        variableDefinitions: [],
+        directives: [],
+        selectionSet: { kind: Kind.SELECTION_SET, selections: [] }
+    };
+}
+
+/**
+ * @param {Set<string>} used
+ * @param {string} base
+ * @returns {string}
+ */
+function uniqueName(used, base) {
+    let name = base;
+    let i = 2;
+    while (used.has(name)) {
+        name = base + i;
+        i += 1;
+    }
+    return name;
+}
+
+/**
+ * @param {object} doc
+ * @param {object} created
+ * @param {string|null} preferredName
+ */
+function nameOperations(doc, created, preferredName) {
+    const ops = doc.definitions.filter(def => def.kind === Kind.OPERATION_DEFINITION);
+    const used = new Set(ops.filter(op => op.name).map(op => op.name.value));
+    if (ops.length < 2 && !preferredName) {
+        return;
+    }
+    ops.filter(op => !op.name).forEach(op => {
+        const preferred = op === created && preferredName && !used.has(preferredName) ? preferredName : null;
+        const value = preferred || uniqueName(used, DEFAULT_OPERATION_NAMES[op.operation]);
+        used.add(value);
+        op.name = { kind: Kind.NAME, value };
+    });
+}
+
+/**
+ * @param {object|undefined} selectionSet
+ * @param {string} name
+ * @returns {object|null}
+ */
+function findFieldNode(selectionSet, name) {
+    if (!selectionSet) {
+        return null;
+    }
+    return selectionSet.selections.find(
+        sel => sel.kind === Kind.FIELD && sel.name.value === name
+    ) || null;
+}
+
+/**
+ * @param {string} name
+ * @param {boolean} withSelectionSet
+ * @returns {object}
+ */
+function makeFieldNode(name, withSelectionSet) {
+    const node = {
+        kind: Kind.FIELD,
+        name: { kind: Kind.NAME, value: name },
+        arguments: [],
+        directives: []
+    };
+    if (withSelectionSet) {
+        node.selectionSet = { kind: Kind.SELECTION_SET, selections: [] };
+    }
+    return node;
+}
+
+/**
+ * @param {string} queryText
+ * @returns {object}
+ */
+function parseOrEmpty(queryText) {
+    const trimmed = (queryText || '').trim();
+    if (!trimmed) {
+        return { kind: Kind.DOCUMENT, definitions: [] };
+    }
+    return parse(trimmed);
+}
+
+/**
+ * @param {object|undefined} selectionSet
+ * @param {string[]} path
+ * @returns {boolean}
+ */
+function pathPresent(selectionSet, path) {
+    let current = selectionSet;
+    for (const name of path) {
+        const node = findFieldNode(current, name);
+        if (!node) {
+            return false;
+        }
+        current = node.selectionSet;
+    }
+    return true;
+}
+
+/** @param {object} op */
+function pruneUnusedVariables(op) {
+    if (!op.variableDefinitions || op.variableDefinitions.length === 0) {
+        return;
+    }
+    const used = new Set();
+    visit(op.selectionSet, { Variable(node) { used.add(node.name.value); } });
+    op.variableDefinitions = op.variableDefinitions.filter(def => used.has(def.variable.name.value));
+}
+
+/**
+ * @param {object} selectionSet
+ * @param {string[]} path
+ * @param {boolean} leafIsObject
+ * @param {string[]} leafDefaultFields
+ */
+function addPath(selectionSet, path, leafIsObject, leafDefaultFields) {
+    let current = selectionSet;
+    path.forEach((name, index) => {
+        const isLeaf = index === path.length - 1;
+        let node = findFieldNode(current, name);
+        if (!node) {
+            node = makeFieldNode(name, !isLeaf || leafIsObject);
+            if (isLeaf && leafIsObject && leafDefaultFields.length > 0) {
+                node.selectionSet.selections = leafDefaultFields.map(child => makeFieldNode(child, false));
+            }
+            current.selections = [...current.selections, node];
+        } else if (!isLeaf && !node.selectionSet) {
+            node.selectionSet = { kind: Kind.SELECTION_SET, selections: [] };
+        }
+        current = node.selectionSet;
+    });
+}
+
+/**
+ * @param {object|undefined} selectionSet
+ * @param {string[]} path
+ */
+function removePath(selectionSet, path) {
+    if (!selectionSet || path.length === 0) {
+        return;
+    }
+    const [head, ...rest] = path;
+    const node = findFieldNode(selectionSet, head);
+    if (!node) {
+        return;
+    }
+    if (rest.length === 0) {
+        selectionSet.selections = selectionSet.selections.filter(sel => sel !== node);
+        return;
+    }
+    removePath(node.selectionSet, rest);
+    if (node.selectionSet && node.selectionSet.selections.length === 0) {
+        selectionSet.selections = selectionSet.selections.filter(sel => sel !== node);
+    }
+}
+
+/**
+ * @param {object|undefined} selectionSet
+ * @param {string[]} prefix
+ * @param {Set<string>} out
+ */
+function collectPaths(selectionSet, prefix, out) {
+    if (!selectionSet) {
+        return;
+    }
+    selectionSet.selections.forEach(sel => {
+        if (sel.kind !== Kind.FIELD) {
+            return;
+        }
+        const next = [...prefix, sel.name.value];
+        out.add(next.join(PATH_SEP));
+        collectPaths(sel.selectionSet, next, out);
+    });
+}
+
+/**
+ * @param {object} opts
+ * @param {string} opts.queryText
+ * @param {string} [opts.operationType]
+ * @param {string|null} [opts.operationName]
+ * @param {string[]} opts.path
+ * @param {boolean} [opts.leafIsObject]
+ * @param {string[]} [opts.leafDefaultFields]
+ * @returns {string}
+ */
+export function toggleFieldInQuery({
+    queryText,
+    operationType = 'query',
+    operationName = null,
+    path,
+    leafIsObject = false,
+    leafDefaultFields = []
+}) {
+    const doc = parseOrEmpty(queryText);
+    let op = findOperation(doc.definitions, operationType, operationName);
+    if (!op) {
+        op = createOperation(operationType);
+        doc.definitions = [...doc.definitions, op];
+        nameOperations(doc, op, operationName);
+    }
+    if (pathPresent(op.selectionSet, path)) {
+        removePath(op.selectionSet, path);
+        pruneUnusedVariables(op);
+        if (op.selectionSet.selections.length === 0) {
+            doc.definitions = doc.definitions.filter(def => def !== op);
+        }
+    } else {
+        addPath(op.selectionSet, path, leafIsObject, leafDefaultFields);
+    }
+    return print(doc);
+}
+
+/**
+ * @param {object|undefined} selectionSet
+ * @param {string[]} path
+ * @returns {object|null}
+ */
+function findFieldAtPath(selectionSet, path) {
+    let current = selectionSet;
+    let node = null;
+    for (const name of path) {
+        node = findFieldNode(current, name);
+        if (!node) {
+            return null;
+        }
+        current = node.selectionSet;
+    }
+    return node;
+}
+
+/**
+ * @param {string} value
+ * @returns {string}
+ */
+function capitalize(value) {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * @param {object} doc
+ * @returns {Set<string>}
+ */
+function existingVarNames(doc) {
+    const set = new Set();
+    doc.definitions.forEach(def => {
+        (def.variableDefinitions || []).forEach(variable => set.add(variable.variable.name.value));
+    });
+    return set;
+}
+
+/**
+ * @param {Set<string>} used
+ * @param {string} fieldName
+ * @param {string} argName
+ * @returns {string}
+ */
+function allocVarName(used, fieldName, argName) {
+    return uniqueName(used, used.has(argName) ? fieldName + capitalize(argName) : argName);
+}
+
+/**
+ * @param {string} argName
+ * @param {string} varName
+ * @returns {object}
+ */
+function variableArgument(argName, varName) {
+    return {
+        kind: Kind.ARGUMENT,
+        name: { kind: Kind.NAME, value: argName },
+        value: { kind: Kind.VARIABLE, name: { kind: Kind.NAME, value: varName } }
+    };
+}
+
+/**
+ * @param {string} varName
+ * @param {string} typeString
+ * @returns {object}
+ */
+function variableDefinition(varName, typeString) {
+    return {
+        kind: Kind.VARIABLE_DEFINITION,
+        variable: { kind: Kind.VARIABLE, name: { kind: Kind.NAME, value: varName } },
+        type: parseType(typeString),
+        directives: []
+    };
+}
+
+/**
+ * @param {*} value
+ * @returns {string}
+ */
+function toInputString(value) {
+    if (value === null || value === undefined || value === '') {
+        return '';
+    }
+    if (typeof value === 'object') {
+        return JSON.stringify(value);
+    }
+    return String(value);
+}
+
+/**
+ * @param {string} variablesText
+ * @returns {object}
+ */
+function parseVariables(variablesText) {
+    const trimmed = (variablesText || '').trim();
+    if (!trimmed) {
+        return {};
+    }
+    try {
+        const obj = JSON.parse(trimmed);
+        return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+    } catch (_e) {
+        return {};
+    }
+}
+
+/**
+ * @param {object} vars
+ * @returns {string}
+ */
+function stringifyVariables(vars) {
+    return Object.keys(vars).length === 0 ? '' : JSON.stringify(vars, null, 2);
+}
+
+/**
+ * @param {object} field
+ * @param {string} argName
+ * @returns {string|null}
+ */
+function boundVariableName(field, argName) {
+    const arg = field?.arguments?.find(a => a.name.value === argName);
+    return arg && arg.value.kind === Kind.VARIABLE ? arg.value.name.value : null;
+}
+
+/**
+ * @param {object} opts
+ * @param {string} opts.queryText
+ * @param {string} opts.variablesText
+ * @param {string} [opts.operationType]
+ * @param {string|null} [opts.operationName]
+ * @param {string[]} opts.path
+ * @param {string} opts.argName
+ * @returns {string}
+ */
+export function getArgumentValue({ queryText, variablesText, operationType = 'query', operationName = null, path, argName }) {
+    const trimmed = (queryText || '').trim();
+    if (!trimmed) {
+        return '';
+    }
+    let doc;
+    try {
+        doc = parse(trimmed);
+    } catch (_e) {
+        return '';
+    }
+    const op = findOperation(doc.definitions, operationType, operationName);
+    const field = op ? findFieldAtPath(op.selectionSet, path) : null;
+    const varName = field ? boundVariableName(field, argName) : null;
+    if (!varName) {
+        return '';
+    }
+    return toInputString(parseVariables(variablesText)[varName]);
+}
+
+/**
+ * @param {object} opts
+ * @param {string} opts.queryText
+ * @param {string} opts.variablesText
+ * @param {string} [opts.operationType]
+ * @param {string|null} [opts.operationName]
+ * @param {string[]} opts.path
+ * @param {string} opts.argName
+ * @param {string} opts.argType
+ * @param {boolean} [opts.required]
+ * @param {*} opts.raw
+ * @param {import('graphql').GraphQLSchema|null} [opts.schema]
+ * @returns {{query: string, variables: string}}
+ */
+export function setArgumentValue({ queryText, variablesText, operationType = 'query', operationName = null, path, argName, argType, required = false, raw, schema = null }) {
+    const doc = parseOrEmpty(queryText);
+    const op = findOperation(doc.definitions, operationType, operationName);
+    const field = op ? findFieldAtPath(op.selectionSet, path) : null;
+    if (!field) {
+        return { query: queryText, variables: variablesText };
+    }
+    const vars = parseVariables(variablesText);
+    const empty = typeof raw !== 'boolean' && (typeof raw !== 'string' || raw.trim() === '');
+    let varName = boundVariableName(field, argName);
+
+    if (empty && !required) {
+        field.arguments = (field.arguments || []).filter(a => a.name.value !== argName);
+        pruneUnusedVariables(op);
+        if (varName) {
+            delete vars[varName];
+        }
+        return { query: print(doc), variables: stringifyVariables(vars) };
+    }
+
+    if (!varName) {
+        varName = allocVarName(existingVarNames(doc), field.name.value, argName);
+        field.arguments = [...(field.arguments || []).filter(a => a.name.value !== argName), variableArgument(argName, varName)];
+        op.variableDefinitions = [...(op.variableDefinitions || []), variableDefinition(varName, argType)];
+    }
+    if (empty) {
+        delete vars[varName];
+    } else {
+        vars[varName] = coerceInputValue(raw, argType, schema);
+    }
+    return { query: print(doc), variables: stringifyVariables(vars) };
+}
+
+/**
+ * @param {string} queryText
+ * @param {string} [operationType]
+ * @param {string|null} [operationName]
+ * @returns {Set<string>|null}
+ */
+export function getSelectedPaths(queryText, operationType = 'query', operationName = null) {
+    const trimmed = (queryText || '').trim();
+    if (!trimmed) {
+        return new Set();
+    }
+    let doc;
+    try {
+        doc = parse(trimmed);
+    } catch (_e) {
+        return null;
+    }
+    const op = findOperation(doc.definitions, operationType, operationName);
+    const paths = new Set();
+    if (op) {
+        collectPaths(op.selectionSet, [], paths);
+    }
+    return paths;
+}
+
+export class GraphQLExplorer {
+    /** @param {HTMLElement} railEl */
+    constructor(railEl) {
+        this.railEl = railEl;
+        this.schema = null;
+        this.queryText = '';
+        this.variablesText = '';
+        this.operationName = null;
+        this.onQueryChange = null;
+        this.onVariablesChange = null;
+        this.searchTerm = '';
+        this.treeEl = null;
+        this.noticeEl = null;
+    }
+
+    /**
+     * @param {import('graphql').GraphQLSchema|null} schema
+     * @param {string} queryText
+     * @param {string} variablesText
+     * @param {string|null} operationName
+     * @param {{onQueryChange?: function(string): void, onVariablesChange?: function(string): void}} handlers
+     */
+    render(schema, queryText, variablesText, operationName, { onQueryChange, onVariablesChange } = {}) {
+        this.schema = schema;
+        this.queryText = queryText || '';
+        this.variablesText = variablesText || '';
+        this.operationName = operationName || null;
+        this.onQueryChange = onQueryChange || null;
+        this.onVariablesChange = onVariablesChange || null;
+        this.railEl.innerHTML = '';
+        this.treeEl = null;
+        this.noticeEl = null;
+
+        if (!schema) {
+            this._renderEmpty('Load the schema (Schema button) to browse and build queries.');
+            return;
+        }
+
+        this.railEl.appendChild(this._buildSearch());
+        this.noticeEl = document.createElement('div');
+        this.noticeEl.className = 'graphql-explorer-notice';
+        this.noticeEl.style.display = 'none';
+        this.railEl.appendChild(this.noticeEl);
+
+        this.treeEl = document.createElement('div');
+        this.treeEl.className = 'graphql-explorer-tree';
+        this.railEl.appendChild(this.treeEl);
+
+        this._renderSections();
+        this._applySelectionState();
+    }
+
+    /**
+     * @param {string} queryText
+     * @param {string} [variablesText]
+     */
+    refreshState(queryText, variablesText) {
+        this.queryText = queryText || '';
+        if (variablesText !== undefined) {
+            this.variablesText = variablesText || '';
+        }
+        if (!this.treeEl) {
+            return;
+        }
+        this._applySelectionState();
+    }
+
+    /** @param {string} message */
+    _renderEmpty(message) {
+        const empty = el('div', 'graphql-explorer-empty', message);
+        this.railEl.appendChild(empty);
+    }
+
+    /** @returns {HTMLElement} */
+    _buildSearch() {
+        const input = document.createElement('input');
+        input.type = 'search';
+        input.className = 'entry graphql-explorer-search';
+        input.placeholder = 'Search fields';
+        input.setAttribute('aria-label', 'Search fields');
+        const applyFilter = debounce(() => this._applyFilter(), 150);
+        input.addEventListener('input', () => {
+            this.searchTerm = input.value.trim().toLowerCase();
+            applyFilter();
+        });
+        return input;
+    }
+
+    _renderSections() {
+        ROOT_SECTIONS.forEach(({ label, operationType, getter }) => {
+            const rootType = this.schema[getter]?.();
+            if (!rootType) {
+                return;
+            }
+            const section = el('section', 'graphql-explorer-section');
+            const heading = document.createElement('h4');
+            heading.textContent = label;
+            section.appendChild(heading);
+            const fields = rootType.getFields();
+            Object.keys(fields).forEach(name => {
+                section.appendChild(this._buildFieldRow(fields[name], [name], operationType));
+            });
+            this.treeEl.appendChild(section);
+        });
+    }
+
+    /**
+     * @param {object} field
+     * @param {string[]} path
+     * @param {string} operationType
+     * @returns {HTMLElement}
+     */
+    _buildFieldRow(field, path, operationType) {
+        const namedType = getNamedType(field.type);
+        const isObj = isObjectType(namedType);
+
+        const wrapper = el('div', 'graphql-explorer-item');
+
+        const row = el('div', 'graphql-explorer-node hoverable');
+        row.dataset.path = path.join(PATH_SEP);
+        row.dataset.optype = operationType;
+        row.dataset.name = field.name.toLowerCase();
+
+        const chevron = document.createElement('span');
+        if (isObj) {
+            chevron.className = 'graphql-explorer-toggle icon icon-12 icon-chevron-down';
+        } else {
+            chevron.className = 'graphql-explorer-toggle-spacer';
+        }
+        row.appendChild(chevron);
+
+        const requiredArgs = (field.args || [])
+            .filter(isRequiredArgument)
+            .map(a => ({ name: a.name, type: a.type.toString() }));
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'check';
+        checkbox.addEventListener('change', () => this._onToggle(path, operationType, isObj, wrapper, isObj ? namedType : null, requiredArgs));
+        row.appendChild(checkbox);
+
+        const name = el('span', 'graphql-explorer-name', field.name);
+        row.appendChild(name);
+
+        const type = el('span', 'graphql-explorer-type', field.type.toString());
+        row.appendChild(type);
+
+        const hasArgs = !!(field.args && field.args.length > 0);
+        if (hasArgs) {
+            const argHint = el('span', 'graphql-explorer-arg-tag', 'ARG');
+            argHint.title = 'Takes arguments — check the field to edit them inline.';
+            row.appendChild(argHint);
+        }
+
+        wrapper.appendChild(row);
+
+        if (hasArgs) {
+            const argsEl = el('div', 'graphql-explorer-args');
+            argsEl.style.display = 'none';
+            field.args.forEach(arg => argsEl.appendChild(this._buildArgRow(arg, path, operationType)));
+            wrapper.appendChild(argsEl);
+        }
+
+        if (isObj) {
+            const children = el('div', 'graphql-explorer-children');
+            wrapper.appendChild(children);
+            chevron.addEventListener('click', () => this._toggleExpand(wrapper, namedType, path, operationType));
+        }
+
+        return wrapper;
+    }
+
+    /**
+     * @param {object} arg
+     * @param {string[]} path
+     * @param {string} operationType
+     * @returns {HTMLElement}
+     */
+    _buildArgRow(arg, path, operationType) {
+        const argType = arg.type.toString();
+        const kind = inputKindForType(argType, this.schema);
+
+        const row = el('div', 'graphql-explorer-arg-row');
+        row.dataset.arg = arg.name;
+        row.dataset.argtype = argType;
+        row.dataset.required = String(isRequiredArgument(arg));
+        row.dataset.path = path.join(PATH_SEP);
+        row.dataset.optype = operationType;
+
+        const name = el('span', 'graphql-explorer-arg-name', arg.name);
+        row.appendChild(name);
+
+        const type = el('span', 'graphql-explorer-arg-type', argType);
+        if (isRequiredArgument(arg)) {
+            type.classList.add('is-required');
+            type.title = 'Required';
+        }
+        row.appendChild(type);
+
+        row.appendChild(this._buildArgControl(kind, argType));
+        return row;
+    }
+
+    /**
+     * @param {string} kind
+     * @param {string} argType
+     * @returns {HTMLElement}
+     */
+    _buildArgControl(kind, argType) {
+        if (kind === 'boolean' || kind === 'enum') {
+            const values = kind === 'boolean' ? ['true', 'false'] : enumValuesForType(argType, this.schema);
+            const select = el('select', 'select-base compact graphql-explorer-arg-value');
+            ['', ...values].forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt;
+                o.textContent = opt || '—';
+                select.appendChild(o);
+            });
+            select.addEventListener('change', () => this._onArgChange(select));
+            return select;
+        }
+        const input = document.createElement('input');
+        input.type = kind === 'number' ? 'number' : 'text';
+        input.className = 'entry graphql-explorer-arg-value';
+        if (kind === 'json') {
+            input.placeholder = 'value';
+        }
+        const debounced = debounce(() => this._onArgChange(input), 250);
+        input.addEventListener('input', debounced);
+        return input;
+    }
+
+    /** @param {HTMLElement} control */
+    _onArgChange(control) {
+        const row = control.closest('.graphql-explorer-arg-row');
+        if (!row) {
+            return;
+        }
+        let result;
+        try {
+            result = setArgumentValue({
+                queryText: this.queryText,
+                variablesText: this.variablesText,
+                operationType: row.dataset.optype,
+                operationName: this.operationName,
+                path: row.dataset.path ? row.dataset.path.split(PATH_SEP) : [],
+                argName: row.dataset.arg,
+                argType: row.dataset.argtype,
+                required: row.dataset.required === 'true',
+                raw: control.value,
+                schema: this.schema
+            });
+        } catch (_e) {
+            return;
+        }
+        this._emitChange(result);
+    }
+
+    /** @param {{query: string, variables: string}} result */
+    _emitChange(result) {
+        const queryChanged = result.query !== this.queryText;
+        const variablesChanged = result.variables !== this.variablesText;
+        this.queryText = result.query;
+        this.variablesText = result.variables;
+        if (queryChanged && this.onQueryChange) {
+            this.onQueryChange(result.query);
+        }
+        if (variablesChanged && this.onVariablesChange) {
+            this.onVariablesChange(result.variables);
+        }
+    }
+
+    /**
+     * @param {HTMLElement} wrapper
+     * @param {object} namedType
+     * @param {string[]} path
+     * @param {string} operationType
+     */
+    _toggleExpand(wrapper, namedType, path, operationType) {
+        const children = wrapper.querySelector(':scope > .graphql-explorer-children');
+        if (!children) {
+            return;
+        }
+        if (!wrapper.classList.contains('expanded')) {
+            if (children.childElementCount === 0) {
+                const fields = namedType.getFields();
+                Object.keys(fields).forEach(name => {
+                    children.appendChild(this._buildFieldRow(fields[name], [...path, name], operationType));
+                });
+                this._applySelectionState();
+                this._applyFilter();
+            }
+            wrapper.classList.add('expanded');
+        } else {
+            wrapper.classList.remove('expanded');
+        }
+    }
+
+    /**
+     * @param {string[]} path
+     * @param {string} operationType
+     * @param {boolean} leafIsObject
+     * @param {HTMLElement} wrapper
+     * @param {object|null} leafType
+     * @param {Array<{name: string, type: string}>} [requiredArgs]
+     */
+    _onToggle(path, operationType, leafIsObject, wrapper, leafType, requiredArgs = []) {
+        let query;
+        try {
+            query = toggleFieldInQuery({
+                queryText: this.queryText,
+                operationType,
+                operationName: this.operationName,
+                path,
+                leafIsObject,
+                leafDefaultFields: leafIsObject ? this._defaultScalarFields(leafType) : []
+            });
+        } catch (_e) {
+            return;
+        }
+        const nowChecked = !!getSelectedPaths(query, operationType, this.operationName)?.has(path.join(PATH_SEP));
+        let variables = this.variablesText;
+        if (nowChecked) {
+            requiredArgs.forEach(arg => {
+                const res = setArgumentValue({
+                    queryText: query,
+                    variablesText: variables,
+                    operationType,
+                    operationName: this.operationName,
+                    path,
+                    argName: arg.name,
+                    argType: arg.type,
+                    required: true,
+                    raw: ''
+                });
+                ({ query, variables } = res);
+            });
+        }
+        this._emitChange({ query, variables });
+        this._applySelectionState();
+
+        if (leafIsObject && wrapper && !wrapper.classList.contains('expanded')) {
+            const checkbox = wrapper.querySelector(':scope > .graphql-explorer-node input.check');
+            if (checkbox && checkbox.checked) {
+                wrapper.querySelector(':scope > .graphql-explorer-node .graphql-explorer-toggle')?.click();
+            }
+        }
+    }
+
+    /**
+     * @param {object|null} namedType
+     * @returns {string[]}
+     */
+    _defaultScalarFields(namedType) {
+        if (!namedType || typeof namedType.getFields !== 'function') {
+            return [];
+        }
+        const fields = namedType.getFields();
+        return Object.keys(fields).filter(name => {
+            const field = fields[name];
+            const type = getNamedType(field.type);
+            if (!isScalarType(type) && !isEnumType(type)) {
+                return false;
+            }
+            return !(field.args || []).some(isRequiredArgument);
+        });
+    }
+
+    _applySelectionState() {
+        const byType = {};
+        let parseError = false;
+        ROOT_SECTIONS.forEach(({ operationType }) => {
+            const paths = getSelectedPaths(this.queryText, operationType, this.operationName);
+            if (paths === null) {
+                parseError = true;
+            }
+            byType[operationType] = paths;
+        });
+
+        this._setNotice(parseError
+            ? 'The query has a syntax error — fix it to use the explorer.'
+            : '');
+
+        this.treeEl.querySelectorAll('.graphql-explorer-node').forEach(row => {
+            const checkbox = row.querySelector('input.check');
+            if (!checkbox) {
+                return;
+            }
+            checkbox.disabled = parseError;
+            const paths = byType[row.dataset.optype];
+            const checked = !parseError && !!paths && paths.has(row.dataset.path);
+            checkbox.checked = checked;
+            this._syncArgsForRow(row, checked, parseError);
+        });
+    }
+
+    /**
+     * @param {HTMLElement} row
+     * @param {boolean} checked
+     * @param {boolean} parseError
+     */
+    _syncArgsForRow(row, checked, parseError) {
+        const argsEl = row.parentElement?.querySelector(':scope > .graphql-explorer-args');
+        if (!argsEl) {
+            return;
+        }
+        const show = checked && !parseError;
+        argsEl.style.display = show ? '' : 'none';
+        if (!show) {
+            return;
+        }
+        argsEl.querySelectorAll('.graphql-explorer-arg-row').forEach(argRow => {
+            const control = argRow.querySelector('.graphql-explorer-arg-value');
+            if (!control || control === document.activeElement) {
+                return;
+            }
+            const value = getArgumentValue({
+                queryText: this.queryText,
+                variablesText: this.variablesText,
+                operationType: argRow.dataset.optype,
+                operationName: this.operationName,
+                path: argRow.dataset.path ? argRow.dataset.path.split(PATH_SEP) : [],
+                argName: argRow.dataset.arg
+            });
+            control.value = value;
+        });
+    }
+
+    /** @param {string} message */
+    _setNotice(message) {
+        if (!this.noticeEl) {
+            return;
+        }
+        this.noticeEl.textContent = message;
+        this.noticeEl.style.display = message ? '' : 'none';
+    }
+
+    _applyFilter() {
+        const term = this.searchTerm;
+        this.treeEl.querySelectorAll('.graphql-explorer-item').forEach(item => {
+            const row = item.querySelector(':scope > .graphql-explorer-node');
+            const name = row ? row.dataset.name || '' : '';
+            const match = !term || name.includes(term);
+            item.style.display = match ? '' : 'none';
+        });
+    }
+}

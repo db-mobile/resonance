@@ -3,13 +3,12 @@
  * @module ui/runner/RequestEditorModal
  */
 
-import { app } from '../../appContext.js';
-import { templateLoader } from '../../templateLoader.js';
-import { ScriptEditor } from '../../scriptEditor.bundle.js';
-import { JSONEditor } from '../../jsonEditor.bundle.js';
+import { templateLoader } from '../../core/templateLoader.js';
+import { ScriptEditor } from '../../editors/scriptEditor.bundle.js';
+import { JSONEditor } from '../../editors/jsonEditor.bundle.js';
 import { BaseModal } from '../BaseModal.js';
-import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from '../../utils/requestOverrides.js';
-import { translate } from '../../utils/translate.js';
+import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from './requestOverrides.js';
+import { translate, translateUI } from '../../utils/translate.js';
 
 const TEMPLATE_PATH = './src/templates/runner/runnerPanel.html';
 
@@ -53,7 +52,7 @@ export class RequestEditorModal extends BaseModal {
 
         this.modal = this.mount({
             overlayClass: 'runner-script-modal-overlay',
-            dialogClass: 'modal-dialog modal-dialog--script-editor',
+            dialogClass: 'runner-request-editor-dialog modal-dialog modal-dialog--xl modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
             templateId: 'tpl-runner-script-modal',
             closeOnOverlayClick: false
@@ -87,9 +86,7 @@ export class RequestEditorModal extends BaseModal {
 
         this._attachEventListeners();
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(this.modal);
-        }
+        translateUI(this.modal);
     }
 
     /** @returns {void} */

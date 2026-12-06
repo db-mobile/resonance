@@ -1,6 +1,6 @@
 /* global document */
 import { PreviewRenderer } from '../../src/modules/ui/PreviewRenderer.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 describe('PreviewRenderer XML tree', () => {
     let container;

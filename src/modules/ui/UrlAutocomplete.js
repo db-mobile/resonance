@@ -31,7 +31,7 @@ export class UrlAutocomplete {
         }
 
         this.dropdown = document.createElement('ul');
-        this.dropdown.className = 'url-autocomplete-dropdown';
+        this.dropdown.className = 'url-autocomplete-dropdown menu menu--anchored menu--autocomplete';
         this.dropdown.setAttribute('role', 'listbox');
         wrapper.appendChild(this.dropdown);
     }
@@ -110,7 +110,7 @@ export class UrlAutocomplete {
 
         this.suggestions.forEach((entry, index) => {
             const li = document.createElement('li');
-            li.className = 'url-autocomplete-item';
+            li.className = 'url-autocomplete-item menu-item';
             li.setAttribute('role', 'option');
 
             const method = entry.request.method || 'GET';
@@ -128,7 +128,7 @@ export class UrlAutocomplete {
             urlEl.textContent = url;
 
             const timeEl = document.createElement('span');
-            timeEl.className = 'url-autocomplete-time';
+            timeEl.className = 'url-autocomplete-time caption dim-label';
             timeEl.textContent = time;
 
             li.append(methodEl, urlEl, timeEl);

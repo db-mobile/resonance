@@ -51,6 +51,7 @@
 }
 
 .modal-dialog.alert-dialog .dialog-body {
+  margin: 0;
   padding: 0 var(--space-6) var(--space-5);
   text-align: center;
 }
@@ -91,28 +92,24 @@
   width: 400px;
 }
 
-.modal-dialog--md {
-  width: 560px;
+.modal-dialog--lg {
+  width: 680px;
 }
 
-.modal-dialog--code-snippet,
-.modal-dialog--var-reference,
-.modal-dialog--script-editor,
-.modal-dialog--docs {
+.modal-dialog--xl {
   width: 760px;
 }
 
-.modal-dialog--code-snippet {
-  height: min(560px, 100%);
+.modal-dialog--2xl {
+  width: 920px;
 }
 
-.modal-dialog--import {
-  width: 640px;
+.modal-dialog--3xl {
+  width: 1120px;
 }
 
-.modal-dialog--example-preview {
-  width: 760px;
-  height: min(640px, 100%);
+.modal-dialog--tall {
+  height: min(680px, 100%);
 }
 
 .example-preview-headers {
@@ -124,38 +121,6 @@
 .example-preview-binary {
   margin: 0;
   opacity: var(--dim-opacity);
-}
-
-.modal-dialog--shortcuts {
-  width: 640px;
-  height: min(640px, 100%);
-}
-
-.modal-dialog--curl-import {
-  width: 960px;
-  height: min(760px, 100%);
-}
-
-.modal-dialog--environment-manager,
-.modal-dialog--variable-manager,
-.modal-dialog--cookie-manager {
-  width: 920px;
-  height: min(640px, 100%);
-}
-
-.modal-dialog--settings {
-  width: 920px;
-  height: min(680px, 100%);
-}
-
-.modal-dialog--mock-server {
-  width: 1120px;
-  height: min(760px, 100%);
-}
-
-.modal-dialog--mock-server-response-editor {
-  width: 680px;
-  height: min(680px, 100%);
 }
 
 .modal-dialog--scroll-y {
@@ -214,6 +179,11 @@
   opacity: 1;
 }
 
+.dialog-body {
+  margin: -1px;
+  padding: 1px;
+}
+
 .modal-dialog .dialog-body {
   flex: 1;
   min-height: 0;
@@ -245,21 +215,15 @@
   }
 }
 
-.modal-dialog .dialog-footer--divided {
+.modal-dialog--tall .dialog-footer {
   border-top: 1px solid var(--border-color);
   padding-top: var(--space-4);
 }
 
-.btn-outline {
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--border-color);
-}
-
-.btn-outline:hover {
-  background-color: var(--shade-color);
-}
-
-.confirm-dialog-message {
+.dialog-subtitle {
   opacity: 0.8;
+}
+
+.alert-dialog .dialog-subtitle {
   white-space: pre-line;
 }

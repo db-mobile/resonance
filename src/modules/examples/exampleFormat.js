@@ -3,6 +3,8 @@
  * @module examples/exampleFormat
  */
 
+import { formatBytes } from '../utils/formatBytes.js';
+
 /**
  * @param {Object} example
  * @returns {number}
@@ -14,20 +16,6 @@ export function exampleBodyBytes(example) {
         return Math.max(0, Math.floor((body.length * 3) / 4) - padding);
     }
     return new TextEncoder().encode(body).length;
-}
-
-/**
- * @param {number} bytes
- * @returns {string}
- */
-export function formatBytes(bytes) {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
-    if (bytes < 1024 * 1024) {
-        return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 /**

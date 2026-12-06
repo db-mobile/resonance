@@ -12,13 +12,6 @@
   gap: var(--space-1);
 }
 
-.auth-field-group > label,
-.auth-field-group .form-label {
-  font-size: var(--font-size-caption);
-  font-weight: 700;
-  opacity: var(--dim-opacity);
-}
-
 .oauth2-field-pair {
   display: flex;
   gap: var(--space-3);
@@ -44,9 +37,6 @@
 
 .oauth2-token-info {
   padding: var(--space-3);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
   font-size: var(--font-size-small);
 }
 
@@ -67,7 +57,3 @@
   accent-color: var(--accent-bg-color);
 }
 
-.form-hint {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
-}

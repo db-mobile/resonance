@@ -1,5 +1,5 @@
 /* global document, window */
-import { ThemeManager } from '../../src/modules/themeManager.js';
+import { ThemeManager } from '../../src/modules/settings/ThemeManager.js';
 
 function createManager(systemDark) {
     const manager = Object.create(ThemeManager.prototype);

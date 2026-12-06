@@ -2,9 +2,9 @@
 import fs from 'fs';
 import path from 'path';
 import { SettingsModal } from '../../src/modules/ui/SettingsModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
-import { app } from '../../src/modules/appContext.js';
+import { setTranslator } from '../../src/modules/utils/translate.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { updateSetting } from '../../src/modules/state/settingsCache.js';
 
@@ -45,16 +45,16 @@ describe('SettingsModal dialog behaviour', () => {
         modal?.hide();
         modal = null;
         delete window.backendAPI;
-        delete app.i18n;
+        setTranslator(null);
         document.body.innerHTML = '';
         expect(escapeHandlerCount()).toBe(0);
     });
 
     test('the dialog is labelled by its title and marked modal', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
         await modal.show();
 
-        const dialog = document.querySelector('.modal-dialog--settings');
+        const dialog = document.querySelector('.settings-dialog');
         expect(dialog.getAttribute('role')).toBe('dialog');
         expect(dialog.getAttribute('aria-modal')).toBe('true');
         expect(document.getElementById(dialog.getAttribute('aria-labelledby')).classList.contains('dialog-title')).toBe(true);
@@ -66,19 +66,19 @@ describe('SettingsModal dialog behaviour', () => {
         document.body.appendChild(opener);
         opener.focus();
 
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
         await modal.show();
         expect(document.activeElement).not.toBe(opener);
 
-        document.querySelector('.modal-dialog--settings .dialog-close-btn').click();
+        document.querySelector('.settings-dialog .dialog-close-btn').click();
 
-        expect(document.querySelector('.modal-dialog--settings')).toBeNull();
+        expect(document.querySelector('.settings-dialog')).toBeNull();
         expect(modal.isOpen).toBe(false);
         expect(document.activeElement).toBe(opener);
     });
 
     test('Escape closes only the top-most dialog', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
         await modal.show();
         const top = jest.fn();
         const release = pushEscapeHandler(top);
@@ -87,17 +87,17 @@ describe('SettingsModal dialog behaviour', () => {
 
         expect(top).toHaveBeenCalledTimes(1);
         expect(modal.isOpen).toBe(true);
-        expect(document.querySelector('.modal-dialog--settings')).not.toBeNull();
+        expect(document.querySelector('.settings-dialog')).not.toBeNull();
 
         release();
         pressEscape();
 
         expect(modal.isOpen).toBe(false);
-        expect(document.querySelector('.modal-dialog--settings')).toBeNull();
+        expect(document.querySelector('.settings-dialog')).toBeNull();
     });
 
     test('a click on the overlay closes the dialog', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
         await modal.show();
 
         document.querySelector('.settings-modal-overlay').click();
@@ -107,16 +107,16 @@ describe('SettingsModal dialog behaviour', () => {
     });
 
     test('the proxy test button keeps its translated label', async () => {
-        app.i18n = {
+        setTranslator({
             t: (key) => ({ 'settings.proxy_testing': 'Teste...', 'settings.proxy_test': 'Verbindung testen' }[key] || key)
-        };
+        });
         let finishTest;
         const proxyController = {
             getSettings: jest.fn().mockResolvedValue({}),
             updateSettings: jest.fn().mockResolvedValue(),
             testConnection: jest.fn(() => new Promise(resolve => { finishTest = resolve; }))
         };
-        modal = new SettingsModal(themeManager, null, null, null, proxyController);
+        modal = new SettingsModal({ themeManager, proxyController, backendAPI: window.backendAPI });
         await modal.show();
         const button = document.querySelector('.proxy-test-btn');
 
@@ -134,7 +134,7 @@ describe('SettingsModal dialog behaviour', () => {
             getSettings: jest.fn().mockResolvedValue({}),
             updateSettings: jest.fn().mockRejectedValue(new Error('disk full'))
         };
-        modal = new SettingsModal(themeManager, null, null, null, proxyController);
+        modal = new SettingsModal({ themeManager, proxyController, backendAPI: window.backendAPI });
         await modal.show();
 
         await modal.saveProxySettings(modal.dialog);
@@ -144,7 +144,7 @@ describe('SettingsModal dialog behaviour', () => {
 
     test('a failed setting save is reported', async () => {
         updateSetting.mockRejectedValue(new Error('denied'));
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
         await modal.show();
 
         document.querySelector('input[name="verifySsl"]').dispatchEvent(new Event('change'));
@@ -165,7 +165,7 @@ describe('SettingsModal dialog behaviour', () => {
         });
 
         test('removing a certificate asks for confirmation first', async () => {
-            modal = new SettingsModal(themeManager, null, null, null, null, certificateController);
+            modal = new SettingsModal({ themeManager, certificateController, backendAPI: window.backendAPI });
             await modal.show();
 
             document.querySelector('[data-role="cert-remove"]').click();
@@ -189,7 +189,7 @@ describe('SettingsModal dialog behaviour', () => {
 
         test('a failed certificate save is reported', async () => {
             certificateController.saveItems.mockRejectedValue(new Error('locked'));
-            modal = new SettingsModal(themeManager, null, null, null, null, certificateController);
+            modal = new SettingsModal({ themeManager, certificateController, backendAPI: window.backendAPI });
             await modal.show();
 
             await modal._saveCerts();

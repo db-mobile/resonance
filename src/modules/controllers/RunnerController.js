@@ -3,39 +3,49 @@
  * @module controllers/RunnerController
  */
 
-import { RunnerRepository } from '../storage/RunnerRepository.js';
 import { RunnerService } from '../services/RunnerService.js';
 import { RunnerPanel } from '../ui/RunnerPanel.js';
 import { groupRunnersByCollection } from '../ui/runner/RunnerSelectorMenu.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
-import { StatusDisplayAdapter } from '../interfaces/IStatusDisplay.js';
-import { updateStatusDisplay } from '../statusDisplay.js';
+import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { updateSetting } from '../state/settingsCache.js';
 import { translate, translateCount } from '../utils/translate.js';
-import { resolveRequestLinks } from '../utils/runnerRequestLinks.js';
-import { parseDataFile } from '../utils/dataFile.js';
-import { isAbsolutePath, toCollectionRelativePath } from '../utils/dataFilePath.js';
-import { summarizeRun, reportFileName } from '../utils/runnerReport.js';
-import { RunnerHistoryRepository } from '../storage/RunnerHistoryRepository.js';
+import { resolveRequestLinks } from '../runner/runnerRequestLinks.js';
+import { parseDataFile } from '../runner/dataFile.js';
+import { isAbsolutePath, toCollectionRelativePath } from '../runner/dataFilePath.js';
+import { summarizeRun, reportFileName } from '../runner/runnerReport.js';
 
 export class RunnerController {
     /**
-     * @param {Object} backendAPI
-     * @param {Function} getCollections
-     * @param {Function} [subscribeToCollections]
-     * @param {{requestPipeline?: Object}} [deps]
+     * @param {Object} deps
+     * @param {Object} deps.backendAPI
+     * @param {Object} deps.repository
+     * @param {Object} deps.historyRepository
+     * @param {Object} deps.statusDisplay
+     * @param {Function} deps.getCollections
+     * @param {Function} [deps.subscribeToCollections]
+     * @param {Object} [deps.requestPipeline]
+     * @param {Function} [deps.addHistoryEntry]
      */
-    constructor(backendAPI, getCollections, subscribeToCollections = null, { requestPipeline = null } = {}) {
+    constructor({
+        backendAPI,
+        repository,
+        historyRepository,
+        statusDisplay,
+        getCollections,
+        subscribeToCollections = null,
+        requestPipeline = null,
+        addHistoryEntry = null
+    }) {
         this.backendAPI = backendAPI;
         this.getCollections = getCollections;
         this.subscribeToCollections = subscribeToCollections;
         this._unsubscribeCollections = null;
 
-        const statusDisplay = new StatusDisplayAdapter(updateStatusDisplay);
-        this.repository = RunnerRepository.shared(backendAPI);
-        this.historyRepository = RunnerHistoryRepository.shared(backendAPI);
-        this.service = new RunnerService(this.repository, backendAPI, statusDisplay, { pipeline: requestPipeline });
+        this.repository = repository;
+        this.historyRepository = historyRepository;
+        this.service = new RunnerService(this.repository, backendAPI, statusDisplay, { pipeline: requestPipeline, addHistoryEntry });
 
         this.panel = null;
         this._currentRunnerId = null;

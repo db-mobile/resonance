@@ -1,4 +1,4 @@
-import { GraphQLBodyManager } from '../../src/modules/graphqlBodyManager.js';
+import { GraphQLBodyManager } from '../../src/modules/graphql/GraphQLBodyManager.js';
 
 describe('GraphQL workbench global tools', () => {
     beforeEach(() => {

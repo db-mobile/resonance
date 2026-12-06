@@ -3,19 +3,18 @@
  * @module controllers/WorkspaceTabController
  */
 
-import { app } from '../appContext.js';
 import { getCurrentEndpoint, setCurrentEndpoint } from '../state/currentEndpoint.js';
 import { toast } from '../ui/Toast.js';
 import { flushPendingSaves, registerPendingSave } from '../state/pendingSaves.js';
 import { debounce } from '../utils/debounce.js';
 import { WorkspaceTabEndpointLoaderService } from '../services/WorkspaceTabEndpointLoaderService.js';
-import { handleGraphQLSubscriptionCancel, isSubscriptionActive, clearGraphQLSubscriptionState } from '../graphqlSubscriptionHandler.js';
-import { clearWebSocketState } from '../websocketHandler.js';
-import { clearSseState } from '../sseHandler.js';
-import { clearMqttState } from '../mqttHandler.js';
+import { handleGraphQLSubscriptionCancel, isSubscriptionActive, clearGraphQLSubscriptionState } from '../graphql/graphqlSubscriptionHandler.js';
+import { clearWebSocketState } from '../websocket/websocketHandler.js';
+import { clearSseState } from '../streaming/sseHandler.js';
+import { clearMqttState } from '../mqtt/mqttHandler.js';
 import { MQTT_DEFAULTS } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
-import { clearStreamState } from '../grpcStreamHandler.js';
+import { clearStreamState } from '../grpc/grpcStreamHandler.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
 
 const DEFAULT_GRAPHQL_URL = 'https://countries.trevorblades.com/';
@@ -128,10 +127,12 @@ export class WorkspaceTabController {
      * @param {WorkspaceTabBar} tabBar
      * @param {WorkspaceTabStateManager} stateManager
      * @param {ResponseContainerManager} responseContainerManager
-     * @param {{requestPipeline?: Object, collectionRequests?: Object}} [deps]
+     * @param {{requestPipeline?: Object, collectionRequests?: Object, runnerDeps?: Object, scripts?: Object}} [deps]
      */
-    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null } = {}) {
+    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null, runnerDeps = null, scripts = null } = {}) {
         this.service = service;
+        this.scripts = scripts;
+        this.runnerDeps = runnerDeps;
         this.requestPipeline = requestPipeline;
         this.collectionRequests = collectionRequests;
         this.tabBar = tabBar;
@@ -160,7 +161,8 @@ export class WorkspaceTabController {
             responseContainerManager: this.responseContainerManager,
             tabBar: this.tabBar,
             updateUIForTabType: (tab) => this._updateUIForTabType(tab),
-            restoreTabStateSafely: (tab) => this._restoreTabStateSafely(tab)
+            restoreTabStateSafely: (tab) => this._restoreTabStateSafely(tab),
+            loadScripts: scripts ? (collectionId, endpointId) => scripts.loadScriptsForEndpoint(collectionId, endpointId) : null
         });
 
         this.tabBar.onTabSwitch = (tabId) => this.switchTab(tabId);
@@ -262,8 +264,8 @@ export class WorkspaceTabController {
 
             await this._restoreTabStateSafely(newTab);
 
-            if (app.scriptController) {
-                await app.scriptController.clearScripts();
+            if (this.scripts) {
+                await this.scripts.clearScripts();
             }
 
             return newTab;
@@ -332,12 +334,12 @@ export class WorkspaceTabController {
             }
         }
 
-        const runnerController = new RunnerController(
-            window.backendAPI,
-            () => this.collectionRequests.getCollections(),
-            (listener) => this.collectionRequests.onCollectionsLoaded(listener),
-            { requestPipeline: this.requestPipeline }
-        );
+        const runnerController = new RunnerController({
+            ...this.runnerDeps,
+            getCollections: () => this.collectionRequests.getCollections(),
+            subscribeToCollections: (listener) => this.collectionRequests.onCollectionsLoaded(listener),
+            requestPipeline: this.requestPipeline
+        });
 
         await runnerController.initialize(runnerContainer, preset);
         this.runnerControllers.set(tabId, runnerController);
@@ -450,16 +452,16 @@ export class WorkspaceTabController {
      * @returns {Promise<void>}
      */
     async _syncScriptsForTab(tab) {
-        if (!app.scriptController) {
+        if (!this.scripts) {
             return;
         }
         const { endpoint } = tab;
         if (!endpoint || !endpoint.collectionId || !endpoint.endpointId) {
-            await app.scriptController.clearScripts();
+            await this.scripts.clearScripts();
             return;
         }
-        if (!app.scriptController.isShowingScriptsFor(endpoint.collectionId, endpoint.endpointId)) {
-            await app.scriptController.loadScriptsForEndpoint(endpoint.collectionId, endpoint.endpointId);
+        if (!this.scripts.isShowingScriptsFor(endpoint.collectionId, endpoint.endpointId)) {
+            await this.scripts.loadScriptsForEndpoint(endpoint.collectionId, endpoint.endpointId);
         }
     }
 

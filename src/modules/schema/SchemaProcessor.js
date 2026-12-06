@@ -129,21 +129,11 @@ export class SchemaProcessor {
             return this._generateValueByType(propSchema, propName, currentDepth, generateValue);
         };
 
-        let example;
-
-        if (Array.isArray(schema.type)) {
-            example = generateValue(schema, 'root', depth);
-        } else if (schema.type === 'object' && schema.properties) {
-            example = generateValue(schema, 'root', depth);
-        } else if (schema.properties && !schema.type) {
-            example = generateValue({ ...schema, type: 'object' }, 'root', depth);
-        } else if (schema.type === 'array') {
-            example = generateValue(schema, 'root', depth);
-        } else if (schema.type) {
-            example = generateValue(schema, 'root', depth);
-        } else {
+        if (!schema.type && !schema.properties) {
             return null;
         }
+
+        let example = generateValue(schema, 'root', depth);
         
         if (example === null || example === undefined) {
             example = { 'data': 'example' };

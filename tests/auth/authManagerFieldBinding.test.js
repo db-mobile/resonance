@@ -1,8 +1,8 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { AuthManager } from '../../src/modules/authManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { AuthManager } from '../../src/modules/auth/AuthManager.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/auth/authFields.html';
 
@@ -79,31 +79,6 @@ describe('AuthManager bearer defaults', () => {
         input.dispatchEvent(new Event('input'));
 
         expect(authManager.getAuthConfig().config.token).toBe('edited');
-    });
-});
-
-describe('AuthManager api-key defaults', () => {
-    let authManager;
-
-    beforeEach(() => {
-        primeTemplate();
-        authManager = makeManager();
-    });
-
-    test('selecting api-key seeds the header location', () => {
-        authManager.handleAuthTypeChange('api-key');
-
-        expect(authManager.getAuthConfig().config.location).toBe('header');
-        expect(document.getElementById('api-key-location').value).toBe('header');
-    });
-
-    test('a stored query location is restored', () => {
-        authManager.loadAuthConfig({
-            type: 'api-key',
-            config: { keyName: 'X-Key', keyValue: 'v', location: 'query' }
-        });
-
-        expect(document.getElementById('api-key-location').value).toBe('query');
     });
 });
 

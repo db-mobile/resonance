@@ -1,8 +1,12 @@
+.card,
 .boxed-list {
   background-color: var(--card-bg-color);
-  color: var(--card-fg-color);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow-card);
+}
+
+.boxed-list {
+  color: var(--card-fg-color);
   overflow: hidden;
 }
 

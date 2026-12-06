@@ -1,11 +1,11 @@
 /* global document */
 import { CompletionContext, startCompletion, currentCompletions, completionStatus } from '@codemirror/autocomplete';
 import { EditorState } from '@codemirror/state';
-import { RequestBodyEditor } from '../../src/modules/requestBodyEditor.js';
-import { JSONEditor } from '../../src/modules/jsonEditor.js';
+import { RequestBodyEditor } from '../../src/modules/editors/requestBodyEditor.js';
+import { JSONEditor } from '../../src/modules/editors/jsonEditor.js';
 import { variableCompletionSource, refreshVariablesEffect } from '../../src/modules/editors/variableExtension.js';
 import { VARIABLES_CHANGED_EVENT } from '../../src/modules/variables/VariableContext.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 const ENTRIES = [
     { status: 'resolved', name: 'baseUrl', scope: 'environment', value: 'https://dev', secret: false, envName: 'Dev' },

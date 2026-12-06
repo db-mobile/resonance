@@ -1,6 +1,6 @@
 /* global document */
-import { AuthManager, setOAuthVariableResolver } from '../../src/modules/authManager.js';
-import { api } from '../../src/modules/ipcBridge.js';
+import { AuthManager, setOAuthVariableResolver } from '../../src/modules/auth/AuthManager.js';
+import { api } from '../../src/modules/core/ipcBridge.js';
 import { VariableProcessor } from '../../src/modules/variables/VariableProcessor.js';
 
 describe('OAuth2 token requests resolve {{variables}}', () => {

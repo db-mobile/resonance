@@ -36,12 +36,13 @@ export class CollectionAuthDialog extends BaseModal {
      * @returns {Promise<void>}
      */
     async _createDialog(collection, repository, folder) {
-        const { AuthManager } = await import('../authManager.js');
+        const { AuthManager } = await import('../auth/AuthManager.js');
         const dialog = this.mount({
             overlayClass: 'collection-auth-dialog-overlay',
-            dialogClass: 'collection-auth-dialog modal-dialog modal-dialog--md',
+            dialogClass: 'collection-auth-dialog modal-dialog',
             templatePath: './src/templates/dialogs/collectionAuth.html',
-            templateId: 'tpl-collection-auth-dialog'
+            templateId: 'tpl-collection-auth-dialog',
+            header: { closeId: 'collection-auth-close-btn' }
         });
 
         const titleEl = dialog.querySelector('[data-role="title"]');
@@ -78,9 +79,6 @@ export class CollectionAuthDialog extends BaseModal {
         const fallbackType = folder ? 'inherit' : 'none';
         this.dialogAuth.loadAuthConfig(existing || { type: fallbackType, config: {} });
 
-        dialog.querySelector('#collection-auth-close-btn')?.addEventListener('click', () => {
-            this.onDismiss();
-        });
         dialog.querySelector('#collection-auth-cancel-btn')?.addEventListener('click', () => {
             this.onDismiss();
         });

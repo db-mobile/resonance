@@ -1,8 +1,8 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { AuthManager } from '../../src/modules/authManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { AuthManager } from '../../src/modules/auth/AuthManager.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { textToBase64 } from '../../src/modules/utils/encoding.js';
 
 const TEMPLATE_PATH = './src/templates/auth/authFields.html';

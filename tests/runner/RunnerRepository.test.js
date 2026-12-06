@@ -155,8 +155,4 @@ describe('RunnerRepository', () => {
         expect(backendAPI.collections.runners.save).toHaveBeenCalledTimes(2);
         expect((await repository.getAllByCollection('c1')).map(r => r.name)).toEqual(['Alpha', 'A', 'B']);
     });
-
-    test('RunnerRepository.shared hands every runner tab the same instance', () => {
-        expect(RunnerRepository.shared(backendAPI)).toBe(RunnerRepository.shared(backendAPI));
-    });
 });

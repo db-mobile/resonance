@@ -3,7 +3,6 @@ import { CollectionRepository } from '../../src/modules/storage/CollectionReposi
 import { VariableRepository } from '../../src/modules/storage/VariableRepository.js';
 import { ScriptController } from '../../src/modules/controllers/ScriptController.js';
 import { InlineScriptManager } from '../../src/modules/ui/InlineScriptManager.js';
-import { app } from '../../src/modules/appContext.js';
 
 function setup(count = 100) {
     const raw = [{ collectionId: 'c', collection: { id: 'c', baseUrl: 'https://example.test', defaultHeaders: {} },
@@ -27,8 +26,6 @@ function setup(count = 100) {
     const runner = { collectionId: 'c', requests: raw[0].targets.map(t => ({ collectionId: 'c', endpointId: t.endpointId, name: t.endpointId })), options: {} };
     return { raw, backend, secretStore, pipeline, service, runner };
 }
-
-afterEach(() => { delete app.scriptController; });
 
 test('100 requests use one compact snapshot and hydrate secrets without individual reads', async () => {
     const { backend, secretStore, pipeline, service, runner } = setup();
@@ -60,11 +57,11 @@ test('duplicate queue entries keep independent overrides and each run reads fres
 });
 
 test('captures current scripts before an awaited save changes the displayed request', async () => {
-    const { service, runner } = setup(1);
+    const { service, runner, pipeline } = setup(1);
     const manager = { currentCollectionId: 'c', currentEndpointId: 'e0',
         getCurrentScripts: () => ({ preRequestScript: 'unsaved()', testScript: '' }),
         flushPendingSave: jest.fn(async () => { manager.currentEndpointId = 'other'; }) };
-    app.scriptController = new ScriptController({}, manager, {});
+    pipeline.scripts = new ScriptController({}, manager, {});
     const result = await service.captureRun(runner);
     expect(result.requests[0].preRequestScript).toBe('unsaved()');
     expect(result.requests[0].testScript).toBe('');
@@ -104,14 +101,14 @@ test('multiple collections and missing targets retain queue order and per-entry 
 });
 
 test('an autosave failure retains the active editor scripts without changing persisted scripts', async () => {
-    const { raw, service, runner, backend } = setup(1);
+    const { raw, service, runner, backend, pipeline } = setup(1);
     global.window.backendAPI = { scripts: { save: jest.fn(async () => { throw new Error('disk full'); }) } };
-    const manager = new InlineScriptManager();
+    const manager = new InlineScriptManager(global.window.backendAPI);
     manager.currentCollectionId = 'c'; manager.currentEndpointId = 'e0';
     manager.preRequestEditor = { getContent: () => 'unsaved()' };
     manager.testScriptEditor = { getContent: () => '' };
     manager.scheduleAutoSave();
-    app.scriptController = new ScriptController({}, manager, {});
+    pipeline.scripts = new ScriptController({}, manager, {});
     try {
         const result = await service.captureRun(runner);
         expect(result.requests[0].preRequestScript).toBe('unsaved()');

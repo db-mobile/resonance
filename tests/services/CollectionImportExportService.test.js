@@ -1,6 +1,5 @@
 import { CollectionImportExportService } from '../../src/modules/services/CollectionImportExportService.js';
 import { toast } from '../../src/modules/ui/Toast.js';
-import { app } from '../../src/modules/appContext.js';
 
 jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() }
@@ -47,11 +46,10 @@ describe('CollectionImportExportService', () => {
             statusDisplay: { update: jest.fn() },
             collectionDialogs: { showDocOptionsDialog: jest.fn() },
             curlImportDialog: { show: jest.fn() },
-            refreshCollections: jest.fn().mockResolvedValue(undefined)
+            refreshCollections: jest.fn().mockResolvedValue(undefined),
+            importEnvironment: jest.fn(async (env) => ({ id: 'env1', name: `${env.name} 1` }))
         };
         service = new CollectionImportExportService(deps);
-        delete app.collectionController;
-        delete app.environmentController;
     });
 
     describe('importCollectionFile', () => {
@@ -61,9 +59,6 @@ describe('CollectionImportExportService', () => {
                 storageParentPath: '/store'
             });
             deps.backendAPI.collections.importCollectionFile = jest.fn();
-            app.environmentController = {
-                handleImportEnvironment: jest.fn(async (env) => ({ id: 'env1', name: `${env.name} 1` }))
-            };
         });
 
         test('a collection result refreshes the sidebar, imports bundled environments and toasts', async () => {
@@ -79,7 +74,7 @@ describe('CollectionImportExportService', () => {
 
             expect(deps.backendAPI.collections.importCollectionFile).toHaveBeenCalledWith('/tmp/import.json', '/store');
             expect(deps.refreshCollections).toHaveBeenCalledWith(false);
-            expect(app.environmentController.handleImportEnvironment).toHaveBeenCalledWith({ name: 'Staging', variables: { host: 'x' } });
+            expect(deps.importEnvironment).toHaveBeenCalledWith({ name: 'Staging', variables: { host: 'x' } });
             expect(toast.success).toHaveBeenCalledWith('Imported "Pets" (+1 environment(s), 2 non-HTTP request(s) skipped)');
         });
 
@@ -92,7 +87,7 @@ describe('CollectionImportExportService', () => {
             await expect(service.importCollectionFile()).resolves.toBeNull();
 
             expect(deps.refreshCollections).not.toHaveBeenCalled();
-            expect(app.environmentController.handleImportEnvironment).toHaveBeenCalledWith({ name: 'Dev', variables: { host: 'x' }, secretKeys: ['token'] });
+            expect(deps.importEnvironment).toHaveBeenCalledWith({ name: 'Dev', variables: { host: 'x' }, secretKeys: ['token'] });
             expect(toast.success).toHaveBeenCalledWith('Imported environment "Dev 1"');
         });
 
@@ -104,7 +99,7 @@ describe('CollectionImportExportService', () => {
 
             await service.importCollectionFile();
 
-            expect(app.environmentController.handleImportEnvironment).toHaveBeenCalledTimes(2);
+            expect(deps.importEnvironment).toHaveBeenCalledTimes(2);
             expect(toast.success).toHaveBeenCalledWith('Imported 2 environments');
         });
 

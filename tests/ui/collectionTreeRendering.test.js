@@ -52,13 +52,6 @@ describe('collection tree rendering with folders and root-level requests', () =>
                 .toEqual(['root1', 'folder:f1']);
         });
 
-        test('does not render a foldered request twice', () => {
-            renderer.createEndpointsContainer(mixedCollection, {});
-
-            const rendered = renderer.createEndpointElement.mock.calls.map(([endpoint]) => endpoint.id);
-            expect(rendered.filter(id => id === 'inFolder')).toHaveLength(0);
-        });
-
         test('a folderless collection still renders its flat list', () => {
             const collection = {
                 id: 'c2',

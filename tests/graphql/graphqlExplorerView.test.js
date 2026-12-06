@@ -1,6 +1,6 @@
 /* global document */
 import { buildSchema } from 'graphql';
-import { GraphQLExplorer } from '../../src/modules/graphqlExplorer.js';
+import { GraphQLExplorer } from '../../src/modules/graphql/GraphQLExplorer.js';
 
 const schema = buildSchema(`
   type Query {

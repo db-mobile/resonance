@@ -3,7 +3,7 @@
  * @module ui/VariableManager
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { toast } from './Toast.js';
 import { DynamicVariablesReferenceDialog } from './DynamicVariablesReferenceDialog.js';
 import { BaseModal } from './BaseModal.js';
@@ -16,8 +16,10 @@ const SECRET_ROW_SELECTORS = Object.freeze({
 });
 
 export class VariableManager extends BaseModal {
-    constructor() {
+    /** @param {Object|null} [backendAPI] */
+    constructor(backendAPI = null) {
         super();
+        this.backendAPI = backendAPI;
         this.onSave = null;
         this.onCancel = null;
     }
@@ -51,15 +53,11 @@ export class VariableManager extends BaseModal {
     createDialog(collectionName, variables, options) {
         const dialogContent = this.mount({
             overlayClass: 'variable-dialog-overlay',
-            dialogClass: 'variable-dialog modal-dialog modal-dialog--variable-manager modal-dialog--scroll-y',
+            dialogClass: 'variable-dialog modal-dialog modal-dialog--2xl modal-dialog--tall modal-dialog--scroll-y',
             templatePath: './src/templates/variables/variableManager.html',
-            templateId: 'tpl-variable-manager-dialog'
+            templateId: 'tpl-variable-manager-dialog',
+            header: { title: options.title || `Variables - ${collectionName}`, closeId: 'variables-close-btn' }
         });
-
-        const titleEl = dialogContent.querySelector('[data-role="title"]');
-        if (titleEl) {
-            titleEl.textContent = options.title || `Variables - ${collectionName}`;
-        }
 
         this.populateVariables(variables);
         this.setupEventListeners(dialogContent);
@@ -136,7 +134,6 @@ export class VariableManager extends BaseModal {
 
     setupEventListeners(dialogContent) {
         const addBtn = dialogContent.querySelector('#add-variable-btn');
-        const closeBtn = dialogContent.querySelector('#variables-close-btn');
         const cancelBtn = dialogContent.querySelector('#variables-cancel-btn');
         const saveBtn = dialogContent.querySelector('#variables-save-btn');
         const importBtn = dialogContent.querySelector('#import-variables-btn');
@@ -148,7 +145,6 @@ export class VariableManager extends BaseModal {
             this.addVariableRow(container);
         });
 
-        closeBtn.addEventListener('click', () => this.close());
         cancelBtn.addEventListener('click', () => this.close());
         saveBtn.addEventListener('click', () => this.save());
 
@@ -226,7 +222,7 @@ export class VariableManager extends BaseModal {
         const importModal = new BaseModal();
         const dialog = importModal.mount({
             overlayClass: 'variable-import-overlay',
-            dialogClass: 'modal-dialog modal-dialog--md',
+            dialogClass: 'modal-dialog',
             templatePath: './src/templates/variables/variableManager.html',
             templateId: 'tpl-variable-manager-import-dialog',
             closeOnOverlayClick: false
@@ -277,9 +273,9 @@ export class VariableManager extends BaseModal {
 
         const json = JSON.stringify(variables, null, 2);
 
-        if (window.backendAPI?.environments?.saveJsonExport) {
+        if (this.backendAPI?.environments?.saveJsonExport) {
             try {
-                const result = await window.backendAPI.environments.saveJsonExport('collection-variables.json', json);
+                const result = await this.backendAPI.environments.saveJsonExport('collection-variables.json', json);
                 if (result?.cancelled) {
                     return;
                 }

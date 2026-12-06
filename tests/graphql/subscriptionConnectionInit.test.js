@@ -1,5 +1,5 @@
-import { connectionInitPayload } from '../../src/modules/graphqlSubscriptionHandler.js';
-import { buildConnectionInit } from '../../src/modules/graphqlTransportWs.js';
+import { connectionInitPayload } from '../../src/modules/graphql/graphqlSubscriptionHandler.js';
+import { buildConnectionInit } from '../../src/modules/graphql/graphqlTransportWs.js';
 
 describe('connection_init payload', () => {
     test('carries the request headers, with Authorization also at the top level', () => {

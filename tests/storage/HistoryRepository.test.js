@@ -251,24 +251,6 @@ describe('HistoryRepository', () => {
             expect(result).toHaveLength(1);
         });
     });
-
-    describe('non-array store data', () => {
-        test('should return default value for non-array data', async () => {
-            mockBackendAPI.store.get.mockResolvedValue('invalid');
-
-            const result = await repository.getAll();
-
-            expect(result).toEqual([]);
-        });
-
-        test('should initialize storage with default value', async () => {
-            mockBackendAPI.store.get.mockResolvedValue({ not: 'array' });
-
-            await repository.getAll();
-
-            expect(mockBackendAPI.store.set).toHaveBeenCalledWith('requestHistory', []);
-        });
-    });
 });
 
 describe('HistoryRepository size bounds', () => {
@@ -391,11 +373,6 @@ describe('HistoryRepository size bounds', () => {
             await expect(repository.delete('h1')).rejects.toThrow('Failed to delete history entry');
 
             expect((await repository.getAll()).map(entry => entry.id)).toEqual(['h1']);
-        });
-
-        test('shared() returns one repository per backend', () => {
-            expect(HistoryRepository.shared(mockBackendAPI)).toBe(HistoryRepository.shared(mockBackendAPI));
-            expect(HistoryRepository.shared({})).not.toBe(HistoryRepository.shared(mockBackendAPI));
         });
     });
 });

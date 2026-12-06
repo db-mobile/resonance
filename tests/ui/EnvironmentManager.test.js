@@ -1,7 +1,7 @@
 /* global document, window, DOMParser, KeyboardEvent, HTMLInputElement */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { EnvironmentManager } from '../../src/modules/ui/EnvironmentManager.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 import { toast } from '../../src/modules/ui/Toast.js';
@@ -43,7 +43,7 @@ function makeService() {
 }
 
 async function openManager(service) {
-    const manager = new EnvironmentManager(service);
+    const manager = new EnvironmentManager(service, window.backendAPI);
     const shown = manager.show();
     for (let i = 0; i < 6; i++) {
         await flush();
@@ -281,7 +281,7 @@ describe('EnvironmentManager', () => {
 
     test('saveJsonExport throws without a native export', async () => {
         delete window.backendAPI;
-        const manager = new EnvironmentManager(service);
+        const manager = new EnvironmentManager(service, window.backendAPI);
         await expect(manager.saveJsonExport('x.json', '{}')).rejects.toThrow('Native export is not available in this runtime');
     });
 
@@ -345,7 +345,7 @@ describe('EnvironmentManager', () => {
     test('a template load failure rejects show() instead of hanging', async () => {
         templateLoader.cache.delete(TEMPLATE_PATH);
         const loadSpy = jest.spyOn(templateLoader, 'loadTemplateFile').mockRejectedValueOnce(new Error('missing'));
-        const manager = new EnvironmentManager(service);
+        const manager = new EnvironmentManager(service, window.backendAPI);
 
         await expect(manager.show()).rejects.toThrow('missing');
         expect(document.querySelector('.environment-manager-overlay')).toBeNull();
@@ -354,7 +354,7 @@ describe('EnvironmentManager', () => {
     });
 
     test('creating an environment prompts with a RenameDialog', async () => {
-        seedTemplate('./src/templates/dialogs/renameDialog.html');
+        seedTemplate('./src/templates/dialogs/textInputDialog.html');
         const { manager } = await openManager(service);
 
         document.querySelector('#env-create-btn').click();
@@ -372,7 +372,7 @@ describe('EnvironmentManager', () => {
     });
 
     test('Escape in the stacked create prompt closes only that prompt', async () => {
-        seedTemplate('./src/templates/dialogs/renameDialog.html');
+        seedTemplate('./src/templates/dialogs/textInputDialog.html');
         const { manager, shown } = await openManager(service);
         const settled = jest.fn();
         shown.then(settled);

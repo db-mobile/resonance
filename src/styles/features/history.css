@@ -2,11 +2,6 @@
  * History list rows (rendered by HistoryRenderer from templates).
  */
 
-.history-container {
-  display: flex;
-  flex-direction: column;
-}
-
 .history-list {
   display: flex;
   flex-direction: column;
@@ -24,10 +19,6 @@
   border-radius: var(--radius-small);
   cursor: pointer;
   transition: background-color var(--transition-fast);
-}
-
-.history-item:hover {
-  background-color: var(--shade-color);
 }
 
 .history-item-method {
@@ -63,11 +54,6 @@
   opacity: 0.85;
 }
 
-.history-item-env {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
-}
-
 .history-item-env--active {
   color: var(--accent-color);
   opacity: 1;
@@ -77,25 +63,13 @@
   position: absolute;
   right: var(--space-2);
   bottom: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: var(--control-height-embedded);
   height: var(--control-height-embedded);
   min-height: var(--control-height-embedded);
-  border-radius: var(--radius-small);
   opacity: 0;
-  transition: opacity var(--transition-fast), background-color var(--transition-fast);
 }
 
 .history-item:hover .history-item-delete,
 .history-item:focus-within .history-item-delete {
   opacity: var(--dim-opacity);
-}
-
-.history-item-delete:hover,
-.history-item-delete:focus-visible {
-  background-color: color-mix(in srgb, var(--destructive-color) 15%, transparent);
-  color: var(--destructive-color);
-  opacity: 1;
 }

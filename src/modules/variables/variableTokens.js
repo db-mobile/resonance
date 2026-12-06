@@ -14,8 +14,17 @@ export const TOKEN_PATTERN = /\{\{\s*(?:\$([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?|
 
 export const SECRET_MASK = '••••••';
 
+const STATUS_CLASSES = new Set(['resolved', 'unresolved', 'dynamic', 'path-param', 'unknown']);
 const MAX_VALUE_LENGTH = 48;
 const MAX_COMPLETIONS = 12;
+
+/**
+ * @param {Object} entry
+ * @returns {string}
+ */
+export function statusClass(entry) {
+    return STATUS_CLASSES.has(entry?.status) ? entry.status : 'unresolved';
+}
 
 /**
  * @param {string} text

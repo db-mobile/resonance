@@ -4,8 +4,8 @@ jest.mock('../../src/modules/state/currentEndpoint.js', () => ({
     getCurrentEndpoint: jest.fn(() => null),
     setCurrentEndpoint: jest.fn()
 }));
-jest.mock('../../src/modules/appContext.js', () => ({ app: {} }));
-jest.mock('../../src/modules/keyValueManager.js', () => ({
+jest.mock('../../src/modules/core/appContext.js', () => ({ app: {} }));
+jest.mock('../../src/modules/request/keyValueManager.js', () => ({
     parseKeyValuePairs: jest.fn(() => ({})),
     parseKeyValueRows: jest.fn(() => []),
     populateKeyValueList: jest.fn(),
@@ -14,35 +14,35 @@ jest.mock('../../src/modules/keyValueManager.js', () => ({
     updateUrlFromQueryParams: jest.fn()
 }));
 const authManagerStub = { getAuthConfig: jest.fn(() => ({ type: 'none', config: {} })), loadAuthConfig: jest.fn() };
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn(),
     clearSchemaValidationBadge: jest.fn(),
     clearGraphQLErrorsBadge: jest.fn()
 }));
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
-jest.mock('../../src/modules/performanceMetrics.js', () => ({
+jest.mock('../../src/modules/response/performanceMetrics.js', () => ({
     displayPerformanceMetrics: jest.fn(),
     clearPerformanceMetrics: jest.fn()
 }));
-jest.mock('../../src/modules/cookieParser.js', () => ({ renderCookies: jest.fn() }));
-jest.mock('../../src/modules/tabManager.js', () => ({ activateTab: jest.fn() }));
-jest.mock('../../src/modules/requestBodyHelper.js', () => ({
+jest.mock('../../src/modules/response/cookieParser.js', () => ({ renderCookies: jest.fn() }));
+jest.mock('../../src/modules/shell/tabManager.js', () => ({ activateTab: jest.fn() }));
+jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({
     setRequestBodyContent: jest.fn(),
     getRequestBodyContent: jest.fn(() => '')
 }));
-jest.mock('../../src/modules/requestModeManager.js', () => ({
+jest.mock('../../src/modules/request/requestModeManager.js', () => ({
     RequestMode: { GRAPHQL: 'graphql' },
     setRequestMode: jest.fn(() => {
         mockCalls.push(['setRequestMode', globalThis.document.getElementById('url-input').value]);
     })
 }));
 
-const { WorkspaceTabStateManager } = require('../../src/modules/WorkspaceTabStateManager.js');
+const { WorkspaceTabStateManager } = require('../../src/modules/shell/WorkspaceTabStateManager.js');
 
 describe('GraphQL tab restore', () => {
     let manager;

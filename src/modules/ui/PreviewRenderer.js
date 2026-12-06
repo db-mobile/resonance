@@ -1,5 +1,5 @@
-import { templateLoader } from '../templateLoader.js';
-import { el } from '../htmlUtils.js';
+import { templateLoader } from '../core/templateLoader.js';
+import { el } from '../core/htmlUtils.js';
 
 const MAX_PREVIEW_CHARS = 512 * 1024;
 const MAX_CHILD_ENTRIES = 200;

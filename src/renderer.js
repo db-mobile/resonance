@@ -3,55 +3,57 @@
  * @module renderer
  */
 
-import { app } from './modules/appContext.js';
-import './modules/ipcBridge.js';
+import './modules/core/ipcBridge.js';
 
-import { sendRequestBtn, cancelRequestBtn, curlBtn, importCollectionBtn, urlInput, methodSelect, bodyInput, bodyEditorContainer, bodyTextEditorContainer, grpcBodyInput, grpcBodyEditorContainer } from './modules/domElements.js';
+import { sendRequestBtn, cancelRequestBtn, curlBtn, urlInput, methodSelect, bodyInput } from './modules/core/domElements.js';
 
-import { initKeyValueListeners, addKeyValueRow, updateQueryParamsFromUrl } from './modules/keyValueManager.js';
-import { initTabListeners, activateTab } from './modules/tabManager.js';
-import { registerTabShortcuts } from './modules/tabShortcuts.js';
-import { initializeScriptSubTabs } from './modules/scriptSubTabs.js';
-import { updateStatusDisplay } from './modules/statusDisplay.js';
-import { handleSendRequest, handleCancelRequest, handleGenerateCurl, handleWebSocketConnectionAction } from './modules/apiHandler.js';
-import { markTabModified } from './modules/state/tabModified.js';
-import { applyGrpcState, captureGrpcState, initGrpcUI } from './modules/grpcHandler.js';
-import { initRequestModeManager } from './modules/requestModeManager.js';
-import { initWebSocketHandler } from './modules/websocketHandler.js';
-import { initGraphQLSubscriptionHandler } from './modules/graphqlSubscriptionHandler.js';
-import { initSseHandler } from './modules/sseHandler.js';
-import { initMqttHandler, handleMqttCancel } from './modules/mqttHandler.js';
-import { initGrpcStreamHandler } from './modules/grpcStreamHandler.js';
-import { initResizer } from './modules/resizer.js';
+import { initKeyValueListeners, addKeyValueRow, updateQueryParamsFromUrl } from './modules/request/keyValueManager.js';
+import { initTabListeners, activateTab } from './modules/shell/tabManager.js';
+import { initializeScriptSubTabs } from './modules/shell/scriptSubTabs.js';
+import { updateStatusDisplay } from './modules/response/statusDisplay.js';
+import { handleSendRequest, handleCancelRequest, handleGenerateCurl } from './modules/request/apiHandler.js';
+import { handleWebSocketConnectionAction } from './modules/websocket/websocketSend.js';
+import { markTabModified } from './modules/state/activeTab.js';
+import { initGrpcUI } from './modules/grpc/grpcHandler.js';
+import { initRequestModeManager } from './modules/request/requestModeManager.js';
+import { initWebSocketHandler } from './modules/websocket/websocketHandler.js';
+import { initGraphQLSubscriptionHandler } from './modules/graphql/graphqlSubscriptionHandler.js';
+import { initSseHandler } from './modules/streaming/sseHandler.js';
+import { initMqttHandler, handleMqttCancel } from './modules/mqtt/mqttHandler.js';
+import { initGrpcStreamHandler } from './modules/grpc/grpcStreamHandler.js';
+import { initResizer } from './modules/shell/resizer.js';
 import { i18n } from './i18n/I18nManager.js';
 import { SecretStore } from './modules/storage/SecretStore.js';
-import { StatusBar } from './modules/ui/StatusBar.js';
-import { ContextMenu } from './modules/ui/ContextMenu.js';
 import { FeatureRegistry } from './modules/registry/FeatureRegistry.js';
-import { proxyFeature } from './modules/proxy.feature.js';
-import { certificateFeature } from './modules/certificate.feature.js';
-import { cookieFeature } from './modules/cookie.feature.js';
-import { environmentFeature } from './modules/environment.feature.js';
-import { scriptFeature } from './modules/script.feature.js';
-import { authFeature } from './modules/auth.feature.js';
-import { collectionFeature } from './modules/collection.feature.js';
-import { variableContextFeature } from './modules/variableContext.feature.js';
-import { mockServerFeature } from './modules/mockServer.feature.js';
-import { requestPipelineFeature } from './modules/requestPipeline.feature.js';
-import { schemaFeature } from './modules/schema.feature.js';
-import { examplesFeature } from './modules/examples.feature.js';
-import { historyFeature } from './modules/history.feature.js';
-import { workspaceTabFeature } from './modules/workspaceTab.feature.js';
-import { runnerFeature } from './modules/runner.feature.js';
-import { graphqlBodyFeature } from './modules/graphqlBody.feature.js';
-import { formBodyFeature } from './modules/formBody.feature.js';
-import { websocketFeature } from './modules/websocket.feature.js';
-import { settingsFeature } from './modules/settings.feature.js';
+import { proxyFeature } from './modules/features/proxy.feature.js';
+import { certificateFeature } from './modules/features/certificate.feature.js';
+import { cookieFeature } from './modules/features/cookie.feature.js';
+import { environmentFeature } from './modules/features/environment.feature.js';
+import { scriptFeature } from './modules/features/script.feature.js';
+import { authFeature } from './modules/features/auth.feature.js';
+import { collectionFeature } from './modules/features/collection.feature.js';
+import { variableContextFeature } from './modules/features/variableContext.feature.js';
+import { mockServerFeature } from './modules/features/mockServer.feature.js';
+import { requestPipelineFeature } from './modules/features/requestPipeline.feature.js';
+import { schemaFeature } from './modules/features/schema.feature.js';
+import { examplesFeature } from './modules/features/examples.feature.js';
+import { historyFeature } from './modules/features/history.feature.js';
+import { workspaceTabFeature } from './modules/features/workspaceTab.feature.js';
+import { runnerFeature } from './modules/features/runner.feature.js';
+import { graphqlBodyFeature } from './modules/features/graphqlBody.feature.js';
+import { formBodyFeature } from './modules/features/formBody.feature.js';
+import { websocketFeature } from './modules/features/websocket.feature.js';
+import { protocolsFeature } from './modules/features/protocols.feature.js';
+import { settingsFeature } from './modules/features/settings.feature.js';
+import { editorsFeature } from './modules/features/editors.feature.js';
+import { statusBarFeature } from './modules/features/statusBar.feature.js';
 import { StatusDisplayAdapter } from './modules/interfaces/IStatusDisplay.js';
-import { keyboardShortcuts } from './modules/keyboardShortcuts.js';
-import { loadEditor, warmEditors } from './modules/editorLoader.js';
+import { warmEditors } from './modules/editors/editorLoader.js';
+import { initAppShortcuts } from './modules/shell/appShortcuts.js';
+import { initPrimaryMenu } from './modules/shell/primaryMenu.js';
 import { UrlAutocomplete } from './modules/ui/UrlAutocomplete.js';
 import { toast } from './modules/ui/Toast.js';
+import { setTranslator, translate } from './modules/utils/translate.js';
 
 const statusDisplayAdapter = new StatusDisplayAdapter(updateStatusDisplay);
 
@@ -60,7 +62,6 @@ const secretStore = new SecretStore(window.backendAPI, {
         'No OS keychain available — secrets are stored locally without encryption at rest.'
     )
 });
-app.secretStore = secretStore;
 
 const featureRegistry = new FeatureRegistry({
     backendAPI: window.backendAPI,
@@ -77,7 +78,9 @@ const featureRegistry = new FeatureRegistry({
     },
 });
 featureRegistry
+    .register(editorsFeature)
     .register(graphqlBodyFeature)
+    .register(protocolsFeature)
     .register(formBodyFeature)
     .register(websocketFeature)
     .register(environmentFeature)
@@ -94,8 +97,9 @@ featureRegistry
     .register(schemaFeature)
     .register(examplesFeature)
     .register(historyFeature)
-    .register(workspaceTabFeature)
     .register(runnerFeature)
+    .register(workspaceTabFeature)
+    .register(statusBarFeature)
     .boot();
 
 const environment = featureRegistry.get('environment');
@@ -103,8 +107,6 @@ const environmentController = environment.controller;
 const environmentService = environment.service;
 const environmentSelector = environment.selector;
 const cookieController = featureRegistry.get('cookie').controller;
-const mockServer = featureRegistry.get('mockServer');
-const mockServerDialog = mockServer.dialog;
 const historyController = featureRegistry.get('history').controller;
 const workspaceTab = featureRegistry.get('workspaceTab');
 const workspaceTabController = workspaceTab.controller;
@@ -112,263 +114,7 @@ const workspaceTabService = workspaceTab.service;
 const workspaceTabStateManager = workspaceTab.stateManager;
 const settingsModal = featureRegistry.get('settings').modal;
 const collectionController = featureRegistry.get('collection').controller;
-const { layoutManager } = featureRegistry.get('settings');
-
-/**
- * @param {boolean} [show]
- * @returns {void}
- */
-function setHistoryVisible(show) {
-    const historySidebar = document.getElementById('history-sidebar');
-    const historyResizerHandle = document.getElementById('history-resizer-handle');
-    const historyToggleBtn = document.getElementById('history-toggle-btn');
-    if (!historySidebar || !historyResizerHandle) {
-        return;
-    }
-    const visible = show ?? !historySidebar.classList.contains('visible');
-    historySidebar.classList.toggle('visible', visible);
-    historyResizerHandle.classList.toggle('visible', visible);
-    historyToggleBtn?.classList.toggle('active', visible);
-}
-
-/** @param {number} delta */
-async function cycleWorkspaceTab(delta) {
-    if (!workspaceTabController) {
-        return;
-    }
-    const tabs = await workspaceTabController.service.getAllTabs();
-    const activeTabId = await workspaceTabController.service.getActiveTabId();
-    const currentIndex = tabs.findIndex(t => t.id === activeTabId);
-    const nextIndex = (currentIndex + delta + tabs.length) % tabs.length;
-    await workspaceTabController.switchTab(tabs[nextIndex].id);
-}
-
-/** @param {number} position */
-async function switchToWorkspaceTab(position) {
-    if (!workspaceTabController) {
-        return;
-    }
-    const tabs = await workspaceTabController.service.getAllTabs();
-    if (tabs.length >= position) {
-        await workspaceTabController.switchTab(tabs[position - 1].id);
-    }
-}
-
-const SHORTCUTS = [
-    {
-        key: 'Enter', ctrl: true, category: 'Request', description: 'Send request', hintTarget: 'send-request-btn',
-        handler: () => {
-            if (sendRequestBtn && !sendRequestBtn.disabled) {
-                handleSendRequest();
-            }
-        }
-    },
-    {
-        key: 'KeyS', ctrl: true, category: 'Request', description: 'Save request',
-        handler: () => workspaceTabController.saveActiveTab()
-    },
-    {
-        key: 'Escape', category: 'Request', description: 'Cancel request', hintTarget: 'cancel-request-btn',
-        handler: () => {
-            const connectionButton = document.getElementById('websocket-connect-btn');
-            if (connectionButton && connectionButton.style.display !== 'none' && !connectionButton.disabled
-                && connectionButton.classList.contains('destructive-action')) {
-                handleCancelRequest();
-            } else if (cancelRequestBtn && !cancelRequestBtn.disabled && cancelRequestBtn.style.display !== 'none') {
-                handleCancelRequest();
-            }
-        }
-    },
-    {
-        key: 'KeyL', ctrl: true, category: 'Navigation', description: 'Focus URL bar',
-        handler: () => {
-            if (urlInput) {
-                urlInput.focus();
-                urlInput.select();
-            }
-        }
-    },
-    {
-        key: 'KeyH', ctrl: true, category: 'Navigation', description: 'Toggle history sidebar', hintTarget: 'history-toggle-btn',
-        handler: () => setHistoryVisible()
-    },
-    {
-        key: 'KeyJ', ctrl: true, category: 'Navigation', description: 'Open cookie jar', hintTarget: 'cookie-jar-btn',
-        handler: () => {
-            if (app.cookieController) {
-                app.cookieController.openCookieManager();
-            }
-        }
-    },
-    {
-        key: 'KeyK', ctrl: true, category: 'Actions', description: 'Generate cURL command', hintTarget: 'curl-btn',
-        handler: () => {
-            if (curlBtn) {
-                handleGenerateCurl();
-            }
-        }
-    },
-    {
-        key: 'KeyO', ctrl: true, category: 'Actions', description: 'Import collection file', hintTarget: 'import-collection-btn',
-        handler: () => {
-            if (importCollectionBtn) {
-                collectionController.importCollectionFile();
-            }
-        }
-    },
-    {
-        key: 'KeyE', ctrl: true, category: 'Actions', description: 'Open environment manager',
-        handler: () => {
-            if (environmentController) {
-                environmentController.openEnvironmentManager();
-            }
-        }
-    },
-    {
-        key: 'Comma', ctrl: true, category: 'Settings', description: 'Open settings', hintTarget: 'settings-btn',
-        handler: () => {
-            if (settingsModal) {
-                settingsModal.show();
-            }
-        }
-    },
-    {
-        key: 'Backslash', ctrl: true, category: 'View', description: 'Toggle side-by-side layout',
-        handler: () => layoutManager.toggle()
-    },
-    {
-        key: 'Slash', ctrl: true, category: 'Help', description: 'Show keyboard shortcuts',
-        handler: () => keyboardShortcuts.showHelp()
-    }
-];
-
-const WORKSPACE_TAB_SHORTCUTS = [
-    {
-        key: 'KeyT', ctrl: true, category: 'Workspace Tabs', description: 'New workspace tab',
-        handler: () => {
-            if (workspaceTabController) {
-                workspaceTabController.createNewTab();
-            }
-        }
-    },
-    {
-        key: 'KeyW', ctrl: true, category: 'Workspace Tabs', description: 'Close current tab',
-        handler: async () => {
-            if (workspaceTabController) {
-                const activeTabId = await workspaceTabController.service.getActiveTabId();
-                if (activeTabId) {
-                    await workspaceTabController.closeTab(activeTabId);
-                }
-            }
-        }
-    },
-    {
-        key: 'Tab', ctrl: true, category: 'Workspace Tabs', description: 'Switch to next tab',
-        handler: () => cycleWorkspaceTab(1)
-    },
-    {
-        key: 'Tab', ctrl: true, shift: true, category: 'Workspace Tabs', description: 'Switch to previous tab',
-        handler: () => cycleWorkspaceTab(-1)
-    }
-];
-
-function initKeyboardShortcuts() {
-    keyboardShortcuts.init();
-
-    for (const { key, hintTarget: _hintTarget, ...options } of SHORTCUTS) {
-        keyboardShortcuts.register(key, options);
-    }
-
-    for (let i = 1; i <= 9; i++) {
-        keyboardShortcuts.register(`Digit${i}`, {
-            ctrl: true,
-            handler: () => switchToWorkspaceTab(i),
-            description: `Switch to workspace tab ${i}`,
-            category: 'Workspace Tabs'
-        });
-    }
-
-    registerTabShortcuts(keyboardShortcuts);
-
-    for (const { key, ...options } of WORKSPACE_TAB_SHORTCUTS) {
-        keyboardShortcuts.register(key, options);
-    }
-
-    const keyboardShortcutsBtn = document.getElementById('keyboard-shortcuts-btn');
-    if (keyboardShortcutsBtn) {
-        keyboardShortcutsBtn.addEventListener('click', () => keyboardShortcuts.showHelp());
-    }
-}
-
-function applyShortcutHints() {
-    for (const { hintTarget, key, ctrl = false } of SHORTCUTS) {
-        const el = hintTarget ? document.getElementById(hintTarget) : null;
-        if (!el) { continue; }
-        const display = keyboardShortcuts.lookupDisplayKey(key, ctrl);
-        if (!display) { continue; }
-        if (el.hasAttribute('data-i18n-title')) {
-            el.setAttribute('data-shortcut-hint', display);
-            el.title = `${el.title} (${display})`;
-        } else {
-            const currentTitle = el.title || el.getAttribute('aria-label') || '';
-            el.title = currentTitle ? `${currentTitle} (${display})` : display;
-        }
-    }
-}
-
-/**
- * @param {HTMLElement|null} container
- * @param {Object} options
- * @param {((content: string) => void)|null} changeCallback
- * @returns {Object}
- */
-function createLazyEditor(container, options, changeCallback) {
-    let instance = null;
-    let loadStarted = false;
-    let pendingContent = null;
-
-    function ensure() {
-        if (instance || !container || loadStarted) { return; }
-        loadStarted = true;
-        loadEditor('requestBody').then((RequestBodyEditor) => {
-            instance = new RequestBodyEditor(container, options);
-            if (pendingContent !== null) {
-                instance.setContent(pendingContent);
-                pendingContent = null;
-            }
-            if (changeCallback) {
-                instance.onChange(changeCallback);
-            }
-        });
-    }
-
-    return {
-        setContent(content) {
-            if (instance) { instance.setContent(content); }
-            else { pendingContent = content; ensure(); }
-        },
-        getContent() { return instance ? instance.getContent() : (pendingContent ?? ''); },
-        formatJSONWithFeedback() { instance?.formatJSONWithFeedback(); },
-        ensure() { ensure(); }
-    };
-}
-
-/**
- * @param {Object|null} editor
- * @param {HTMLTextAreaElement|null} input
- * @param {(flag: boolean) => void} setFlag
- * @returns {void}
- */
-function seedEditor(editor, input, setFlag) {
-    if (!editor || !input || !input.value) {
-        return;
-    }
-    setFlag(true);
-    editor.setContent(input.value);
-    setTimeout(() => {
-        setFlag(false);
-    }, 0);
-}
+const { layoutManager, preferences: uiPreferences } = featureRegistry.get('settings');
 
 /**
  * @param {Function} callback
@@ -397,100 +143,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     initGrpcUI();
     initRequestModeManager();
 
-    const importMenu = new ContextMenu();
-    importCollectionBtn.addEventListener('click', (event) => {
-        event.preventDefault();
-        importMenu.show(event, [
-            {
-                label: 'Collection or Environment File',
-                translationKey: 'import.collection',
-                icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 3v6h6"></path>',
-                onClick: () => collectionController.importCollectionFile()
-            },
-            {
-                label: 'cURL Command',
-                translationKey: 'import.curl',
-                icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>',
-                onClick: () => collectionController.handleImportCurl(null)
-            },
-            {
-                label: 'Existing Folder',
-                translationKey: 'import.open_existing',
-                icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>',
-                onClick: () => collectionController.handleOpenExisting()
-            }
-        ]);
-    });
-
-    const primaryMenu = document.getElementById('primary-menu');
-    if (primaryMenu) {
-        document.addEventListener('click', (event) => {
-            if (primaryMenu.open && !primaryMenu.contains(event.target)) {
-                primaryMenu.open = false;
-            }
-        });
-        primaryMenu.addEventListener('click', (event) => {
-            if (event.target.closest('.menu-item')) {
-                primaryMenu.open = false;
-            }
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && primaryMenu.open) {
-                primaryMenu.open = false;
-            }
-        });
-    }
-
-    const layoutToggleBtn = document.getElementById('layout-toggle-btn');
-    if (layoutToggleBtn) {
-        const syncLayoutToggle = (layout) => {
-            layoutToggleBtn.setAttribute('aria-checked', String(layout === 'side-by-side'));
-        };
-        syncLayoutToggle(layoutManager.getLayout());
-        layoutManager.addChangeListener(syncLayoutToggle);
-        layoutToggleBtn.addEventListener('click', () => layoutManager.toggle());
-    }
-
-    const settingsBtn = document.getElementById('settings-btn');
-    if (settingsBtn) {
-        settingsBtn.addEventListener('click', () => {
-            settingsModal.show();
-        });
-    }
-
-    const mockServerBtn = document.getElementById('mock-server-btn');
-    if (mockServerBtn) {
-        mockServerBtn.addEventListener('click', () => {
-            mockServerDialog.show();
-        });
-    }
-
-    const runnerBtn = document.getElementById('runner-btn');
-    if (runnerBtn) {
-        runnerBtn.addEventListener('click', () => {
-            if (app.workspaceTabController) {
-                app.workspaceTabController.createRunnerTab();
-            }
-        });
-    }
-
-    document.getElementById('history-toggle-btn')?.addEventListener('click', () => setHistoryVisible());
-    document.getElementById('close-history-btn')?.addEventListener('click', () => setHistoryVisible(false));
-
-    const cookieJarBtn = document.getElementById('cookie-jar-btn');
-    if (cookieJarBtn) {
-        cookieJarBtn.addEventListener('click', () => {
-            cookieController.openCookieManager();
-        });
-    }
-
-    app.captureGrpcState = captureGrpcState;
-    app.applyGrpcState = applyGrpcState;
-
     environmentSelector.initialize('environment-selector-container');
 
     await Promise.all([
-        i18n.init().then(() => { app.i18n = i18n; }),
+        i18n.init().then(() => setTranslator(i18n)),
         environmentController.initialize(),
         environmentService.getActiveEnvironment().then(activeEnv => {
             if (activeEnv) {
@@ -499,53 +155,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }).catch(() => { })
     ]);
 
-    let isInitializingEditor = false;
-    let isInitializingGrpcEditor = false;
-
-    let requestBodyEditor = null;
-    if (bodyEditorContainer) {
-        requestBodyEditor = createLazyEditor(bodyEditorContainer, {}, (content) => {
-            if (bodyInput) {
-                bodyInput.value = content;
-            }
-            if (!isInitializingEditor) {
-                markTabModified();
-            }
-        });
-        app.requestBodyEditor = requestBodyEditor;
-    }
-
-    if (bodyTextEditorContainer) {
-        app.requestBodyTextEditor = createLazyEditor(
-            bodyTextEditorContainer,
-            { language: 'plain' },
-            (_content) => {
-                markTabModified();
-            }
-        );
-    }
-
-    let grpcBodyEditor = null;
-    if (grpcBodyEditorContainer) {
-        grpcBodyEditor = createLazyEditor(grpcBodyEditorContainer, {}, (content) => {
-            if (grpcBodyInput) {
-                grpcBodyInput.value = content;
-            }
-            if (!isInitializingGrpcEditor) {
-                markTabModified();
-            }
-        });
-        app.grpcBodyEditor = grpcBodyEditor;
-    }
-
     await workspaceTabController.initialize();
 
-    seedEditor(requestBodyEditor, bodyInput, (flag) => {
-        isInitializingEditor = flag;
-    });
-    seedEditor(grpcBodyEditor, grpcBodyInput, (flag) => {
-        isInitializingGrpcEditor = flag;
-    });
+    featureRegistry.get('editors').seed();
 
     initTabListeners();
 
@@ -557,9 +169,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initKeyValueListeners();
     collectionController.initializeBodyTracking(bodyInput);
-    initResizer(layoutManager);
-    initKeyboardShortcuts();
-    applyShortcutHints();
+    initResizer({ preferences: uiPreferences, layoutManager });
+    initAppShortcuts({ workspaceTabController, collectionController, environmentController, cookieController, settingsModal, layoutManager });
+    initPrimaryMenu();
 
     if (urlInput) {
         urlInput.addEventListener('input', () => {
@@ -594,15 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, 500);
 
     scheduleIdleTask(async () => {
-        const statusBar = new StatusBar({
-            mockServer,
-            proxyService: featureRegistry.get('proxy').service,
-            secretStore,
-            settingsModal,
-            httpVersionManager: featureRegistry.get('settings').httpVersionManager
-        });
-        statusBar.initialize();
-        app.statusBar = statusBar;
+        featureRegistry.get('statusBar').statusBar.initialize();
 
         await historyController.init();
 
@@ -657,8 +261,7 @@ async function checkForUpdatesOnLaunch() {
 
         const update = await window.backendAPI.updater.check();
         if (update?.available) {
-            const message = app.i18n?.t('settings.update_available', { version: update.version }) || `Update available: v${update.version}`;
-            toast.info(message);
+            toast.info(translate('settings.update_available', 'Update available: v{{version}}', { version: update.version }));
         }
     } catch {}
 }

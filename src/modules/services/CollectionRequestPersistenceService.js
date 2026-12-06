@@ -3,7 +3,6 @@
  * @module services/CollectionRequestPersistenceService
  */
 
-import { app } from '../appContext.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { findRequest, updateRequest } from '../collections/collectionTree.js';
 
@@ -14,14 +13,18 @@ export class CollectionRequestPersistenceService {
      * @param {Object} deps.collectionService
      * @param {Object} deps.statusDisplay
      * @param {Function} deps.refreshCollections
-     * @param {import('../requestFormReader.js').RequestFormReader} deps.formReader
+     * @param {import('../request/RequestFormReader.js').RequestFormReader} deps.formReader
+     * @param {() => Promise<Object|null|undefined>} [deps.getActiveTab]
+     * @param {(request: Object) => Promise<*>} [deps.updateActiveTabRequest]
      */
-    constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader }) {
+    constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader, getActiveTab = null, updateActiveTabRequest = null }) {
         this.repository = repository;
         this.collectionService = collectionService;
         this.statusDisplay = statusDisplay;
         this.refreshCollections = refreshCollections;
         this.formReader = formReader;
+        this.getActiveTab = getActiveTab;
+        this.updateActiveTabRequest = updateActiveTabRequest;
     }
 
     /**
@@ -224,15 +227,15 @@ export class CollectionRequestPersistenceService {
     }
 
     /**
-     * @param {import('../requestFormReader.js').RequestFormSnapshot} form
+     * @param {import('../request/RequestFormReader.js').RequestFormSnapshot} form
      * @param {{pathParams: Object, queryParams: Array<Object>, headers: Array<Object>, authConfig: Object|null}} data
      * @returns {Promise<void>}
      */
     async syncActiveWorkspaceTab(form, { pathParams, queryParams, headers, authConfig }) {
-        if (!app.workspaceTabController) {
+        if (!this.getActiveTab) {
             return;
         }
-        const activeTab = await app.workspaceTabController.getActiveTab();
+        const activeTab = await this.getActiveTab();
         if (!activeTab || !activeTab.request) {
             return;
         }
@@ -270,7 +273,7 @@ export class CollectionRequestPersistenceService {
             return;
         }
 
-        await app.workspaceTabController.updateActiveTabRequest(updatedRequest);
+        await this.updateActiveTabRequest(updatedRequest);
     }
 
     /**

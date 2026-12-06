@@ -1,10 +1,5 @@
 <template id="tpl-mock-server-dialog">
     <div class="u-flex u-flex-col u-flex-1 u-min-h-0 u-overflow-hidden">
-        <div class="dialog-header">
-            <h2 class="dialog-title" data-role="title"></h2>
-            <button type="button" id="mock-server-close-btn" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
-        </div>
-
         <div class="mock-server-status-section">
             <div class="u-flex u-items-center u-gap-3">
                 <span id="mock-server-status-indicator" class="mock-server-status-indicator">○</span>
@@ -87,7 +82,7 @@
             <button type="button" id="response-editor-close" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
         </div>
 
-        <div class="mock-server-response-editor-body">
+        <div class="u-flex u-flex-col u-gap-4 u-flex-1 u-min-h-0 u-overflow-hidden">
         <div class="mock-server-notice is-hidden" data-role="custom-notice"></div>
 
         <div class="u-flex u-gap-6">
@@ -100,7 +95,7 @@
                     max="30000"
                     class="input-base field-input mock-server-number-input"
                 />
-                <span class="field-help mock-server-input-hint">(0-30000)</span>
+                <span class="caption dim-label">(0-30000)</span>
             </div>
             <div class="u-flex u-flex-col u-gap-2 u-flex-1">
                 <label class="form-label" data-role="status-code-label"></label>
@@ -111,7 +106,7 @@
                     max="599"
                     class="input-base field-input mock-server-number-input"
                 />
-                <span class="field-help mock-server-input-hint">(100-599)</span>
+                <span class="caption dim-label">(100-599)</span>
             </div>
         </div>
 
@@ -129,7 +124,7 @@
         </div>
         </div>
 
-        <div class="mock-server-response-editor-footer dialog-footer dialog-footer--divided u-items-center u-justify-between u-gap-2">
+        <div class="mock-server-response-editor-footer dialog-footer u-items-center u-justify-between u-gap-2">
             <button id="response-editor-reset" class="btn btn-outline" data-role="reset"></button>
             <div class="u-flex u-gap-2">
                 <button id="response-editor-cancel" class="btn btn-outline" data-role="cancel"></button>
@@ -141,11 +136,6 @@
 
 <template id="tpl-mock-server-templating-reference">
     <div class="u-flex u-flex-col u-gap-4 u-overflow-hidden">
-        <div class="dialog-header">
-            <h2 class="dialog-title" data-role="title"></h2>
-            <button type="button" id="mock-server-templating-close-btn" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
-        </div>
-
         <p class="var-reference-intro"></p>
 
         <div class="var-reference-grid"></div>

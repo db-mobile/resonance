@@ -77,7 +77,7 @@ describe('request context menu', () => {
         expect(controller.handleMoveRequest).toHaveBeenCalledWith(collection, endpoint);
         click(controller, 'context_menu.delete_request');
         expect(controller.handleDeleteRequest).toHaveBeenCalledWith(collection, endpoint);
-        expect(items(controller).at(-1).className).toBe('context-menu-delete');
+        expect(items(controller).at(-1).className).toBe('destructive');
     });
 
     test('shows Unpin for a pinned request and no Move entry without folders', async () => {

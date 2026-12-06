@@ -1,7 +1,7 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import {
     applyEnvButtonColor,
     applyEnvColor,
@@ -20,7 +20,7 @@ describe('createEnvDropdownItem', () => {
     test('renders an active, coloured item', () => {
         const item = createEnvDropdownItem({ id: 'a', name: 'Dev', color: '#ff0000' }, true);
 
-        expect(item.className).toBe('env-dropdown-item dropdown-item active is-active');
+        expect(item.className).toBe('env-dropdown-item menu-item active');
         expect(item.querySelector('[data-role="name"]').textContent).toBe('Dev');
         expect(item.querySelector('[data-role="check"]').classList.contains('is-hidden')).toBe(false);
         const color = item.querySelector('[data-role="color"]');
@@ -31,7 +31,7 @@ describe('createEnvDropdownItem', () => {
     test('renders an inactive item without colour', () => {
         const item = createEnvDropdownItem({ id: 'b', name: 'Prod', color: null }, false);
 
-        expect(item.className).toBe('env-dropdown-item dropdown-item');
+        expect(item.className).toBe('env-dropdown-item menu-item');
         expect(item.querySelector('[data-role="check"]').classList.contains('is-hidden')).toBe(true);
         const color = item.querySelector('[data-role="color"]');
         expect(color.classList.contains('is-hidden')).toBe(true);

@@ -4,8 +4,8 @@
  * @module tests/helpers/requestBarFixture
  */
 
-import { initTabListeners } from '../../src/modules/tabManager.js';
-import { app } from '../../src/modules/appContext.js';
+import { initTabListeners } from '../../src/modules/shell/tabManager.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { ALL_BODY_MODES, ALL_REQUEST_TABS, requestBarMarkup } from './requestBarMarkup.js';
 
 export { ALL_BODY_MODES, ALL_REQUEST_TABS };

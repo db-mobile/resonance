@@ -1,4 +1,3 @@
-import { app } from '../appContext.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
 import { translate } from '../utils/translate.js';
 import { CoreExecutionService, adaptResult, executionError } from './CoreExecutionService.js';
@@ -9,9 +8,9 @@ export class RunnerService {
      * @param {RunnerRepository} repository
      * @param {Object} backendAPI
      * @param {IStatusDisplay} statusDisplay
-     * @param {{pipeline: import('./RequestPipeline.js').RequestPipeline}} deps
+     * @param {{pipeline: import('./RequestPipeline.js').RequestPipeline, addHistoryEntry?: Function}} deps
      */
-    constructor(repository, backendAPI, statusDisplay, { pipeline } = {}) {
+    constructor(repository, backendAPI, statusDisplay, { pipeline, addHistoryEntry = null } = {}) {
         if (!pipeline) {
             throw new Error('RunnerService needs a RequestPipeline');
         }
@@ -19,6 +18,7 @@ export class RunnerService {
         this.backendAPI = backendAPI;
         this.statusDisplay = statusDisplay;
         this.pipeline = pipeline;
+        this.addHistoryEntry = addHistoryEntry;
         this.collectionRepository = pipeline.collectionRepository;
 
         this.isRunning = false;
@@ -243,7 +243,7 @@ export class RunnerService {
     }
 
     async _recordHistory(data) {
-        await app.historyController?.addHistoryEntry(
+        await this.addHistoryEntry?.(
             data.requestConfig,
             data.response,
             { collectionId: data.collectionId, endpointId: data.endpointId },

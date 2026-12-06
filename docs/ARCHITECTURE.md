@@ -12,31 +12,38 @@ src/
 ├── styles/             # Modular CSS (tokens, layout, widgets, per-feature styles)
 ├── themes/             # Light/dark theme CSS
 ├── i18n/               # Internationalization (6 languages)
-└── modules/            # Modular renderer components
+└── modules/            # Modular renderer components (no files at this level)
+    ├── features/       # *.feature.js descriptors: one composition root per feature
+    ├── registry/       # FeatureRegistry that boots the descriptors
+    ├── core/           # Cross-cutting infrastructure: appContext, ipcBridge, templateLoader, htmlUtils, domElements, tlsOptions
     ├── controllers/    # MVC controllers (Collection, Environment, History, Script, Proxy, WorkspaceTab, MockServer)
     ├── services/       # Business logic services (Script, Environment, Collection, etc.)
     ├── storage/        # Data persistence repositories (Script, Environment, Collection, etc.)
+    ├── state/          # Encapsulated app state modules
     ├── ui/             # UI components (dialogs, renderers, selectors, script editors)
+    ├── utils/          # Helpers shared across features
+    ├── request/        # Request editor and send path: apiHandler (HTTP/GraphQL snapshot capture and result
+    │                   #   presentation), requestServices, sendControls, endpointSave, RequestFormReader,
+    │                   #   keyValueManager, FormBodyManager, codeGenerator, CurlParser
+    ├── response/       # Response pane: responseView (shared by every protocol handler), ResponseContainerManager,
+    │                   #   inspection, saving, cookies, performance metrics, statusDisplay
+    ├── protocols/      # protocolRegistry: descriptors, ui data and the send/cancel/isLive handler table
+    │                   #   (handlers are registered by features/protocols.feature.js)
+    ├── streaming/      # StreamSession and the streamingSend skeleton shared by the streaming protocols, plus SSE
+    ├── graphql/        # Body manager, explorer, introspection, subscriptions (graphql-transport-ws)
+    ├── grpc/           # gRPC unary/streaming handlers and history
+    ├── mqtt/           # MQTT handler and form fields
+    ├── websocket/      # WebSocket handler, form fields and presets
+    ├── auth/           # AuthManager, auth types, inheritance, secrets, OAuth refresh
+    ├── collections/    # Collection tree helpers; endpointSidecars.js is the single writer of a new request's sidecars
+    ├── examples/       # Saved response examples
+    ├── runner/         # Runner-only helpers (report summary, request links, data files)
     ├── variables/      # Variable processing and templating
     ├── schema/         # OpenAPI schema handling
-    ├── registry/       # FeatureRegistry booting co-located *.feature.js descriptors
-    ├── state/          # Encapsulated app state modules
-    ├── ipcBridge.js    # Tauri IPC compatibility layer
-    ├── protocols/              # protocolRegistry: descriptors, ui data and the send/cancel/isLive handler table
-    ├── apiHandler.js           # HTTP/GraphQL snapshot capture and core result presentation
-    ├── responseView.js         # Response pane rendering shared by every protocol handler (leaf)
-    ├── sendControls.js         # Send/cancel button state driven by the active handler's isLive
-    ├── requestServices.js      # Variable/auth helpers for previews and other protocol handlers
-    ├── endpointSave.js         # Debounced save of the current endpoint's modifications
-    ├── graphqlIntrospection.js # Introspection fetch and client-schema build
-    ├── requestPipeline.feature.js # Wires repositories and preview helpers used by CoreExecutionService
-    ├── collection.feature.js   # Composition root of the collection sidebar stack (repository → services → UI → controller)
-    ├── auth.feature.js         # Builds the request form's AuthManager; auth types live in auth/authTypes.js
-    ├── requestFormReader.js    # Reads the request editor form into plain data for the collection services
-    ├── collections/endpointSidecars.js # The single writer of a new request's sidecar records
-    ├── codeGenerator.js        # Multi-language code export
-    ├── *.feature.js            # Per-feature wiring descriptors
-    └── [60+ other modules]     # Protocol handlers (gRPC, WebSocket, MQTT, SSE), editors, managers
+    ├── editors/        # CodeMirror editors (bundle entry points), editorLoader, theme, variable extension
+    ├── settings/       # Theme, layout, HTTP version and timeout managers
+    └── shell/          # App chrome: app shortcut table, primary menu, history sidebar toggle, request/response
+                        #   tabs, resizer, WorkspaceTabStateManager
 
 crates/resonance-core/
 ├── Cargo.toml         # Independent library; no Tauri, GUI or keychain dependencies
@@ -190,7 +197,8 @@ there on read, never outside.
 in-memory runner (`storage/runnerDoc.js`), re-attaching `collectionId` and
 `endpointId` so execution capture is unchanged. Desktop-local state stays in
 the store: `runnerLastRuns` (last-run timestamps), `runnerRunHistory` and the
-`lastRunnerId` setting. `runner.feature.js` wires the shared repositories and
+`lastRunnerId` setting. `runner.feature.js` builds the repositories (one instance
+each, handed to every runner tab as `runnerDeps`) and
 `RunnerBookkeeping`, which clears local state when a collection is deleted. The runner tab binds to the
 collection of its first queued request; the palette then offers only that
 collection and the saved-runner dropdown groups runners by collection.
@@ -248,8 +256,21 @@ avoids early scaling errors and [growth on each restart from GTK decorations](ht
 ## Adding New Features
 
 1. Create the feature's modules in the appropriate `src/modules/` subdirectories (controller, service, repository, UI) and export them from index files
-2. Add a co-located `src/modules/<name>.feature.js` descriptor that wires the stack together
+2. Add a `src/modules/features/<name>.feature.js` descriptor that wires the stack together
 3. Register the descriptor on the `FeatureRegistry` in `renderer.js` with a single `.register(...)` call — avoid manual wiring in `renderer.js`
    (order matters: a feature may `ctx.get(...)` only what earlier features `provides`; see the registration list in `renderer.js`)
 4. Add Tauri commands in `src-tauri/src/commands/` if backend functionality is needed
 5. Register commands in `src-tauri/src/main.rs`
+
+### Module conventions
+
+- A class that takes more than two dependencies receives them as one options object (`new SettingsModal({ themeManager, proxyController })`), so call sites name what they pass and optional dependencies can be omitted.
+- No module sits directly in `src/modules/`; each belongs to a layer or domain folder. A file whose primary export is a class is PascalCase, otherwise camelCase.
+- Descriptors are the only place that constructs a feature's repositories, services, renderers and controllers, and they wire the header buttons that open the feature in `init`. Classes receive collaborators; they do not build them or reach for a shared static instance.
+- Classes receive `backendAPI` from their descriptor; only function-style modules (protocol handlers, `state/settingsCache.js`) read `window.backendAPI` directly.
+- Store keys are owned by a repository in `storage/` (`UiPreferencesRepository` for theme, accent, layout and pane sizes; `GraphqlSchemaRepository` for the introspection cache), never written inline from UI code.
+- `services/`, `state/`, `utils/` and `streaming/` never import the `app` locator. Services take callbacks from their descriptor (`loadEndpoint`, `importEnvironment`, `addHistoryEntry`); tab identity and persistence go through `state/activeTab.js`, which the workspace-tab descriptor binds; translations go through `utils/translate.js` (`translate`, `translateUI`).
+- Nothing is assigned onto `app` outside a descriptor's `globals`.
+- A protocol exports its handler object (`websocketProtocolHandler`, `sseProtocolHandler`, …); nothing registers itself at import time.
+- Helpers used by a single feature live beside that feature (`runner/`, `ui/runner/`, `editors/`); `utils/` holds only helpers shared across features.
+- Repositories that keep one validated document under a store key build on `storage/storeDocument.js`.

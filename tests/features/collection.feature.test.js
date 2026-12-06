@@ -1,5 +1,5 @@
 /* global document */
-import { collectionFeature } from '../../src/modules/collection.feature.js';
+import { collectionFeature } from '../../src/modules/features/collection.feature.js';
 import { CollectionController } from '../../src/modules/controllers/CollectionController.js';
 
 function makeContext() {

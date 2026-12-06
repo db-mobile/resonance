@@ -3,7 +3,18 @@
  * @module utils/translate
  */
 
-import { app } from '../appContext.js';
+/** @type {{t: Function, updateUI?: Function}|null} */
+let translator = null;
+
+/** @param {{t: Function, updateUI?: Function}|null} value */
+export function setTranslator(value) {
+    translator = value;
+}
+
+/** @param {Element|null} root */
+export function translateUI(root) {
+    translator?.updateUI?.(root);
+}
 
 /**
  * @param {string} text
@@ -21,7 +32,7 @@ function interpolate(text, params) {
  * @returns {string}
  */
 export function translate(key, fallback, params = {}) {
-    const value = app.i18n?.t(key, params);
+    const value = translator?.t(key, params);
     return value && value !== key ? value : interpolate(fallback, params);
 }
 

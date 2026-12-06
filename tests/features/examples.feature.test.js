@@ -1,4 +1,4 @@
-import { examplesFeature } from '../../src/modules/examples.feature.js';
+import { examplesFeature } from '../../src/modules/features/examples.feature.js';
 import { ExamplesService } from '../../src/modules/services/ExamplesService.js';
 import { ExamplesController } from '../../src/modules/controllers/ExamplesController.js';
 import { setCurrentEndpoint } from '../../src/modules/state/currentEndpoint.js';
@@ -18,7 +18,7 @@ describe('examples feature', () => {
 
         expect(instances.service).toBeInstanceOf(ExamplesService);
         expect(instances.controller).toBeInstanceOf(ExamplesController);
-        expect(examplesFeature.globals).toEqual({ examplesService: 'service', examplesController: 'controller' });
+        expect(examplesFeature.globals).toEqual({ examplesService: 'service' });
         expect(examplesFeature.provides).toEqual({ examplesService: 'service' });
     });
 

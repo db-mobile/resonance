@@ -1,5 +1,5 @@
 /* global window */
-import { runnerFeature } from '../../src/modules/runner.feature.js';
+import { runnerFeature } from '../../src/modules/features/runner.feature.js';
 import { RunnerRepository } from '../../src/modules/storage/RunnerRepository.js';
 import { RunnerBookkeeping } from '../../src/modules/services/RunnerBookkeeping.js';
 
@@ -19,12 +19,18 @@ function makeContext() {
 }
 
 describe('runner feature', () => {
-    test('builds the shared repositories and the bookkeeping service', () => {
+    test('builds the repositories, the bookkeeping service and the runner tab dependencies', () => {
         const { ctx } = makeContext();
 
         const instances = runnerFeature.create(ctx);
 
-        expect(instances.repository).toBe(RunnerRepository.shared(ctx.backendAPI));
+        expect(instances.repository).toBeInstanceOf(RunnerRepository);
+        expect(instances.runnerDeps).toMatchObject({
+            backendAPI: ctx.backendAPI,
+            repository: instances.repository,
+            historyRepository: instances.historyRepository
+        });
+        expect(runnerFeature.provides).toEqual({ runnerDeps: 'runnerDeps' });
         expect(instances.bookkeeping).toBeInstanceOf(RunnerBookkeeping);
         expect(runnerFeature.globals).toEqual({ runnerBookkeeping: 'bookkeeping' });
     });

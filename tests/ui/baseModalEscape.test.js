@@ -1,6 +1,6 @@
 /* global document, DOMParser, KeyboardEvent, MouseEvent */
 import { BaseModal } from '../../src/modules/ui/BaseModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 const TEMPLATE_PATH = './tests/fixtures/baseModal.html';

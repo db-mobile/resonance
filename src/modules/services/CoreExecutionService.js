@@ -1,4 +1,3 @@
-import { app } from '../appContext.js';
 import { clone } from '../utils/clone.js';
 import { findRequest } from '../collections/collectionTree.js';
 import { normalizeFormRows } from '../utils/formDataRows.js';
@@ -79,7 +78,7 @@ export class CoreExecutionService {
             this.backend.settings.get(),
             certificates?.getItems?.() ?? [],
             this.backend.proxySettings?.get?.() ?? {},
-            app.cookieController?.service?.getAll(environmentId || 'default') ?? [],
+            this.pipeline.cookies?.service?.getAll(environmentId || 'default') ?? [],
             collectionVariables ?? Promise.all(
                 [...new Set(collectionIds.filter(Boolean))].map(async (id) => [
                     id,
@@ -105,7 +104,7 @@ export class CoreExecutionService {
             repository.getById(collectionId),
             repository.getAllPersistedEndpointData(collectionId, endpointId),
             repository.getExecutionAuthSources(collectionId, endpointId),
-            app.scriptController?.getScriptsForEndpoint(collectionId, endpointId) ?? {},
+            this.pipeline.scripts?.getScriptsForEndpoint(collectionId, endpointId) ?? {},
             this.pipeline.mockBaseUrlFor(collectionId)
         ]);
         return clone({
@@ -153,7 +152,7 @@ export class CoreExecutionService {
         const refs = [...new Map(captured.requests.map(({ collectionId, endpointId }) => [
             JSON.stringify([collectionId, endpointId]), { collectionId, endpointId }
         ])).values()];
-        const scriptOverride = app.scriptController?.captureRunScriptOverride(refs) ?? Promise.resolve(null);
+        const scriptOverride = this.pipeline.scripts?.captureRunScriptOverride(refs) ?? Promise.resolve(null);
         const snapshotsPromise = Promise.resolve(scriptOverride).then(async (override) => ({
             snapshots: await this.pipeline.collectionRepository.getExecutionSnapshots(refs), override
         }));
@@ -370,7 +369,7 @@ export class CoreExecutionService {
             await repository.saveAuthConfigAtSource(effect.collectionId, effect.endpointId, effect.source, next);
         }
         if (effect.cookies?.length) {
-            await app.cookieController?.applyScriptCookieChanges(effect.cookies, effect.environmentId || 'default');
+            await this.pipeline.cookies?.applyScriptCookieChanges(effect.cookies, effect.environmentId || 'default');
         }
     }
 }

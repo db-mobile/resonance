@@ -3,7 +3,8 @@
  * @module examples/exampleCapture
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
+import { getAllTabs } from '../state/activeTab.js';
 import { toast } from '../ui/Toast.js';
 import { translate } from '../utils/translate.js';
 import { ExampleNameDialog } from '../ui/ExampleNameDialog.js';
@@ -46,8 +47,7 @@ function showFeedback(button, success) {
  * @returns {Promise<Object|null>}
  */
 async function findTab(tabId) {
-    const tabs = await app.workspaceTabController?.service?.getAllTabs?.();
-    return (tabs ?? []).find((tab) => tab.id === tabId) ?? null;
+    return (await getAllTabs()).find((tab) => tab.id === tabId) ?? null;
 }
 
 /**

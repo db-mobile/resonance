@@ -42,12 +42,6 @@ describe('EnvironmentService', () => {
             expect(statusDisplay.update).toHaveBeenCalledWith('Error loading environments: disk', null);
         });
 
-        test('getActiveEnvironment, getActiveEnvironmentId and getActiveEnvironmentVariables delegate', async () => {
-            expect(await service.getActiveEnvironment()).toBe(env);
-            expect(await service.getActiveEnvironmentId()).toBe('env1');
-            expect(await service.getActiveEnvironmentVariables()).toEqual({ a: 'secret' });
-        });
-
         test('getSecretValue returns the stored value and falls back to an empty string', async () => {
             expect(await service.getSecretValue('env1', 'a')).toBe('s3');
 

@@ -23,7 +23,3 @@
   font-weight: 600;
 }
 
-.doc-language-desc {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
-}

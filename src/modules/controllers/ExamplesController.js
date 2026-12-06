@@ -3,7 +3,7 @@
  * @module controllers/ExamplesController
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { toast } from '../ui/Toast.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { statusCategory } from '../utils/statusCategory.js';

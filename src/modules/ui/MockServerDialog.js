@@ -3,12 +3,12 @@
  * @module ui/MockServerDialog
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { SchemaProcessor } from '../schema/SchemaProcessor.js';
 import { BaseModal } from './BaseModal.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { flattenRequests, endpointKey } from '../collections/collectionTree.js';
-import { el } from '../htmlUtils.js';
+import { el } from '../core/htmlUtils.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { toast } from './Toast.js';
 import { setRoleTexts } from './roleText.js';
@@ -94,9 +94,10 @@ export class MockServerDialog extends BaseModal {
     async createDialog() {
         const dialogContent = this.mount({
             overlayClass: 'mock-server-overlay',
-            dialogClass: 'mock-server-dialog modal-dialog modal-dialog--mock-server',
+            dialogClass: 'mock-server-dialog modal-dialog modal-dialog--3xl modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
-            templateId: 'tpl-mock-server-dialog'
+            templateId: 'tpl-mock-server-dialog',
+            header: { closeId: 'mock-server-close-btn' }
         });
 
         setRoleTexts(dialogContent, {
@@ -131,7 +132,6 @@ export class MockServerDialog extends BaseModal {
         const toggleBtn = this.dialog.querySelector('#mock-server-toggle-btn');
         const portInput = this.dialog.querySelector('#mock-server-port-input');
         const clearLogsBtn = this.dialog.querySelector('#mock-server-clear-logs-btn');
-        const closeBtn = this.dialog.querySelector('#mock-server-close-btn');
 
         toggleBtn.addEventListener('click', () => this.handleToggleServer());
 
@@ -140,8 +140,6 @@ export class MockServerDialog extends BaseModal {
         });
 
         clearLogsBtn.addEventListener('click', () => this.handleClearLogs());
-
-        closeBtn.addEventListener('click', () => this.close());
     }
 
     async loadInitialState() {
@@ -174,19 +172,15 @@ export class MockServerDialog extends BaseModal {
                 'tpl-mock-server-empty-state'
             );
             const emptyEl = fragment.firstElementChild;
-            const contentEl = emptyEl.querySelector('[data-role="content"]');
-            if (contentEl) {
-                const raw = translate('mock_server.empty_collections', 'No collections available.<br>Import an OpenAPI or Postman collection first.');
-                contentEl.innerHTML = '';
-                String(raw)
-                    .split(/<br\s*\/?\s*>/i)
-                    .forEach((part, idx) => {
-                        if (idx > 0) {
-                            contentEl.appendChild(document.createElement('br'));
-                        }
-                        contentEl.appendChild(document.createTextNode(part));
-                    });
-            }
+            const raw = translate('mock_server.empty_collections', 'No collections available.<br>Import an OpenAPI or Postman collection first.');
+            String(raw)
+                .split(/<br\s*\/?\s*>/i)
+                .forEach((part, idx) => {
+                    if (idx > 0) {
+                        emptyEl.appendChild(document.createElement('br'));
+                    }
+                    emptyEl.appendChild(document.createTextNode(part));
+                });
             container.innerHTML = '';
             container.appendChild(emptyEl);
             return;
@@ -203,7 +197,7 @@ export class MockServerDialog extends BaseModal {
                 continue;
             }
 
-            const collectionDiv = el('div', 'mock-server-collection');
+            const collectionDiv = el('div', 'mock-server-collection card');
 
             const headerDiv = el('div', 'mock-server-collection-header u-flex u-items-center u-gap-2');
             headerDiv.classList.toggle('has-endpoints', isEnabled);
@@ -233,7 +227,7 @@ export class MockServerDialog extends BaseModal {
                 const endpointsToShow = collection._showAllEndpoints ? httpEndpoints : httpEndpoints.slice(0, 10);
 
                 for (const endpoint of endpointsToShow) {
-                    const endpointDiv = el('div', 'mock-server-endpoint u-flex u-items-center u-gap-3');
+                    const endpointDiv = el('div', 'mock-server-endpoint hoverable u-flex u-items-center u-gap-3');
 
                     const methodSpan = el('span', 'method-pill');
                     methodSpan.dataset.method = endpoint.method.toUpperCase();
@@ -444,10 +438,7 @@ export class MockServerDialog extends BaseModal {
                     'tpl-mock-server-logs-empty'
                 );
                 const emptyEl = fragment.firstElementChild;
-                const contentEl = emptyEl.querySelector('[data-role="content"]');
-                if (contentEl) {
-                    contentEl.textContent = translate('mock_server.empty_logs', 'No requests logged yet.');
-                }
+                emptyEl.textContent = translate('mock_server.empty_logs', 'No requests logged yet.');
                 container.innerHTML = '';
                 container.appendChild(emptyEl);
                 return;
@@ -522,7 +513,7 @@ export class MockServerDialog extends BaseModal {
         const editor = new BaseModal();
         const dialog = editor.mount({
             overlayClass: 'mock-server-response-editor-overlay',
-            dialogClass: 'modal-dialog modal-dialog--mock-server-response-editor',
+            dialogClass: 'modal-dialog modal-dialog--lg modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
             templateId: 'tpl-mock-server-response-editor',
             closeOnOverlayClick: false
@@ -718,9 +709,10 @@ export class MockServerDialog extends BaseModal {
         const reference = new BaseModal();
         const dialog = reference.mount({
             overlayClass: 'mock-server-templating-overlay',
-            dialogClass: 'modal-dialog modal-dialog--var-reference',
+            dialogClass: 'modal-dialog modal-dialog--xl',
             templatePath: TEMPLATE_PATH,
-            templateId: 'tpl-mock-server-templating-reference'
+            templateId: 'tpl-mock-server-templating-reference',
+            header: { closeId: 'mock-server-templating-close-btn' }
         });
         setRoleTexts(dialog, {
             title: translate('mock_server.templating_title', 'Response templating'),
@@ -730,7 +722,6 @@ export class MockServerDialog extends BaseModal {
             )
         });
         renderTemplatingRows(dialog.querySelector('.var-reference-grid'));
-        dialog.querySelector('#mock-server-templating-close-btn')?.addEventListener('click', () => reference.destroy());
     }
 
     /**

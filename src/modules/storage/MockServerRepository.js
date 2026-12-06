@@ -4,6 +4,7 @@
  */
 
 import { endpointKey } from '../collections/collectionTree.js';
+import { isPlainDocument, loadStoreDocument, saveStoreDocument } from './storeDocument.js';
 
 /** @type {ReadonlyArray<'endpointDelays'|'customResponses'|'customStatusCodes'>} */
 const KEYED_MAPS = Object.freeze(['endpointDelays', 'customResponses', 'customStatusCodes']);
@@ -16,54 +17,46 @@ export class MockServerRepository {
     }
 
     /** @returns {Promise<Object>} */
-    async getSettings() {
-        try {
-            const data = await this.backendAPI.store.get(this.SETTINGS_KEY);
-
-            if (!data || typeof data !== 'object') {
+    getSettings() {
+        return loadStoreDocument(this.backendAPI, this.SETTINGS_KEY, {
+            label: 'mock server settings',
+            onMissing: async () => {
                 const defaultData = this._getDefaultSettings();
                 await this.backendAPI.store.set(this.SETTINGS_KEY, defaultData);
                 return defaultData;
-            }
+            },
+            sanitize: (data) => this._mergeWithDefaults(data)
+        });
+    }
 
-            const validatedData = {
-                ...this._getDefaultSettings(),
-                ...data
-            };
-
-            if (!Array.isArray(validatedData.enabledCollections)) {
-                validatedData.enabledCollections = [];
-            }
-
-            for (const mapName of KEYED_MAPS) {
-                if (!validatedData[mapName] || typeof validatedData[mapName] !== 'object') {
-                    validatedData[mapName] = {};
-                }
-            }
-
-            return validatedData;
-        } catch (error) {
-            throw new Error(`Failed to load mock server settings: ${error.message}`, { cause: error });
+    /**
+     * @param {Object} data
+     * @returns {Object}
+     */
+    _mergeWithDefaults(data) {
+        const merged = { ...this._getDefaultSettings(), ...data };
+        if (!Array.isArray(merged.enabledCollections)) {
+            merged.enabledCollections = [];
         }
+        for (const mapName of KEYED_MAPS) {
+            if (!isPlainDocument(merged[mapName])) {
+                merged[mapName] = {};
+            }
+        }
+        return merged;
     }
 
     /**
      * @param {Object} settings
      * @returns {Promise<Object>}
      */
-    async saveSettings(settings) {
-        try {
-            if (!settings || typeof settings !== 'object') {
-                throw new Error('Invalid mock server settings format');
-            }
-
-            const validatedSettings = this._validateSettings(settings);
-
-            await this.backendAPI.store.set(this.SETTINGS_KEY, validatedSettings);
-            return validatedSettings;
-        } catch (error) {
-            throw new Error(`Failed to save mock server settings: ${error.message}`, { cause: error });
-        }
+    saveSettings(settings) {
+        return saveStoreDocument(settings, {
+            label: 'mock server settings',
+            invalidMessage: 'Invalid mock server settings format',
+            sanitize: (data) => this._validateSettings(data),
+            write: (validated) => this.backendAPI.store.set(this.SETTINGS_KEY, validated)
+        });
     }
 
     /**

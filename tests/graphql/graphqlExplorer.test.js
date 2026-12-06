@@ -3,7 +3,7 @@ import {
   getSelectedPaths,
   setArgumentValue,
   getArgumentValue
-} from '../../src/modules/graphqlExplorer.js';
+} from '../../src/modules/graphql/GraphQLExplorer.js';
 import { buildSchema, parse, validate } from 'graphql';
 
 const MIXED_SCHEMA = buildSchema(`

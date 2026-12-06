@@ -3,6 +3,7 @@
  * @module services/VariableService
  */
 
+import { withErrorReporting } from './withErrorReporting.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
 
 export class VariableService {
@@ -35,20 +36,6 @@ export class VariableService {
         this._events.emit({ type: 'collection-variables-changed', collectionId });
     }
 
-    /**
-     * @param {string} label
-     * @param {function(): Promise<*>} work
-     * @returns {Promise<*>}
-     */
-    async _reporting(label, work) {
-        try {
-            return await work();
-        } catch (error) {
-            this.statusDisplay.update(`${label}: ${error.message}`, null);
-            throw error;
-        }
-    }
-
     /** @returns {Promise<Object>} */
     async getVariables() {
         if (this.environmentRepository) {
@@ -63,7 +50,7 @@ export class VariableService {
      * @returns {Promise<Object>}
      */
     async getVariablesForCollection(collectionId) {
-        return this._reporting('Error loading variables', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error loading variables', async () => {
             const collectionVariables = await this.repository.getVariablesForCollection(collectionId);
             let variables = { ...collectionVariables };
 
@@ -83,7 +70,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async setVariable(collectionId, name, value) {
-        return this._reporting('Error saving variable', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error saving variable', async () => {
             if (!this.processor.isValidVariableName(name)) {
                 throw new Error(`Invalid variable name: ${name}. Variable names must start with a letter, digit, or underscore, followed by letters, digits, underscores, hyphens, or dots.`);
             }
@@ -101,7 +88,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async deleteVariable(collectionId, name) {
-        return this._reporting('Error deleting variable', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error deleting variable', async () => {
             await this.repository.deleteVariable(collectionId, name);
             this._notifyVariablesChanged(collectionId);
             this.statusDisplay.update(`Variable "${name}" deleted`, null);
@@ -116,7 +103,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async setMultipleVariables(collectionId, variables, secretKeys = []) {
-        return this._reporting('Error saving variables', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error saving variables', async () => {
             for (const name of Object.keys(variables)) {
                 if (!this.processor.isValidVariableName(name)) {
                     throw new Error(`Invalid variable name: ${name}`);
@@ -170,7 +157,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async importVariables(collectionId, variables, merge = false) {
-        return this._reporting('Error importing variables', async () => {
+        return withErrorReporting(this.statusDisplay, 'Error importing variables', async () => {
             let finalVariables = variables;
 
             if (merge) {

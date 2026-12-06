@@ -1,17 +1,19 @@
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn()
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
 
-import { app } from '../../src/modules/appContext.js';
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { StreamSession, transcriptResponseMeta } from '../../src/modules/streaming/streamSession.js';
 import { isStaleEvent } from '../../src/modules/streaming/streamState.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 const TAB = 'tab-1';
 
@@ -24,13 +26,13 @@ describe('StreamSession transcript', () => {
         jest.clearAllMocks();
 
         updateTab = jest.fn().mockResolvedValue({});
-        app.workspaceTabController = {
-            isRestoringState: false,
+        tabController = {
             service: {
                 updateTab,
                 getActiveTabId: jest.fn().mockResolvedValue(TAB)
             }
         };
+        bindTabController(tabController);
 
         session = new StreamSession({
             buildResponseMeta: (entry, transcript, state) => ({ data: transcript, state })
@@ -40,7 +42,8 @@ describe('StreamSession transcript', () => {
 
     afterEach(() => {
         jest.useRealTimers();
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
     });
 
     const lastRendered = () => {
@@ -184,10 +187,10 @@ describe('StreamSession persistence', () => {
         jest.clearAllMocks();
 
         updateTab = jest.fn().mockResolvedValue({});
-        app.workspaceTabController = {
-            isRestoringState: false,
+        tabController = {
             service: { updateTab, getActiveTabId: jest.fn().mockResolvedValue(TAB) }
         };
+        bindTabController(tabController);
         session = new StreamSession({
             buildResponseMeta: (entry, transcript, state) => ({ data: transcript, state })
         });
@@ -196,7 +199,8 @@ describe('StreamSession persistence', () => {
 
     afterEach(() => {
         jest.useRealTimers();
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('coalesces a burst of events into a single write', async () => {

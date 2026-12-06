@@ -1,8 +1,10 @@
 import { BaseModal } from './BaseModal.js';
 
+const TEMPLATE_PATH = './src/templates/dialogs/textInputDialog.html';
+
 /** Shared lifecycle for the rename and tag-entry dialogs. */
 export class TextInputDialog extends BaseModal {
-    /** @param {{prefix: string, templatePath: string, templateId: string, defaults: Object, parseValue: Function}} config */
+    /** @param {{prefix: string, defaults: Object, parseValue: Function, inputAttrs?: Object<string, string>}} config */
     constructor(config) {
         super();
         this.config = config;
@@ -13,24 +15,33 @@ export class TextInputDialog extends BaseModal {
     show(text, options = {}) {
         return new Promise((resolve) => {
             this.resolve = resolve;
-            const { prefix, templatePath, templateId, defaults } = this.config;
+            const { prefix, defaults, inputAttrs = {} } = this.config;
             const dialog = this.mount({
                 overlayClass: `${prefix}-dialog-overlay`,
                 dialogClass: `${prefix}-dialog modal-dialog modal-dialog--sm`,
-                templatePath,
-                templateId
+                templatePath: TEMPLATE_PATH,
+                templateId: 'tpl-text-input-dialog',
+                header: { title: options.title || defaults.title, closeId: `${prefix}-close-btn` }
             });
 
-            for (const [role, option] of [['title', 'title'], ['label', 'label'], ['confirm', 'confirmText']]) {
-                const element = dialog.querySelector(`[data-role="${role}"]`);
-                if (element) {element.textContent = options[option] || defaults[option];}
+            const label = dialog.querySelector('[data-role="label"]');
+            const input = dialog.querySelector('[data-role="input"]');
+            const cancel = dialog.querySelector('[data-role="cancel"]');
+            const confirm = dialog.querySelector('[data-role="confirm"]');
+
+            input.id = `${prefix}-input`;
+            cancel.id = `${prefix}-cancel-btn`;
+            confirm.id = `${prefix}-confirm-btn`;
+            label.htmlFor = input.id;
+            label.textContent = options.label || defaults.label;
+            confirm.textContent = options.confirmText || defaults.confirmText;
+            for (const [name, value] of Object.entries(inputAttrs)) {
+                input.setAttribute(name, value);
             }
 
-            const input = dialog.querySelector(`#${prefix}-input`);
             input.value = text;
-            dialog.querySelector(`#${prefix}-cancel-btn`).addEventListener('click', () => this.onDismiss());
-            dialog.querySelector(`#${prefix}-close-btn`)?.addEventListener('click', () => this.onDismiss());
-            dialog.querySelector(`#${prefix}-confirm-btn`).addEventListener('click', () => this.confirm(input.value));
+            cancel.addEventListener('click', () => this.onDismiss());
+            confirm.addEventListener('click', () => this.confirm(input.value));
             input.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter') {this.confirm(input.value);}
             });

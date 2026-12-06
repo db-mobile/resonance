@@ -1,6 +1,6 @@
 import { InlineScriptManager } from '../../src/modules/ui/InlineScriptManager.js';
 
-jest.mock('../../src/modules/editorLoader.js', () => ({
+jest.mock('../../src/modules/editors/editorLoader.js', () => ({
     createLazyEditorProxy: jest.fn()
 }));
 
@@ -25,7 +25,7 @@ describe('InlineScriptManager stale-context saves', () => {
             save: jest.fn().mockResolvedValue(undefined)
         };
         global.window.backendAPI = { scripts: scriptsApi };
-        manager = new InlineScriptManager();
+        manager = new InlineScriptManager(global.window.backendAPI);
         manager.preRequestEditor = makeEditor('pre-A');
         manager.testScriptEditor = makeEditor('test-A');
         manager.initialized = true;

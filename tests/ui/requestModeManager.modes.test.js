@@ -1,7 +1,7 @@
 /* global document */
 /** @fileoverview Characterization tests for updateUIForMode across all six protocols. */
 
-import { setRequestMode, RequestMode } from '../../src/modules/requestModeManager.js';
+import { setRequestMode, RequestMode } from '../../src/modules/request/requestModeManager.js';
 import {
     ALL_BODY_MODES,
     buildRequestBar,
@@ -203,12 +203,6 @@ describe('tab fallback only fires when the active tab goes away', () => {
     });
 
     afterEach(resetRequestBar);
-
-    test('switching to gRPC actually moves the active tab', () => {
-        expect(activeRequestTab()).toBe('path-params');
-        setRequestMode(RequestMode.GRPC);
-        expect(activeRequestTab()).toBe('grpc');
-    });
 
     test('an HTTP-shared tab does not survive the move to gRPC', () => {
         document.querySelector('.tab-button[data-tab="schema"]').click();

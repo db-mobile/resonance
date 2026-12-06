@@ -3,7 +3,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { VariableManager } from '../../src/modules/ui/VariableManager.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 

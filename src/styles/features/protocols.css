@@ -145,10 +145,6 @@
   flex-shrink: 0;
 }
 
-.mqtt-cards {
-  gap: var(--space-3);
-}
-
 .mqtt-field-row {
   display: flex;
   gap: var(--space-3);
@@ -192,18 +188,6 @@
 
 .graphql-body-container {
   gap: var(--space-2);
-}
-
-.graphql-workbench-body {
-  flex: 1;
-  min-height: 0;
-  gap: var(--space-3);
-}
-
-.graphql-main {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
 }
 
 .graphql-query-section {
@@ -265,10 +249,6 @@
   gap: var(--space-2);
   padding: var(--space-1);
   border-radius: var(--radius-small);
-}
-
-.graphql-explorer-node:hover {
-  background-color: var(--shade-color);
 }
 
 .graphql-explorer-toggle,

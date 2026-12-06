@@ -1,7 +1,7 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import { CollectionPalette } from '../../src/modules/ui/runner/CollectionPalette.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const collections = [
     { id: 'c1', name: 'One', endpoints: [{ id: 'e1', name: 'A', method: 'GET', path: '/a' }] },

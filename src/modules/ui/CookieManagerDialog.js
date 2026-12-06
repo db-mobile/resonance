@@ -3,20 +3,26 @@
  * @module ui/CookieManagerDialog
  */
 
-import { app } from '../appContext.js';
 import { applyEnvButtonColor, createEnvDropdownItem, positionEnvDropdown } from './envDropdown.js';
 import { toast } from './Toast.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { BaseModal } from './BaseModal.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { updateSetting } from '../state/settingsCache.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 
 export class CookieManagerDialog extends BaseModal {
-    constructor(cookieJarService, environmentService) {
+    /**
+     * @param {Object} deps
+     * @param {Object} deps.cookieJarService
+     * @param {Object} deps.environmentService
+     * @param {Object} deps.backendAPI
+     */
+    constructor({ cookieJarService, environmentService, backendAPI }) {
         super();
         this.service = cookieJarService;
         this.environmentService = environmentService;
+        this.backendAPI = backendAPI;
         this.resolve = null;
         this.releaseEscape = null;
         this._allCookies = [];
@@ -40,14 +46,15 @@ export class CookieManagerDialog extends BaseModal {
     async _createDialog() {
         const content = this.mount({
             overlayClass: 'cookie-manager-overlay',
-            dialogClass: 'cookie-manager-dialog modal-dialog modal-dialog--cookie-manager',
+            dialogClass: 'cookie-manager-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: './src/templates/cookies/cookieManager.html',
             templateId: 'tpl-cookie-manager',
+            header: { title: 'Cookie Jar', titleKey: 'cookies.title', closeId: 'cookie-manager-close-btn' },
             closeOnEscape: false,
             closeOnOverlayClick: false
         });
 
-        app.i18n?.updateUI?.(content);
+        translateUI(content);
 
         this._setupListeners(content);
 
@@ -162,7 +169,7 @@ export class CookieManagerDialog extends BaseModal {
         const toggle = content.querySelector('#cookie-manager-enabled-toggle');
         if (!toggle) { return; }
         try {
-            const settings = await window.backendAPI.settings.get();
+            const settings = await this.backendAPI.settings.get();
             toggle.checked = settings.cookieJarEnabled !== false;
         } catch (_e) {
             toggle.checked = true;
@@ -389,7 +396,7 @@ export class CookieManagerDialog extends BaseModal {
             2
         );
         const safeName = (this._environmentName || this._environmentId).replace(/[^a-zA-Z0-9]/g, '_');
-        const result = await window.backendAPI.environments.saveJsonExport(`cookies_${safeName}.json`, content);
+        const result = await this.backendAPI.environments.saveJsonExport(`cookies_${safeName}.json`, content);
         if (result?.success) {
             toast.success(translate('cookies.export_success', 'Cookies exported'));
         }
@@ -398,7 +405,7 @@ export class CookieManagerDialog extends BaseModal {
     async _importCookies() {
         let doc;
         try {
-            doc = await window.backendAPI.cookies.importCookieFile();
+            doc = await this.backendAPI.cookies.importCookieFile();
         } catch (error) {
             toast.error(typeof error === 'string' ? error : error.message);
             return;
@@ -453,14 +460,11 @@ export class CookieManagerDialog extends BaseModal {
             else { this._openEnvDropdown(content); }
         });
 
-        const closeBtn = content.querySelector('#cookie-manager-close-btn');
         const clearSessionBtn = content.querySelector('#cookie-manager-clear-session-btn');
         const clearAllBtn = content.querySelector('#cookie-manager-clear-all-btn');
         const searchInput = content.querySelector('#cookie-manager-search');
 
         const close = () => this._close();
-
-        closeBtn.addEventListener('click', close);
 
         this.overlay.addEventListener('click', (e) => {
             if (e.target === this.overlay) { close(); return; }
@@ -534,6 +538,11 @@ export class CookieManagerDialog extends BaseModal {
                 message: typeof error === 'string' ? error : error.message
             }));
         }
+    }
+
+    /** @returns {void} */
+    onDismiss() {
+        this._close();
     }
 
     _close() {

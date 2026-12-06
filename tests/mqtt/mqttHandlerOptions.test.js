@@ -1,10 +1,10 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn()
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
@@ -14,10 +14,12 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() }
 }));
 
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { toast } from '../../src/modules/ui/Toast.js';
-import { app } from '../../src/modules/appContext.js';
-import { initMqttHandler, handleMqttSend, clearMqttState } from '../../src/modules/mqttHandler.js';
+import { initMqttHandler, handleMqttSend, clearMqttState } from '../../src/modules/mqtt/mqttHandler.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 describe('MQTT session options reach the backend', () => {
     const handlers = {};
@@ -44,12 +46,14 @@ describe('MQTT session options reach the backend', () => {
     afterAll(() => {
         delete window.__TAURI_INTERNALS__;
         delete window.backendAPI;
-        app.workspaceTabController = null;
+        tabController = null;
+        bindTabController(null);
     });
 
     beforeEach(async () => {
         jest.clearAllMocks();
-        app.workspaceTabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-o') } };
+        tabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-o') } };
+        bindTabController(tabController);
         await clearMqttState('tab-o');
         jest.clearAllMocks();
     });

@@ -17,7 +17,7 @@ async function loadIntrospection({ url = 'https://api.example.com/graphql', pipe
     const resolveRequestPipeline = jest.fn(async (input) => pipeline ?? { ok: true, url: `${input.url}#resolved`, authData: { headers: {} } });
     const attachAuthTransport = jest.fn();
     const attachClientCert = jest.fn();
-    jest.doMock('../../src/modules/requestServices.js', () => ({
+    jest.doMock('../../src/modules/request/requestServices.js', () => ({
         resolveRequestPipeline,
         getRequestPipeline: () => ({ attachAuthTransport, attachClientCert })
     }));
@@ -27,7 +27,7 @@ async function loadIntrospection({ url = 'https://api.example.com/graphql', pipe
 
     const sendApiRequest = jest.fn();
     window.backendAPI = { sendApiRequest };
-    const module = await import('../../src/modules/graphqlIntrospection.js');
+    const module = await import('../../src/modules/graphql/graphqlIntrospection.js');
     return { ...module, sendApiRequest, resolveRequestPipeline, attachAuthTransport, attachClientCert };
 }
 

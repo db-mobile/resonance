@@ -1,6 +1,6 @@
 /* global document, KeyboardEvent, DOMParser */
 import { BaseModal } from '../../src/modules/ui/BaseModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 const TEMPLATE_PATH = './test/baseModal.html';
@@ -19,6 +19,15 @@ const TEMPLATE_HTML = `
     <h2 class="dialog-title" id="custom-title">Pick</h2>
     <button id="a">A</button>
     <button id="b" autofocus>B</button>
+</template>
+<template id="tpl-wrapped">
+    <form id="wrapper" class="u-flex u-flex-col"><div class="dialog-body"></div></form>
+</template>
+<template id="tpl-body-only">
+    <div class="dialog-body" id="body"></div>
+</template>
+<template id="tpl-row-root">
+    <div class="u-flex" id="row"><div></div><div></div></div>
 </template>`;
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -164,15 +173,39 @@ describe('BaseModal', () => {
         form.destroy();
     });
 
-    test('stacked modals close top-first on Escape', () => {
-        const bottom = open();
-        const top = open();
+    describe('header option', () => {
+        test('renders a labelled title and a close button that dismisses', () => {
+            const modal = open({ templateId: 'tpl-autofocus', header: { title: 'Hello', titleKey: 'x.title', closeId: 'x-close' } });
+            const header = modal.dialog.firstElementChild;
+            const title = header.querySelector('h2.dialog-title');
 
-        keydown(document, 'Escape');
-        expect(top.overlay).toBeNull();
-        expect(bottom.overlay).not.toBeNull();
+            expect(header.className).toBe('dialog-header');
+            expect(title.textContent).toBe('Hello');
+            expect(title.dataset.i18n).toBe('x.title');
+            expect(modal.dialog.getAttribute('aria-labelledby')).toBe(title.id);
 
-        keydown(document, 'Escape');
-        expect(bottom.overlay).toBeNull();
+            const close = document.getElementById('x-close');
+            expect(close.type).toBe('button');
+            expect(close.dataset.i18nAria).toBe('common.close');
+            modal.onDismiss = jest.fn(() => modal.destroy());
+            close.click();
+            expect(modal.onDismiss).toHaveBeenCalledTimes(1);
+        });
+
+        test('goes inside a single column wrapper but never inside a body or row root', () => {
+            const wrapped = open({ templateId: 'tpl-wrapped', header: { title: 'A' } });
+            expect(document.querySelector('#wrapper').firstElementChild.className).toBe('dialog-header');
+            wrapped.destroy();
+
+            const bodyOnly = open({ templateId: 'tpl-body-only', header: { title: 'B' } });
+            expect(bodyOnly.dialog.firstElementChild.className).toBe('dialog-header');
+            expect(document.querySelector('#body').childElementCount).toBe(0);
+            bodyOnly.destroy();
+
+            const rowRoot = open({ templateId: 'tpl-row-root', header: { title: 'C' } });
+            expect(rowRoot.dialog.firstElementChild.className).toBe('dialog-header');
+            expect(document.querySelector('#row').childElementCount).toBe(2);
+            rowRoot.destroy();
+        });
     });
 });

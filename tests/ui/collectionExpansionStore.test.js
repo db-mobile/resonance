@@ -29,14 +29,4 @@ describe('CollectionRenderer expansion store', () => {
 
         expect(restore).toHaveBeenCalledWith({ c1: false });
     });
-
-    test('does nothing without a store', async () => {
-        const renderer = new CollectionRenderer('collections-list');
-        const restore = jest.spyOn(renderer, 'restoreExpansionState');
-
-        await renderer.saveExpansionState();
-        await renderer.loadAndRestoreExpansionState();
-
-        expect(restore).not.toHaveBeenCalled();
-    });
 });

@@ -52,7 +52,6 @@
   },
   "cookies": {
     "title": "Cookie Jar",
-    "close_aria": "Close Cookie Manager",
     "auto_toggle": "Automatically store and send cookies",
     "select_env_aria": "Select environment",
     "search_placeholder": "Search cookies...",
@@ -345,7 +344,6 @@
     "proxy_password": "Password",
     "proxy_bypass": "Bypass List",
     "proxy_test": "Test Connection",
-    "close": "Close",
     "save": "Save",
     "tab_updates": "Updates",
     "check_updates_on_launch": "Check for updates on launch",

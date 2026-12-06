@@ -3,7 +3,7 @@
  * @module ui/runner/CollectionPalette
  */
 
-import { templateLoader } from '../../templateLoader.js';
+import { templateLoader } from '../../core/templateLoader.js';
 import { flattenRequests } from '../../collections/collectionTree.js';
 import { isRunnable } from '../../utils/runnableRequests.js';
 import { translate } from '../../utils/translate.js';

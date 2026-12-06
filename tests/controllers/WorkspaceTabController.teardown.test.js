@@ -1,23 +1,23 @@
 import { WorkspaceTabController } from '../../src/modules/controllers/WorkspaceTabController.js';
-import { clearWebSocketState } from '../../src/modules/websocketHandler.js';
-import { clearSseState } from '../../src/modules/sseHandler.js';
-import { clearMqttState } from '../../src/modules/mqttHandler.js';
-import { clearStreamState } from '../../src/modules/grpcStreamHandler.js';
-import { clearGraphQLSubscriptionState } from '../../src/modules/graphqlSubscriptionHandler.js';
+import { clearWebSocketState } from '../../src/modules/websocket/websocketHandler.js';
+import { clearSseState } from '../../src/modules/streaming/sseHandler.js';
+import { clearMqttState } from '../../src/modules/mqtt/mqttHandler.js';
+import { clearStreamState } from '../../src/modules/grpc/grpcStreamHandler.js';
+import { clearGraphQLSubscriptionState } from '../../src/modules/graphql/graphqlSubscriptionHandler.js';
 
-jest.mock('../../src/modules/websocketHandler.js', () => ({
+jest.mock('../../src/modules/websocket/websocketHandler.js', () => ({
     clearWebSocketState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/sseHandler.js', () => ({
+jest.mock('../../src/modules/streaming/sseHandler.js', () => ({
     clearSseState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/mqttHandler.js', () => ({
+jest.mock('../../src/modules/mqtt/mqttHandler.js', () => ({
     clearMqttState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/grpcStreamHandler.js', () => ({
+jest.mock('../../src/modules/grpc/grpcStreamHandler.js', () => ({
     clearStreamState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/graphqlSubscriptionHandler.js', () => ({
+jest.mock('../../src/modules/graphql/graphqlSubscriptionHandler.js', () => ({
     clearGraphQLSubscriptionState: jest.fn().mockResolvedValue(undefined),
     handleGraphQLSubscriptionCancel: jest.fn().mockResolvedValue(undefined),
     isSubscriptionActive: jest.fn().mockReturnValue(false)

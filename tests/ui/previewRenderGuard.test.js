@@ -1,8 +1,8 @@
 /* global document */
-import { PreviewManager } from '../../src/modules/PreviewManager.js';
+import { PreviewManager } from '../../src/modules/response/PreviewManager.js';
 import { PreviewRenderer } from '../../src/modules/ui/PreviewRenderer.js';
 import { PreviewRepository } from '../../src/modules/storage/PreviewRepository.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 describe('PreviewManager hidden-pane guard', () => {
     let manager;

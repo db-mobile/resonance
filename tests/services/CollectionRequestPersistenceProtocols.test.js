@@ -1,7 +1,7 @@
 /* global document */
 import { CollectionRequestPersistenceService } from '../../src/modules/services/CollectionRequestPersistenceService.js';
-import { RequestFormReader } from '../../src/modules/requestFormReader.js';
-import { app } from '../../src/modules/appContext.js';
+import { RequestFormReader } from '../../src/modules/request/RequestFormReader.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 describe('CollectionRequestPersistenceService protocol routing', () => {
     let repository;
@@ -53,6 +53,11 @@ describe('CollectionRequestPersistenceService protocol routing', () => {
         `;
     });
 
+    const savedEndpoint = (endpointId) => {
+        const saved = repository.saveOne.mock.calls.at(-1)[0];
+        return saved.endpoints.find(endpoint => endpoint.id === endpointId);
+    };
+
     test('an SSE endpoint is saved by the SSE path, reading its own url field', async () => {
         await service.saveAllRequestModifications('c1', 'sse1');
 
@@ -66,8 +71,7 @@ describe('CollectionRequestPersistenceService protocol routing', () => {
     test('an SSE endpoint keeps its absolute path instead of being truncated', async () => {
         await service.saveAllRequestModifications('c1', 'sse1');
 
-        const sseEndpoint = collection.endpoints.find(endpoint => endpoint.id === 'sse1');
-        expect(sseEndpoint.path).toBe('https://api.example.com/v1/stream');
+        expect(savedEndpoint('sse1').path).toBe('https://api.example.com/v1/stream');
     });
 
     test('WebSocket persists Text mode and clears stale JSON body data', async () => {
@@ -118,11 +122,6 @@ describe('CollectionRequestPersistenceService protocol routing', () => {
             expect(call[2]).not.toHaveProperty('authConfig');
         }
     });
-
-    const savedEndpoint = (endpointId) => {
-        const saved = repository.saveOne.mock.calls.at(-1)[0];
-        return saved.endpoints.find(endpoint => endpoint.id === endpointId);
-    };
 
     test('an SSE endpoint records a changed HTTP verb', async () => {
         await service.saveAllRequestModifications('c1', 'sse1');
@@ -223,8 +222,7 @@ describe('CollectionRequestPersistenceService protocol routing', () => {
         test('keeps the broker address as the endpoint path', async () => {
             await service.saveAllRequestModifications('c1', 'mqtt1');
 
-            const mqttEndpoint = collection.endpoints.find(endpoint => endpoint.id === 'mqtt1');
-            expect(mqttEndpoint.path).toBe('mqtt://broker.example.com:1883');
+            expect(repository.saveOne).not.toHaveBeenCalled();
         });
     });
 });

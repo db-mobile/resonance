@@ -46,7 +46,6 @@
   },
   "cookies": {
     "title": "Cookies",
-    "close_aria": "Cerrar el administrador de cookies",
     "auto_toggle": "Almacenar y enviar cookies automáticamente",
     "select_env_aria": "Seleccionar entorno",
     "search_placeholder": "Buscar cookies...",
@@ -294,7 +293,6 @@
     "proxy_password": "Contraseña",
     "proxy_bypass": "Lista de Omisión",
     "proxy_test": "Probar Conexión",
-    "close": "Cerrar",
     "save": "Guardar",
     "tab_updates": "Actualizaciones",
     "check_updates_on_launch": "Buscar actualizaciones al iniciar",

@@ -16,7 +16,7 @@
  * @property {(instances: Object, ctx: FeatureContext) => (void|Promise<void>)} [init]
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 
 export class FeatureRegistry {
     /** @param {FeatureContext} context */

@@ -1,4 +1,4 @@
-import { buildTokenRequest, buildRenewalRequest } from '../../src/modules/auth/oauthRefresh.js';
+import { buildTokenRequest } from '../../src/modules/auth/oauthRefresh.js';
 
 const CONFIG = { tokenUrl: 'https://auth.test/token', clientId: 'id', clientSecret: 's', scope: 'read', audience: 'aud', username: 'u', password: 'p', refreshToken: 'r' };
 
@@ -23,11 +23,5 @@ describe('buildTokenRequest', () => {
         });
         expect(buildTokenRequest({ ...CONFIG, redirectUri: 'app://cb', clientAuthMethod: 'header' }, 'authorization_code', { authorizationCode: 'c', codeVerifier: 'v' }))
             .toEqual(expect.objectContaining({ redirectUri: 'app://cb', codeVerifier: 'v', clientAuthMethod: 'header' }));
-    });
-
-    test('buildRenewalRequest prefers a refresh token, then a repeatable grant, else nothing', () => {
-        expect(buildRenewalRequest(CONFIG).grantType).toBe('refresh_token');
-        expect(buildRenewalRequest({ ...CONFIG, refreshToken: undefined, grantType: 'password' })).toEqual(buildTokenRequest({ ...CONFIG, refreshToken: undefined }, 'password'));
-        expect(buildRenewalRequest({ ...CONFIG, refreshToken: undefined, grantType: 'authorization_code' })).toBeNull();
     });
 });

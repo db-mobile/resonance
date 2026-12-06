@@ -1,5 +1,7 @@
 /* global document, window */
 import { RunnerController } from '../../src/modules/controllers/RunnerController.js';
+import { RunnerRepository } from '../../src/modules/storage/RunnerRepository.js';
+import { RunnerHistoryRepository } from '../../src/modules/storage/RunnerHistoryRepository.js';
 
 jest.mock('../../src/modules/storage/RunnerRepository.js', () => {
     const RunnerRepository = jest.fn().mockImplementation(() => ({
@@ -12,7 +14,6 @@ jest.mock('../../src/modules/storage/RunnerRepository.js', () => {
         delete: jest.fn(),
         updateLastRun: jest.fn()
     }));
-    RunnerRepository.shared = jest.fn((backendAPI) => new RunnerRepository(backendAPI));
     return { RunnerRepository };
 });
 
@@ -61,11 +62,11 @@ jest.mock('../../src/modules/ui/ConfirmDialog.js', () => ({
     }))
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn()
 }));
 
-jest.mock('../../src/modules/templateLoader.js', () => ({
+jest.mock('../../src/modules/core/templateLoader.js', () => ({
     templateLoader: {
         cloneSync: jest.fn()
     }
@@ -81,6 +82,15 @@ describe('RunnerController', () => {
     let controller;
     let mockBackendAPI;
     let mockGetCollections;
+
+    const makeDeps = (overrides = {}) => ({
+        backendAPI: mockBackendAPI,
+        repository: new RunnerRepository(mockBackendAPI),
+        historyRepository: new RunnerHistoryRepository(mockBackendAPI),
+        statusDisplay: { update: jest.fn() },
+        getCollections: mockGetCollections,
+        ...overrides
+    });
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -109,26 +119,11 @@ describe('RunnerController', () => {
         ]);
 
         window.backendAPI = mockBackendAPI;
-        controller = new RunnerController(mockBackendAPI, mockGetCollections);
+        controller = new RunnerController(makeDeps());
     });
 
     afterEach(() => {
         delete window.backendAPI;
-    });
-
-    describe('constructor', () => {
-        test('should initialize with backendAPI and getCollections', () => {
-            expect(controller.backendAPI).toBe(mockBackendAPI);
-            expect(controller.getCollections).toBe(mockGetCollections);
-            expect(controller.panel).toBeNull();
-            expect(controller.currentRunnerId).toBeNull();
-            expect(controller.currentCollectionId).toBeNull();
-        });
-
-        test('should create repository and service', () => {
-            expect(controller.repository).toBeDefined();
-            expect(controller.service).toBeDefined();
-        });
     });
 
     describe('initialize', () => {
@@ -458,7 +453,7 @@ describe('RunnerController', () => {
         test('stops a running execution and unsubscribes from collection updates', async () => {
             const unsubscribe = jest.fn();
             const subscribe = jest.fn().mockReturnValue(unsubscribe);
-            controller = new RunnerController(mockBackendAPI, mockGetCollections, subscribe);
+            controller = new RunnerController(makeDeps({ subscribeToCollections: subscribe }));
             await controller.initialize(document.createElement('div'));
             controller.panel.destroy = jest.fn();
             controller.panel.updateCollections = jest.fn();
@@ -538,20 +533,8 @@ describe('RunnerController', () => {
         });
     });
 
-    describe('_handleStop', () => {
-        beforeEach(async () => {
-            await controller.initialize(document.createElement('div'));
-        });
-
-        test('should call service stopExecution', () => {
-            controller._handleStop();
-
-            expect(controller.service.stopExecution).toHaveBeenCalled();
-        });
-    });
-
     describe('_handleServiceEvent', () => {
-        const { updateStatusDisplay } = require('../../src/modules/statusDisplay.js');
+        const { updateStatusDisplay } = require('../../src/modules/response/statusDisplay.js');
 
         beforeEach(async () => {
             await controller.initialize(document.createElement('div'));
@@ -622,12 +605,6 @@ describe('RunnerController', () => {
                 otherSetting: 'value',
                 lastRunnerId: 'runner_1'
             });
-        });
-
-        test('should handle errors gracefully', async () => {
-            mockBackendAPI.settings.get.mockRejectedValue(new Error('Settings error'));
-
-            await controller._saveLastRunnerId('runner_1');
         });
     });
 });

@@ -3,8 +3,8 @@
  * @module ui/ScriptConsolePanel
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { app } from '../core/appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/scripts/scriptConsolePanel.html';
 
@@ -147,27 +147,19 @@ export class ScriptConsolePanel {
         const total = passed + failed;
 
         const summary = cloneTemplate('tpl-script-console-summary').firstElementChild;
-        const summarySlot = summary.querySelector('[data-role="summary"]');
-        if (!summarySlot) {
-            return summary;
-        }
-
         if (total === 0) {
-            summarySlot.textContent = 'No tests run';
+            summary.textContent = 'No tests run';
         } else if (failed === 0) {
             const allPassedEl = cloneTemplate('tpl-script-console-summary-all-passed').firstElementChild;
-            const allPassedTextEl = allPassedEl.querySelector('[data-role="text"]');
-            if (allPassedTextEl) {
-                allPassedTextEl.textContent = `✓ All tests passed (${total})`;
-            }
-            summarySlot.appendChild(allPassedEl);
+            allPassedEl.textContent = `✓ All tests passed (${total})`;
+            summary.appendChild(allPassedEl);
         } else {
             const mixedFragment = cloneTemplate('tpl-script-console-summary-mixed');
             const passedEl = mixedFragment.querySelector('[data-role="passed"]');
             const failedEl = mixedFragment.querySelector('[data-role="failed"]');
             if (passedEl) {passedEl.textContent = `${passed} passed`;}
             if (failedEl) {failedEl.textContent = `${failed} failed`;}
-            summarySlot.appendChild(mixedFragment);
+            summary.appendChild(mixedFragment);
         }
         return summary;
     }
@@ -207,8 +199,7 @@ export class ScriptConsolePanel {
         if (separatorClass) {
             separator.classList.add(separatorClass);
         }
-        const textEl = separator.querySelector('[data-role="text"]');
-        if (textEl) {textEl.textContent = title;}
+        separator.textContent = title;
         content.appendChild(separator);
 
         entries.forEach(([level, message, timestamp]) => {
@@ -261,10 +252,7 @@ export class ScriptConsolePanel {
         }
 
         const emptyEl = cloneTemplate('tpl-script-console-empty').firstElementChild;
-        const messageEl = emptyEl.querySelector('[data-role="message"]');
-        if (messageEl) {
-            messageEl.textContent = 'No script output yet. Console logs and test results will appear here.';
-        }
+        emptyEl.textContent = 'No script output yet. Console logs and test results will appear here.';
         content.innerHTML = '';
         content.appendChild(emptyEl);
     }

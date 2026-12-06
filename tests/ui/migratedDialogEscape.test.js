@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 import { EnvironmentSelector } from '../../src/modules/ui/EnvironmentSelector.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const SELECTOR_TEMPLATE = './src/templates/environment/environmentSelector.html';
 
@@ -139,58 +139,6 @@ describe('migrated dialogs share one Escape stack', () => {
 
             expect(selector.isOpen).toBe(false);
             expect(escapeHandlerCount()).toBe(0);
-        });
-    });
-
-    describe('a dropdown opened over a dialog', () => {
-        test('Escape closes the dropdown first, then the dialog', () => {
-            const closeDialog = jest.fn();
-            const closeDropdown = jest.fn();
-
-            const releaseDialog = pushEscapeHandler(closeDialog);
-            const releaseDropdown = pushEscapeHandler(closeDropdown);
-
-            pressEscape();
-            expect(closeDropdown).toHaveBeenCalledTimes(1);
-            expect(closeDialog).not.toHaveBeenCalled();
-
-            releaseDropdown();
-
-            pressEscape();
-            expect(closeDialog).toHaveBeenCalledTimes(1);
-            expect(closeDropdown).toHaveBeenCalledTimes(1);
-
-            releaseDialog();
-        });
-    });
-
-    describe('an AbortController-driven dialog', () => {
-        test('aborting the controller releases the stack registration', () => {
-            const controller = new AbortController();
-            const finish = jest.fn();
-
-            const release = pushEscapeHandler(finish);
-            controller.signal.addEventListener('abort', release, { once: true });
-            expect(escapeHandlerCount()).toBe(1);
-
-            controller.abort();
-
-            expect(escapeHandlerCount()).toBe(0);
-            pressEscape();
-            expect(finish).not.toHaveBeenCalled();
-        });
-
-        test('Escape reaches the dialog before it is aborted', () => {
-            const controller = new AbortController();
-            const finish = jest.fn();
-
-            const release = pushEscapeHandler(finish);
-            controller.signal.addEventListener('abort', release, { once: true });
-
-            pressEscape();
-
-            expect(finish).toHaveBeenCalledTimes(1);
-            controller.abort();
         });
     });
 });

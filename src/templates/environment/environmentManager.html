@@ -1,9 +1,4 @@
 <template id="tpl-environment-manager-dialog-content">
-    <div class="dialog-header">
-        <h2 class="dialog-title">Manage Environments</h2>
-        <button type="button" id="env-close-btn" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
-    </div>
-
     <div class="env-manager-layout u-flex u-flex-1 u-gap-4 u-overflow-hidden">
         <div class="env-manager-sidebar">
             <div class="env-manager-sidebar-header">
@@ -129,6 +124,6 @@
         <button type="button" class="btn btn-icon var-secret-btn" title="Secret: stored in the OS keychain, kept out of collection files and exports" aria-label="Secret" aria-pressed="false">
             <span class="icon icon-14 icon-lock"></span>
         </button>
-        <button type="button" class="btn-delete var-delete-btn" title="Delete variable" aria-label="Delete variable">×</button>
+        <button type="button" class="btn-icon destructive var-delete-btn" title="Delete variable" aria-label="Delete variable">×</button>
     </div>
 </template>

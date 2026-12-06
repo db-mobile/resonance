@@ -1,16 +1,9 @@
 <template id="tpl-settings-modal">
-    <div class="dialog-header">
-        <h2 class="dialog-title" data-i18n="settings.title">Settings</h2>
-        <button type="button" class="dialog-close-btn" aria-label="Close Settings" data-i18n-aria="settings.close">
-            <span class="icon icon-16 icon-x"></span>
-        </button>
-    </div>
-
     <div class="settings-tabs">
         <button class="settings-tab active" data-tab="general" data-i18n="settings.tab_general">General</button>
     </div>
 
-    <div class="settings-content">
+    <div class="settings-content dialog-body">
         <div class="settings-tab-content active" data-tab-content="general">
             <p class="list-group-title" data-i18n="settings.group_appearance">Appearance</p>
             <div class="boxed-list">
@@ -82,7 +75,7 @@
                     <div class="suffix">
                         <div class="form-input-container">
                             <input type="number" class="entry settings-number-input" name="requestTimeout" min="0" step="1000" placeholder="0">
-                            <span class="form-input-unit">ms</span>
+                            <span class="caption dim-label">ms</span>
                         </div>
                     </div>
                 </div>
@@ -115,7 +108,7 @@
                     <div class="suffix">
                         <div class="form-input-container">
                             <input type="number" class="entry settings-number-input" name="historyLimit" min="10" max="10000" step="10" placeholder="100">
-                            <span class="form-input-unit" data-i18n="settings.history_limit_unit">entries</span>
+                            <span class="caption dim-label" data-i18n="settings.history_limit_unit">entries</span>
                         </div>
                     </div>
                 </div>
@@ -140,7 +133,7 @@
                         <span id="update-status" class="subtitle update-status"></span>
                     </div>
                     <div class="suffix">
-                        <button type="button" class="button" id="check-for-updates-btn" data-i18n="settings.check_for_updates">Check for Updates</button>
+                        <button type="button" class="btn" id="check-for-updates-btn" data-i18n="settings.check_for_updates">Check for Updates</button>
                     </div>
                 </div>
 
@@ -178,22 +171,22 @@
 <template id="tpl-certs-section">
     <div class="settings-section certs-settings-section u-flex u-flex-col u-gap-2">
         <h3 data-i18n="settings.certs_title">Client Certificates (mTLS)</h3>
-        <p class="form-input-hint" data-i18n="settings.certs_description">Present a client certificate and/or trust a custom CA for requests to a matching host. Files are read from disk at request time; only their paths are stored.</p>
+        <p class="caption dim-label" data-i18n="settings.certs_description">Present a client certificate and/or trust a custom CA for requests to a matching host. Files are read from disk at request time; only their paths are stored.</p>
 
         <div class="certs-list u-flex u-flex-col u-gap-3" data-role="certs-list"></div>
 
         <div class="certs-empty is-hidden" data-role="certs-empty">
-            <p class="form-input-hint" data-i18n="settings.certs_empty">No certificates configured.</p>
+            <p class="caption dim-label" data-i18n="settings.certs_empty">No certificates configured.</p>
         </div>
 
-        <div class="certs-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-role="certs-add" data-i18n="settings.certs_add">Add Certificate</button>
+        <div class="u-flex u-gap-2">
+            <button type="button" class="btn btn-sm" data-role="certs-add" data-i18n="settings.certs_add">Add Certificate</button>
         </div>
     </div>
 </template>
 
 <template id="tpl-cert-entry">
-    <div class="cert-entry">
+    <div class="cert-entry card">
         <div class="cert-entry-header u-flex u-items-center u-justify-between">
             <div class="form-group cert-field-grow">
                 <label class="form-label" data-i18n="settings.certs_host">Host</label>
@@ -209,33 +202,33 @@
         </div>
 
         <div class="cert-file-row u-items-center" data-file="cert">
-            <label data-i18n="settings.certs_cert_file">Certificate (PEM)</label>
+            <label class="form-label" data-i18n="settings.certs_cert_file">Certificate (PEM)</label>
             <input type="text" class="input-base" name="certCertPath" readonly placeholder="—">
-            <button type="button" class="btn btn-secondary btn-xs" data-role="cert-pick" data-kind="cert" data-i18n="settings.certs_choose">Choose…</button>
+            <button type="button" class="btn btn-xs" data-role="cert-pick" data-kind="cert" data-i18n="settings.certs_choose">Choose…</button>
             <button type="button" class="btn btn-icon" data-role="cert-clear" data-kind="cert" aria-label="Clear" data-i18n-aria="settings.certs_clear">
                 <span class="icon icon-14 icon-x"></span>
             </button>
         </div>
 
         <div class="cert-file-row u-items-center" data-file="key">
-            <label data-i18n="settings.certs_key_file">Private Key (PEM, unencrypted)</label>
+            <label class="form-label" data-i18n="settings.certs_key_file">Private Key (PEM, unencrypted)</label>
             <input type="text" class="input-base" name="certKeyPath" readonly placeholder="—">
-            <button type="button" class="btn btn-secondary btn-xs" data-role="cert-pick" data-kind="key" data-i18n="settings.certs_choose">Choose…</button>
+            <button type="button" class="btn btn-xs" data-role="cert-pick" data-kind="key" data-i18n="settings.certs_choose">Choose…</button>
             <button type="button" class="btn btn-icon" data-role="cert-clear" data-kind="key" aria-label="Clear" data-i18n-aria="settings.certs_clear">
                 <span class="icon icon-14 icon-x"></span>
             </button>
         </div>
 
         <div class="cert-file-row u-items-center" data-file="ca">
-            <label data-i18n="settings.certs_ca_file">CA Bundle (PEM, optional)</label>
+            <label class="form-label" data-i18n="settings.certs_ca_file">CA Bundle (PEM, optional)</label>
             <input type="text" class="input-base" name="certCaPath" readonly placeholder="—">
-            <button type="button" class="btn btn-secondary btn-xs" data-role="cert-pick" data-kind="ca" data-i18n="settings.certs_choose">Choose…</button>
+            <button type="button" class="btn btn-xs" data-role="cert-pick" data-kind="ca" data-i18n="settings.certs_choose">Choose…</button>
             <button type="button" class="btn btn-icon" data-role="cert-clear" data-kind="ca" aria-label="Clear" data-i18n-aria="settings.certs_clear">
                 <span class="icon icon-14 icon-x"></span>
             </button>
         </div>
 
-        <p class="cert-entry-error form-input-hint is-hidden" data-role="cert-error"></p>
+        <p class="cert-entry-error caption dim-label is-hidden" data-role="cert-error"></p>
     </div>
 </template>
 
@@ -268,7 +261,7 @@
                     <input type="checkbox" class="switch" name="proxyUseSystem">
                     <span data-i18n="settings.proxy_use_system">Use System Proxy</span>
                 </label>
-                <p class="proxy-field-help" data-i18n="settings.proxy_use_system_help">Automatically detect and use system proxy settings</p>
+                <p class="caption dim-label" data-i18n="settings.proxy_use_system_help">Automatically detect and use system proxy settings</p>
             </div>
 
             <div class="proxy-manual-settings u-flex u-flex-col u-gap-4">
@@ -324,13 +317,13 @@
                     <div class="form-group proxy-field-grow">
                         <label class="form-label" data-i18n="settings.proxy_bypass">Bypass List (comma-separated)</label>
                         <input type="text" name="proxyBypass" class="entry" placeholder="localhost, *.internal.com">
-                        <p class="proxy-field-help">Domains to bypass proxy (supports wildcards: *.example.com)</p>
+                        <p class="caption dim-label">Domains to bypass proxy (supports wildcards: *.example.com)</p>
                     </div>
                 </div>
             </div>
 
             <div class="proxy-row proxy-actions u-flex u-items-center">
-                <button type="button" class="button proxy-test-btn" data-i18n="settings.proxy_test">Test Connection</button>
+                <button type="button" class="btn proxy-test-btn" data-i18n="settings.proxy_test">Test Connection</button>
                 <span class="proxy-test-result"></span>
             </div>
         </div>

@@ -1,15 +1,17 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(), clearResponseDisplayForTab: jest.fn()
 }));
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(), updateResponseTime: jest.fn(), updateResponseSize: jest.fn()
 }));
-jest.mock('../../src/modules/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn().mockResolvedValue({}) }));
+jest.mock('../../src/modules/core/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn().mockResolvedValue({}) }));
 
-import { app } from '../../src/modules/appContext.js';
-import { displayResponseWithLineNumbersForTab, clearResponseDisplayForTab } from '../../src/modules/responseView.js';
-import { handleSseConnect, clearSseState, clearSseTranscript, isSseLive } from '../../src/modules/sseHandler.js';
+import { displayResponseWithLineNumbersForTab, clearResponseDisplayForTab } from '../../src/modules/response/responseView.js';
+import { handleSseConnect, clearSseState, clearSseTranscript, isSseLive } from '../../src/modules/streaming/sseHandler.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 describe('SSE transcript order', () => {
     const url = 'https://example.test/events';
@@ -22,10 +24,11 @@ describe('SSE transcript order', () => {
     beforeEach(() => {
         jest.useFakeTimers();
         jest.clearAllMocks();
-        app.workspaceTabController = { service: {
+        tabController = { service: {
             getActiveTabId: jest.fn().mockResolvedValue('tab-1'),
             updateTab: jest.fn().mockResolvedValue(undefined)
         } };
+        bindTabController(tabController);
         window.__TAURI_INTERNALS__ = {
             invoke: jest.fn().mockResolvedValue(undefined),
             transformCallback: handler => { onEvent = handler; return handler; }
@@ -41,7 +44,8 @@ describe('SSE transcript order', () => {
         jest.useRealTimers();
         delete window.backendAPI;
         delete window.__TAURI_INTERNALS__;
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('prepends complete messages and saves the same order while preserving reconnect IDs', async () => {
@@ -56,7 +60,7 @@ describe('SSE transcript order', () => {
         expect(transcript).toContain('event: update\nid: 1\nolder\n\nmessage');
         expect(transcript.indexOf('newer')).toBeLessThan(transcript.indexOf('older'));
         expect(transcript.indexOf('older')).toBeLessThan(transcript.indexOf('CONNECTED'));
-        expect(app.workspaceTabController.service.updateTab).toHaveBeenLastCalledWith('tab-1', {
+        expect(tabController.service.updateTab).toHaveBeenLastCalledWith('tab-1', {
             response: expect.objectContaining({ data: transcript, sse: { url, state: 'open' } })
         });
         expect(isSseLive('tab-1')).toBe(true);
@@ -70,7 +74,7 @@ describe('SSE transcript order', () => {
         await emit('message', { id: 'keep-id', data: 'old message' });
         await clearSseTranscript('tab-1');
         expect(displayResponseWithLineNumbersForTab).toHaveBeenLastCalledWith('', 'text/plain', 'tab-1');
-        expect(app.workspaceTabController.service.updateTab).toHaveBeenLastCalledWith('tab-1', {
+        expect(tabController.service.updateTab).toHaveBeenLastCalledWith('tab-1', {
             response: expect.objectContaining({ data: '', sse: { url, state: 'open' } })
         });
         expect(isSseLive('tab-1')).toBe(true);
@@ -127,7 +131,7 @@ describe('SSE transcript order', () => {
     test('Clear removes a restored SSE response without creating or closing a connection', async () => {
         await clearSseTranscript('restored-tab');
         expect(clearResponseDisplayForTab).toHaveBeenCalledWith('restored-tab');
-        expect(app.workspaceTabController.service.updateTab).toHaveBeenCalledWith('restored-tab', { response: null });
+        expect(tabController.service.updateTab).toHaveBeenCalledWith('restored-tab', { response: null });
         expect(window.backendAPI.sse.close).not.toHaveBeenCalled();
         expect(window.backendAPI.sse.connect).not.toHaveBeenCalled();
     });

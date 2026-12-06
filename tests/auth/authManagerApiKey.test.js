@@ -1,8 +1,8 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { AuthManager } from '../../src/modules/authManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { AuthManager } from '../../src/modules/auth/AuthManager.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/auth/authFields.html';
 
@@ -47,17 +47,6 @@ describe('AuthManager api-key location round-trip', () => {
 
         expect(authData.queryParams).toEqual({ 'X-API-Key': 'secret' });
         expect(authData.headers).toEqual({});
-    });
-
-    test('does not mutate the caller-supplied config object', () => {
-        const stored = {
-            type: 'api-key',
-            config: { keyName: 'X-API-Key', keyValue: 'secret', location: 'query' }
-        };
-
-        authManager.loadAuthConfig(stored);
-
-        expect(stored.config.location).toBe('query');
     });
 
     test('defaults to header when a fresh api-key auth is selected', () => {

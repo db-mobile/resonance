@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { SettingsModal } from '../../src/modules/ui/SettingsModal.js';
 import { I18nManager } from '../../src/i18n/I18nManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/settings/settingsModal.html';
 
@@ -25,7 +25,7 @@ describe('SettingsModal translation', () => {
         i18n.translations = de;
         i18n.currentLanguage = 'de';
         const themeManager = { getCurrentTheme: () => 'system', getAvailableAccents: () => [], getAccent: () => 'blue' };
-        const modal = new SettingsModal(themeManager, i18n);
+        const modal = new SettingsModal({ themeManager, i18nManager: i18n, backendAPI: window.backendAPI });
 
         const overlay = await modal.createModal();
 

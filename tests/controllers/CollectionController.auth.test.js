@@ -1,5 +1,5 @@
 import { CollectionController } from '../../src/modules/controllers/CollectionController.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 function makeController() {
     const controller = Object.create(CollectionController.prototype);

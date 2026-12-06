@@ -1,24 +1,17 @@
 <template id="tpl-cookie-manager">
-    <div class="dialog-header">
-        <h2 class="dialog-title" data-i18n="cookies.title">Cookie Jar</h2>
-        <button class="dialog-close-btn" id="cookie-manager-close-btn" aria-label="Close Cookie Manager" data-i18n-aria="cookies.close_aria">
-            <span class="icon icon-16 icon-x"></span>
-        </button>
-    </div>
-
     <div class="cookie-manager-toggle-row">
         <label class="toggle-switch">
             <input type="checkbox" class="switch" id="cookie-manager-enabled-toggle">
             <span data-i18n="cookies.auto_toggle">Automatically store and send cookies</span>
         </label>
         <div class="cookie-manager-env-selector environment-selector">
-            <button type="button" class="env-selector-button cookie-manager-env-button" id="cookie-manager-env-btn" aria-label="Select environment" data-i18n-aria="cookies.select_env_aria" aria-haspopup="true">
+            <button type="button" class="env-selector-button hoverable cookie-manager-env-button" id="cookie-manager-env-btn" aria-label="Select environment" data-i18n-aria="cookies.select_env_aria" aria-haspopup="true">
                 <span class="env-active-indicator is-hidden" data-role="active-indicator"></span>
                 <span class="env-icon icon icon-16 icon-globe" aria-hidden="true"></span>
                 <span class="env-name" id="cookie-manager-env-name">Environment</span>
                 <span class="env-arrow icon icon-12 icon-chevron-down" aria-hidden="true"></span>
             </button>
-            <div class="env-dropdown dropdown-panel is-hidden" id="cookie-manager-env-dropdown"></div>
+            <div class="env-dropdown menu menu--anchored is-hidden" id="cookie-manager-env-dropdown"></div>
         </div>
     </div>
 
@@ -112,7 +105,7 @@
         </div>
     </div>
 
-    <div class="dialog-footer dialog-footer--divided">
+    <div class="dialog-footer">
         <div class="cookie-manager-footer-group">
             <button class="btn btn-sm btn-outline" id="cookie-manager-add-btn" data-i18n="cookies.add">Add Cookie</button>
             <button class="btn btn-sm btn-outline" id="cookie-manager-import-btn" data-i18n="cookies.import">Import</button>

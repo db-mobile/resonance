@@ -3,8 +3,8 @@
  * @module ui/CodeSnippetDialog
  */
 
-import { generateCode, SUPPORTED_LANGUAGES } from '../codeGenerator.js';
-import { templateLoader } from '../templateLoader.js';
+import { generateCode, SUPPORTED_LANGUAGES } from '../request/codeGenerator.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { toast } from './Toast.js';
 import { BaseModal } from './BaseModal.js';
 
@@ -22,9 +22,10 @@ export class CodeSnippetDialog extends BaseModal {
 
         const dialog = this.mount({
             overlayClass: 'code-snippet-dialog-overlay',
-            dialogClass: 'code-snippet-dialog modal-dialog modal-dialog--code-snippet',
+            dialogClass: 'code-snippet-dialog modal-dialog modal-dialog--xl modal-dialog--tall',
             templatePath: './src/templates/codeSnippets/codeSnippetDialog.html',
-            templateId: 'tpl-code-snippet-dialog'
+            templateId: 'tpl-code-snippet-dialog',
+            header: { title: 'Code Snippet', closeId: 'code-snippet-close-btn' }
         });
 
         const languageSelector = dialog.querySelector('#language-selector');
@@ -59,12 +60,9 @@ export class CodeSnippetDialog extends BaseModal {
     }
 
     setupEventListeners(dialog) {
-        const closeBtn = dialog.querySelector('#code-snippet-close-btn');
         const copyBtn = dialog.querySelector('#code-snippet-copy-btn');
         const languageSelector = dialog.querySelector('#language-selector');
         const commandDisplay = dialog.querySelector('#code-snippet-display');
-
-        closeBtn.addEventListener('click', () => this.destroy());
 
         languageSelector.addEventListener('change', (e) => {
             this.currentLanguage = e.target.value;

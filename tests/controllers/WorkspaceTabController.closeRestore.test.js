@@ -5,19 +5,19 @@ jest.mock('../../src/modules/state/pendingSaves.js', () => ({
     registerPendingSave: jest.fn(),
     cancelPendingSaves: jest.fn()
 }));
-jest.mock('../../src/modules/websocketHandler.js', () => ({
+jest.mock('../../src/modules/websocket/websocketHandler.js', () => ({
     clearWebSocketState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/sseHandler.js', () => ({
+jest.mock('../../src/modules/streaming/sseHandler.js', () => ({
     clearSseState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/mqttHandler.js', () => ({
+jest.mock('../../src/modules/mqtt/mqttHandler.js', () => ({
     clearMqttState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/grpcStreamHandler.js', () => ({
+jest.mock('../../src/modules/grpc/grpcStreamHandler.js', () => ({
     clearStreamState: jest.fn().mockResolvedValue(undefined)
 }));
-jest.mock('../../src/modules/graphqlSubscriptionHandler.js', () => ({
+jest.mock('../../src/modules/graphql/graphqlSubscriptionHandler.js', () => ({
     clearGraphQLSubscriptionState: jest.fn().mockResolvedValue(undefined),
     handleGraphQLSubscriptionCancel: jest.fn().mockResolvedValue(undefined),
     isSubscriptionActive: jest.fn().mockReturnValue(false)
@@ -115,13 +115,11 @@ describe('WorkspaceTabController binds the scripts editor to every tab it activa
 
     beforeEach(async () => {
         jest.clearAllMocks();
-        const { app } = await import('../../src/modules/appContext.js');
         scriptController = {
             isShowingScriptsFor: jest.fn().mockReturnValue(false),
             loadScriptsForEndpoint: jest.fn().mockResolvedValue(undefined),
             clearScripts: jest.fn().mockResolvedValue(undefined)
         };
-        app.scriptController = scriptController;
         service = {
             initialize: jest.fn().mockResolvedValue({ tabs: [graphqlTab], activeTabId: 'tab-G' }),
             getActiveTabId: jest.fn().mockResolvedValue('tab-A'),
@@ -133,13 +131,9 @@ describe('WorkspaceTabController binds the scripts editor to every tab it activa
             service,
             { render: jest.fn(), setActiveTab: jest.fn(), updateTab: jest.fn() },
             { captureCurrentState: jest.fn().mockResolvedValue({ endpoint: null }), restoreTabState: jest.fn() },
-            { showContainer: jest.fn(), removeContainer: jest.fn() }
+            { showContainer: jest.fn(), removeContainer: jest.fn() },
+            { scripts: scriptController }
         );
-    });
-
-    afterEach(async () => {
-        const { app } = await import('../../src/modules/appContext.js');
-        delete app.scriptController;
     });
 
     test('closing a tab loads the scripts of the GraphQL tab that becomes active', async () => {

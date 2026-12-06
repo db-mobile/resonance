@@ -65,17 +65,6 @@ describe('VariableRepository', () => {
             expect(mockBackendAPI.collections.getVariables).toHaveBeenCalledTimes(1);
         });
 
-        test('should return cached value on subsequent calls', async () => {
-            const variables = [{ key: 'baseUrl', value: 'https://api.example.com' }];
-            mockBackendAPI.collections.getVariables.mockResolvedValue(variables);
-
-            const result1 = await repository.getVariablesForCollection('collection_1');
-            const result2 = await repository.getVariablesForCollection('collection_1');
-
-            expect(result1).toEqual(result2);
-            expect(result1).toEqual({ baseUrl: 'https://api.example.com' });
-        });
-
         test('should cache different collections separately', async () => {
             mockBackendAPI.collections.getVariables
                 .mockResolvedValueOnce([{ key: 'var1', value: 'value1' }])

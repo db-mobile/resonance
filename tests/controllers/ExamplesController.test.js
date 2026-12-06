@@ -5,7 +5,7 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({ toast: { success: jest.fn(),
 
 import { ExamplesController } from '../../src/modules/controllers/ExamplesController.js';
 import { EXAMPLES_CHANGED_EVENT } from '../../src/modules/services/ExamplesService.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { deferred } from '../helpers/coreExecution.js';
 

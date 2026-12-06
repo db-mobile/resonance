@@ -1,4 +1,4 @@
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { DynamicVariablesReferenceDialog } from './DynamicVariablesReferenceDialog.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { RenameDialog } from './RenameDialog.js';
@@ -16,9 +16,10 @@ const SECRET_ROW_SELECTORS = Object.freeze({
 });
 
 export class EnvironmentManager extends BaseModal {
-    constructor(environmentService) {
+    constructor(environmentService, backendAPI = null) {
         super();
         this.service = environmentService;
+        this.backendAPI = backendAPI;
         this.currentEnvironmentId = null;
         this.resolve = null;
     }
@@ -42,9 +43,10 @@ export class EnvironmentManager extends BaseModal {
 
         this.mount({
             overlayClass: 'environment-manager-overlay',
-            dialogClass: 'environment-manager-dialog modal-dialog modal-dialog--environment-manager',
+            dialogClass: 'environment-manager-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
-            templateId: 'tpl-environment-manager-dialog-content'
+            templateId: 'tpl-environment-manager-dialog-content',
+            header: { title: 'Manage Environments', closeId: 'env-close-btn' }
         });
 
         this.setupEventListeners();
@@ -54,12 +56,10 @@ export class EnvironmentManager extends BaseModal {
 
     setupEventListeners() {
         const createBtn = this.dialog.querySelector('#env-create-btn');
-        const closeBtn = this.dialog.querySelector('#env-close-btn');
         const importBtn = this.dialog.querySelector('#env-import-btn');
         const exportAllBtn = this.dialog.querySelector('#env-export-all-btn');
 
         createBtn.addEventListener('click', () => this.handleCreateEnvironment());
-        closeBtn.addEventListener('click', () => this.close());
         importBtn.addEventListener('click', () => this.handleImport());
         exportAllBtn.addEventListener('click', () => this.handleExportAll());
     }
@@ -91,7 +91,7 @@ export class EnvironmentManager extends BaseModal {
 
     createEnvironmentListItem(environment, isActive) {
         const item = document.createElement('div');
-        item.className = 'env-list-item';
+        item.className = 'env-list-item hoverable';
         item.dataset.envId = environment.id;
 
         if (this.currentEnvironmentId === environment.id) {
@@ -560,8 +560,8 @@ export class EnvironmentManager extends BaseModal {
     }
 
     async saveJsonExport(filename, json) {
-        if (window.backendAPI?.environments?.saveJsonExport) {
-            await window.backendAPI.environments.saveJsonExport(filename, json);
+        if (this.backendAPI?.environments?.saveJsonExport) {
+            await this.backendAPI.environments.saveJsonExport(filename, json);
             return;
         }
 

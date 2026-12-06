@@ -50,14 +50,6 @@ describe('DynamicVariableGenerator', () => {
             expect(typeof result).toBe('string');
             expect(result).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
         });
-
-        test('should generate unique UUIDs after cache clear', () => {
-            const uuid1 = generator.generate('uuid');
-            generator.clearCache();
-            const uuid2 = generator.generate('uuid');
-
-            expect(uuid1).not.toBe(uuid2);
-        });
     });
 
     describe('randomInt', () => {

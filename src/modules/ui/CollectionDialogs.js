@@ -3,14 +3,13 @@
  * @module ui/CollectionDialogs
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { DocGeneratorService } from '../services/DocGeneratorService.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { BaseModal } from './BaseModal.js';
 import { normalizeKeyValueRows } from '../utils/keyValueRows.js';
 import { fileNameFromPath } from '../utils/fileName.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 import { normalizeMqttData } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
 
@@ -21,13 +20,15 @@ const COLLECTION_OVERLAY_CLASS = 'new-request-dialog-overlay';
 /**
  * @param {string} templateId
  * @param {string} size
- * @returns {{templatePath: string, templateId: string, overlayClass: string, dialogClass: string}}
+ * @param {{title?: string, titleKey?: string, closeId?: string}|null} [header=null]
+ * @returns {{templatePath: string, templateId: string, overlayClass: string, dialogClass: string, header: Object|null}}
  */
-const collectionDialog = (templateId, size) => ({
+const collectionDialog = (templateId, size, header = null) => ({
     templatePath: NEW_DIALOGS_TEMPLATE,
     templateId,
+    header,
     overlayClass: COLLECTION_OVERLAY_CLASS,
-    dialogClass: `new-request-dialog modal-dialog modal-dialog--${size}`
+    dialogClass: `new-request-dialog modal-dialog${size ? ` modal-dialog--${size}` : ''}`
 });
 
 /** @type {ReadonlyArray<string>} */
@@ -67,9 +68,7 @@ export class CollectionDialogs {
         const modal = new BaseModal();
         const dialog = modal.mount({ ...config, closeOnOverlayClick: false });
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(dialog);
-        }
+        translateUI(dialog);
 
         let settled = false;
 
@@ -103,14 +102,15 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-collection-dialog', 'md'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-collection-dialog', '', {
+                title: 'Create New Collection', titleKey: 'new_collection.title', closeId: 'new-collection-close-btn'
+            }), resolve);
 
             const form = dialog.querySelector('#new-collection-form');
             const nameInput = dialog.querySelector('#collection-name');
             const locationInput = dialog.querySelector('#collection-location');
             const locationBtn = dialog.querySelector('#collection-location-btn');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#new-collection-close-btn');
             let selectedStoragePath = defaultStoragePath;
 
             locationInput.value = selectedStoragePath;
@@ -118,7 +118,6 @@ export class CollectionDialogs {
             nameInput.focus();
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             locationBtn.addEventListener('click', async () => {
                 const pickedPath = await this.backendAPI.collections.pickDirectory().catch(() => null);
@@ -144,7 +143,9 @@ export class CollectionDialogs {
 
     async showNewRequestDialog() {
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-request-dialog', 'sm'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-request-dialog', 'sm', {
+                title: 'Create New Request', titleKey: 'new_request.title', closeId: 'new-request-close-btn'
+            }), resolve);
 
             const form = dialog.querySelector('#new-request-form');
             const nameInput = dialog.querySelector('#request-name');
@@ -156,12 +157,10 @@ export class CollectionDialogs {
             const grpcTargetInput = dialog.querySelector('#grpc-target');
             const pathLabel = dialog.querySelector('label[for="request-path"]');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#new-request-close-btn');
 
             nameInput.focus();
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             const updateProtocolUI = () => {
                 const descriptor = getProtocol(protocolSelect.value);
@@ -327,7 +326,9 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve, reject) => {
-            const { dialog, finish, fail } = this._mountDialog(collectionDialog('tpl-save-to-collection-dialog', 'sm'), resolve, reject);
+            const { dialog, finish, fail } = this._mountDialog(collectionDialog('tpl-save-to-collection-dialog', 'sm', {
+                title: 'Save to Collection', titleKey: 'save_to_collection.title', closeId: 'save-to-collection-close-btn'
+            }), resolve, reject);
 
             const form = dialog.querySelector('#save-to-collection-form');
             const nameInput = dialog.querySelector('#save-request-name');
@@ -338,7 +339,6 @@ export class CollectionDialogs {
             const newCollectionLocationInput = dialog.querySelector('#new-collection-location-input');
             const newCollectionLocationBtn = dialog.querySelector('#new-collection-location-btn');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#save-to-collection-close-btn');
             let newCollectionStoragePath = defaultStoragePath;
 
             newCollectionLocationInput.value = newCollectionStoragePath;
@@ -381,7 +381,6 @@ export class CollectionDialogs {
             });
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             const saveBtn = form.querySelector('#save-btn');
             let submitting = false;
@@ -443,15 +442,15 @@ export class CollectionDialogs {
             const { dialog, finish } = this._mountDialog({
                 templatePath: DOC_OPTIONS_TEMPLATE,
                 templateId: 'tpl-doc-options-dialog',
+                header: { title: 'Generate Documentation', titleKey: 'docs.title', closeId: 'doc-options-close-btn' },
                 overlayClass: 'doc-options-overlay',
-                dialogClass: 'modal-dialog modal-dialog--docs'
+                dialogClass: 'modal-dialog modal-dialog--xl'
             }, resolve);
 
             const form = dialog.querySelector('#doc-options-form');
             const formatSelect = dialog.querySelector('#doc-format');
             const includeExamplesCheckbox = dialog.querySelector('#doc-include-examples');
             const languageCheckboxesContainer = dialog.querySelector('#language-checkboxes');
-            const closeBtn = dialog.querySelector('#cancel-btn');
             const cancelBtn = dialog.querySelector('#doc-options-cancel-btn');
 
             const languages = DocGeneratorService.getAvailableLanguages();
@@ -472,7 +471,6 @@ export class CollectionDialogs {
                 languageCheckboxesContainer.appendChild(label);
             });
 
-            closeBtn.addEventListener('click', () => finish(null));
             cancelBtn.addEventListener('click', () => finish(null));
 
             form.addEventListener('submit', (e) => {
@@ -496,7 +494,7 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-import-collection-dialog', 'import'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-import-collection-dialog', 'lg'), resolve);
 
             const titleElement = dialog.querySelector('#import-collection-title');
             const subtitleElement = dialog.querySelector('#import-collection-subtitle');
@@ -516,9 +514,8 @@ export class CollectionDialogs {
             let selectedFilePath = '';
             let selectedStoragePath = defaultStoragePath;
 
-            const t = (key, fallback) => (app.i18n && app.i18n.t) ? app.i18n.t(key) : fallback;
-            titleElement.textContent = t('import_dialog.title_collection', 'Import File');
-            subtitleElement.textContent = t('import_dialog.subtitle_collection', 'Choose an OpenAPI/Swagger, Postman, Insomnia, or HAR file, or a Postman or Insomnia environment export — the format is detected automatically.');
+            titleElement.textContent = translate('import_dialog.title_collection', 'Import File');
+            subtitleElement.textContent = translate('import_dialog.subtitle_collection', 'Choose an OpenAPI/Swagger, Postman, Insomnia, or HAR file, or a Postman or Insomnia environment export — the format is detected automatically.');
 
             const setError = (message = '') => {
                 if (!message) {
@@ -532,17 +529,17 @@ export class CollectionDialogs {
 
             const setSourceFile = (path) => {
                 selectedFilePath = path;
-                sourceFileInput.textContent = path ? fileNameFromPath(path) : t('import_dialog.no_file_selected', 'No file selected');
+                sourceFileInput.textContent = path ? fileNameFromPath(path) : translate('import_dialog.no_file_selected', 'No file selected');
                 sourceFileInput.title = path || '';
-                sourceFileMeta.textContent = path || t('import_dialog.supported_formats', 'Supported formats depend on the import type.');
+                sourceFileMeta.textContent = path || translate('import_dialog.supported_formats', 'Supported formats depend on the import type.');
                 sourceFileCard.classList.toggle('is-selected', Boolean(path));
             };
 
             const setDestinationFolder = (path) => {
                 selectedStoragePath = path;
-                destinationFolderInput.textContent = path || t('import_dialog.default_storage', 'Default app storage');
+                destinationFolderInput.textContent = path || translate('import_dialog.default_storage', 'Default app storage');
                 destinationFolderInput.title = path || '';
-                destinationFolderMeta.textContent = t('import_dialog.destination_meta', 'Choose the parent folder for the imported collection.');
+                destinationFolderMeta.textContent = translate('import_dialog.destination_meta', 'Choose the parent folder for the imported collection.');
                 destinationCard.classList.toggle('is-selected', Boolean(path));
             };
 
@@ -578,7 +575,7 @@ export class CollectionDialogs {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 if (!selectedFilePath) {
-                    setError(t('import_dialog.error_no_file', 'Choose an import file before continuing.'));
+                    setError(translate('import_dialog.error_no_file', 'Choose an import file before continuing.'));
                     sourceFileBtn.focus();
                     return;
                 }

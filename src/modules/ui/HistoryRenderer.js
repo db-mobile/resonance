@@ -3,19 +3,19 @@
  * @module ui/HistoryRenderer
  */
 
-import { HistoryService } from '../services/HistoryService.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { debounce } from '../utils/debounce.js';
 import { translate } from '../utils/translate.js';
 
 export class HistoryRenderer {
     /**
-     * @param {Object} backendAPI
-     * @param {Function} onHistorySelect
+     * @param {Object} deps
+     * @param {Object} deps.service
+     * @param {Function} deps.onHistorySelect
      */
-    constructor(backendAPI, onHistorySelect) {
-        this.service = new HistoryService(backendAPI);
+    constructor({ service, onHistorySelect }) {
+        this.service = service;
         this.onHistorySelect = onHistorySelect;
         this.historyItems = [];
         this.container = document.getElementById('history-list');

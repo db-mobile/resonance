@@ -3,7 +3,7 @@
  * @module ui/envDropdown
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/environment/environmentSelector.html';
 
@@ -47,7 +47,7 @@ export function applyEnvButtonColor(button, indicator, color) {
 export function createEnvDropdownItem(env, isActive) {
     const fragment = templateLoader.cloneSync(TEMPLATE_PATH, 'tpl-env-dropdown-item');
     const item = fragment.firstElementChild;
-    item.className = `env-dropdown-item dropdown-item${isActive ? ' active is-active' : ''}`;
+    item.classList.toggle('active', isActive);
 
     const nameEl = item.querySelector('[data-role="name"]');
     const checkEl = item.querySelector('[data-role="check"]');

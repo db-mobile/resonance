@@ -1,4 +1,4 @@
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { applyEnvButtonColor, createEnvDropdownItem, positionEnvDropdown } from './envDropdown.js';
 

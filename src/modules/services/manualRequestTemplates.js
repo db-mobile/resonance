@@ -1,5 +1,4 @@
-import { app } from '../appContext.js';
-import { captureFormBody, getRequestBodyContent } from '../requestBodyHelper.js';
+import { captureFormBody, getRequestBodyContent, getRequestBodyText } from '../request/requestBodyHelper.js';
 import { clone } from '../utils/clone.js';
 
 export function captureManualBody(bodyMode, graphqlManager = null) {
@@ -15,7 +14,7 @@ export function captureManualBody(bodyMode, graphqlManager = null) {
                       operationName: graphqlManager.getSelectedOperationName?.()
                   }
                 : null,
-            text: app.requestBodyTextEditor?.getContent?.() || ''
+            text: getRequestBodyText()
         });
     } catch (error) {
         return { bodyMode, captureError: `Error processing request body: ${error.message}` };

@@ -127,7 +127,7 @@ export default [
 
     // apiHandler.js has complex nested logic that's hard to refactor
     {
-        files: ['src/modules/apiHandler.js'],
+        files: ['src/modules/request/apiHandler.js'],
         rules: {
             'max-depth': 'off',
             'consistent-return': 'off'

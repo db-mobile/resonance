@@ -14,7 +14,7 @@
   flex-wrap: wrap;
 }
 
-.request-url-section > .button,
+.request-url-section > .btn,
 .method-select-container {
   flex-shrink: 0;
 }
@@ -148,10 +148,6 @@
   display: flex;
 }
 
-.binary-body-row {
-  gap: var(--space-2);
-}
-
 .binary-file-path,
 .binary-content-type {
   flex: 1;
@@ -213,10 +209,6 @@
   gap: var(--space-5);
 }
 
-.api-reference-section {
-  gap: var(--space-2);
-}
-
 .api-item code {
   font-family: var(--font-mono);
   font-size: var(--font-size-caption);
@@ -248,7 +240,7 @@
   flex-shrink: 0;
 }
 
-.example-row .example-actions .button {
+.example-row .example-actions .btn {
   padding: 0 var(--space-2);
 }
 

@@ -6,7 +6,7 @@ import {
     buildComplete,
     buildPong,
     selectActiveOperationType
-} from '../../src/modules/graphqlTransportWs.js';
+} from '../../src/modules/graphql/graphqlTransportWs.js';
 
 describe('normalizeWsUrl', () => {
     it('swaps http(s) to ws(s)', () => {
@@ -95,9 +95,5 @@ describe('selectActiveOperationType', () => {
             { name: 'B', type: 'query' }
         ];
         expect(selectActiveOperationType(ops, 'Nonexistent')).toBe('mutation');
-    });
-
-    it('falls back to the first operation when none are named', () => {
-        expect(selectActiveOperationType([{ name: null, type: 'query' }], null)).toBe('query');
     });
 });

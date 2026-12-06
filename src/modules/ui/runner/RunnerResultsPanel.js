@@ -3,11 +3,10 @@
  * @module ui/runner/RunnerResultsPanel
  */
 
-import { app } from '../../appContext.js';
-import { templateLoader } from '../../templateLoader.js';
+import { templateLoader } from '../../core/templateLoader.js';
 import { getStatusCodeClass, getStatusText } from './runnerDomUtils.js';
-import { el } from '../../htmlUtils.js';
-import { translate } from '../../utils/translate.js';
+import { el } from '../../core/htmlUtils.js';
+import { translate, translateUI } from '../../utils/translate.js';
 import { pushEscapeHandler } from '../modalEscape.js';
 import { startDragSession } from '../dragSession.js';
 
@@ -79,9 +78,7 @@ export class RunnerResultsPanel {
         this._attachResizerListeners();
         this._initializeResultsList();
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(runnerPanel);
-        }
+        translateUI(runnerPanel);
     }
 
     /** @param {Object} results */

@@ -53,6 +53,10 @@ body {
   display: none !important;
 }
 
+.hoverable:hover {
+  background-color: var(--shade-color);
+}
+
 .u-flex {
   display: flex;
 }

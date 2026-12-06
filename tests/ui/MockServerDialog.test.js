@@ -1,7 +1,7 @@
 /* global document, DOMParser, KeyboardEvent */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { MockServerDialog } from '../../src/modules/ui/MockServerDialog.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
@@ -89,8 +89,8 @@ describe('MockServerDialog', () => {
         expect(document.querySelector('#mock-server-toggle-btn').textContent).toBe('Start Server');
         const emptyStates = document.querySelectorAll('.mock-server-empty-state');
         expect(emptyStates).toHaveLength(2);
-        expect(emptyStates[0].textContent).toBe('');
-        expect(document.querySelectorAll('.mock-server-empty-state br')).toHaveLength(0);
+        expect(emptyStates[0].textContent).toBe('No collections available.Import an OpenAPI or Postman collection first.');
+        expect(emptyStates[0].querySelectorAll('br')).toHaveLength(1);
 
         dialog.close();
     });
@@ -179,8 +179,7 @@ describe('MockServerDialog', () => {
 
     test('the empty log state is rendered when there are no logs', async () => {
         const dialog = await openDialog(makeController());
-        expect(document.querySelector('#mock-server-logs .mock-server-empty-state')).not.toBeNull();
-        expect(document.querySelector('#mock-server-logs .mock-server-empty-state').textContent).toBe('');
+        expect(document.querySelector('#mock-server-logs .mock-server-empty-state').textContent).toBe('No requests logged yet.');
         dialog.close();
     });
 

@@ -1,5 +1,5 @@
 import { methodCarriesBody, requestSendsBody } from '../../src/modules/utils/bodyMethods.js';
-import { generateCode } from '../../src/modules/codeGenerator.js';
+import { generateCode } from '../../src/modules/request/codeGenerator.js';
 import { captureRunnerEntry } from '../../src/modules/services/CoreExecutionService.js';
 
 describe('methodCarriesBody', () => {

@@ -7,14 +7,6 @@ describe('SchemaProcessor', () => {
         processor = new SchemaProcessor();
     });
 
-    describe('setOpenApiSpec', () => {
-        test('should set OpenAPI spec', () => {
-            const spec = { openapi: '3.0.0' };
-            processor.setOpenApiSpec(spec);
-            expect(processor.currentOpenApiSpec).toBe(spec);
-        });
-    });
-
     describe('resolveSchemaRef', () => {
         test('should resolve simple $ref', () => {
             const spec = {
@@ -387,11 +379,9 @@ describe('SchemaProcessor', () => {
         });
 
         test('a root-level type array generates a value', () => {
-            const schema = { type: ['string', 'null'] };
+            const result = processor.generateExampleFromSchema({ type: ['null', 'integer'] });
 
-            const result = processor.generateExampleFromSchema(schema);
-
-            expect(typeof result).toBe('string');
+            expect(typeof JSON.parse(result)).toBe('number');
         });
 
         test('const is used like an example', () => {

@@ -4,7 +4,7 @@ import path from 'path';
 import { CookieManagerDialog } from '../../src/modules/ui/CookieManagerDialog.js';
 import { CookieJarService } from '../../src/modules/services/CookieJarService.js';
 import { CookieRepository } from '../../src/modules/storage/CookieRepository.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 
@@ -48,8 +48,12 @@ describe('CookieManagerDialog add/edit', () => {
             )
         );
         service = new CookieJarService(new CookieRepository(window.backendAPI));
-        dialog = new CookieManagerDialog(service, {
-            getAllEnvironments: jest.fn(async () => [{ id: 'env-dev', name: 'Dev', color: null }])
+        dialog = new CookieManagerDialog({
+            cookieJarService: service,
+            environmentService: {
+                getAllEnvironments: jest.fn(async () => [{ id: 'env-dev', name: 'Dev', color: null }])
+            },
+            backendAPI: window.backendAPI
         });
     });
 

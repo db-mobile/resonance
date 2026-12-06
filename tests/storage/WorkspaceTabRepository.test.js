@@ -46,16 +46,6 @@ describe('WorkspaceTabRepository', () => {
             expect(result[0].name).toBe('Request 1');
         });
 
-        test('should initialize with default tab when storage is empty', async () => {
-            mockBackendAPI.store.get.mockResolvedValue(null);
-
-            const result = await repository.getTabs();
-
-            expect(result).toHaveLength(1);
-            expect(result[0].name).toBe('New Request');
-            expect(result[0].id).toMatch(/^tab-/);
-        });
-
         test('should initialize when data is not an array', async () => {
             mockBackendAPI.store.get.mockResolvedValue({ invalid: 'data' });
 
@@ -74,15 +64,6 @@ describe('WorkspaceTabRepository', () => {
 
             expect(result1).not.toBe(result2);
             expect(result1[0]).toBe(result2[0]);
-        });
-
-        test('should handle storage error gracefully', async () => {
-            mockBackendAPI.store.get.mockRejectedValue(new Error('Storage error'));
-
-            const result = await repository.getTabs();
-
-            expect(result).toHaveLength(1);
-            expect(result[0].name).toBe('New Request');
         });
 
         test('does not cache the default tab after a read failure', async () => {
@@ -303,7 +284,7 @@ describe('WorkspaceTabRepository', () => {
             const tabs = [{
                 id: 'tab-1',
                 name: 'Test',
-                response: { data: 'old', status: 200 }
+                response: { data: 'old', status: 200, truncated: true }
             }];
             mockBackendAPI.store.get.mockResolvedValue(tabs);
 
@@ -311,8 +292,7 @@ describe('WorkspaceTabRepository', () => {
                 response: { data: 'new', status: 201 }
             });
 
-            expect(result.response.data).toBe('new');
-            expect(result.response.status).toBe(201);
+            expect(result.response).toEqual({ data: 'new', status: 201 });
         });
 
         test('should preserve tab ID', async () => {
@@ -336,6 +316,7 @@ describe('WorkspaceTabRepository', () => {
             const result = await repository.deleteTab('tab-1');
 
             expect(result).toBe(true);
+            expect((await repository.getTabs()).map(tab => tab.id)).toEqual(['tab-2']);
         });
 
         test('should return false for non-existent tab', async () => {

@@ -3,15 +3,16 @@
  * @module ui/CurlImportDialog
  */
 
-import { app } from '../appContext.js';
-import { CurlParser } from '../CurlParser.js';
+import { CurlParser } from '../request/CurlParser.js';
 import { BaseModal } from './BaseModal.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 
 /** @augments */
 export class CurlImportDialog extends BaseModal {
-    constructor() {
+    /** @param {Object|null} [backendAPI] */
+    constructor(backendAPI = null) {
         super();
+        this.backendAPI = backendAPI;
         /** @type {Function|null} */
         this.resolve = null;
         this.parsedRequest = null;
@@ -37,14 +38,13 @@ export class CurlImportDialog extends BaseModal {
     createDialog(collections, options) {
         const dialog = this.mount({
             overlayClass: 'curl-import-dialog-overlay',
-            dialogClass: 'curl-import-dialog modal-dialog modal-dialog--curl-import',
+            dialogClass: 'curl-import-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: './src/templates/curl/curlImportDialog.html',
-            templateId: 'tpl-curl-import-dialog'
+            templateId: 'tpl-curl-import-dialog',
+            header: { title: 'Import cURL', titleKey: 'curl_import.title', closeId: 'curl-import-close-btn' }
         });
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(dialog);
-        }
+        translateUI(dialog);
 
         this.populateCollections(dialog, collections, options.targetCollectionId);
         this.setupEventListeners(dialog);
@@ -104,7 +104,6 @@ export class CurlImportDialog extends BaseModal {
         const collectionSelect = dialog.querySelector('#curl-import-collection');
         const cancelBtn = dialog.querySelector('#curl-import-cancel-btn');
         const importBtn = dialog.querySelector('#curl-import-confirm-btn');
-        const closeBtn = dialog.querySelector('#curl-import-close-btn');
         const locationInput = dialog.querySelector('#new-collection-location');
         const locationBtn = dialog.querySelector('#new-collection-location-btn');
 
@@ -116,7 +115,7 @@ export class CurlImportDialog extends BaseModal {
 
         if (locationBtn && locationInput) {
             locationBtn.addEventListener('click', async () => {
-                const folderPath = await window.backendAPI.collections.pickDirectory().catch(() => null);
+                const folderPath = await this.backendAPI.collections.pickDirectory().catch(() => null);
                 if (folderPath) {
                     locationInput.value = folderPath;
                     locationInput.title = folderPath;
@@ -136,10 +135,6 @@ export class CurlImportDialog extends BaseModal {
 
         if (cancelBtn) {
             cancelBtn.addEventListener('click', () => this.onDismiss());
-        }
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => this.onDismiss());
         }
 
         if (importBtn) {

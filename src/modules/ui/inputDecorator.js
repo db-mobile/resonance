@@ -13,14 +13,13 @@
  * @property {number} raf
  */
 
-import { tokenize } from '../variables/variableTokens.js';
+import { tokenize, statusClass } from '../variables/variableTokens.js';
 
 export const FORM_RESTORED_EVENT = 'resonance:request-form-restored';
 export const THEME_CHANGED_EVENT = 'resonance:theme-changed';
 
 const DECORATABLE_TYPES = new Set(['text', 'url', 'search']);
 const DECORATABLE_SELECTOR = 'input.key-input, input.value-input, input.file-path-input, input.part-content-type-input';
-const STATUS_CLASSES = new Set(['resolved', 'unresolved', 'dynamic', 'path-param', 'unknown']);
 const COPIED_STYLES = [
     'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'lineHeight',
     'textIndent', 'textTransform', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
@@ -262,14 +261,6 @@ function scheduleScrollSync(decoration) {
         decoration.raf = 0;
         decoration.mirror.scrollLeft = decoration.input.scrollLeft;
     });
-}
-
-/**
- * @param {Object} entry
- * @returns {string}
- */
-function statusClass(entry) {
-    return STATUS_CLASSES.has(entry?.status) ? entry.status : 'unresolved';
 }
 
 /**
