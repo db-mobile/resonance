@@ -81,9 +81,10 @@ export class SettingsModal extends BaseModal {
 
         const dialog = this.mount({
             overlayClass: 'settings-modal-overlay',
-            dialogClass: 'modal-dialog modal-dialog--settings u-flex u-flex-col',
+            dialogClass: 'settings-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
-            templateId: 'tpl-settings-modal'
+            templateId: 'tpl-settings-modal',
+            header: { title: 'Settings', titleKey: 'settings.title' }
         });
 
         this._populateGeneralFields(dialog, {
@@ -491,7 +492,6 @@ export class SettingsModal extends BaseModal {
     }
 
     attachEventListeners(dialog) {
-        const closeBtn = dialog.querySelector('.dialog-close-btn');
         const themeSelect = dialog.querySelector('select[name="theme"]');
         const languageSelect = dialog.querySelector('select[name="language"]');
         const httpVersionSelect = dialog.querySelector('select[name="httpVersion"]');
@@ -515,7 +515,6 @@ export class SettingsModal extends BaseModal {
             });
         });
 
-        closeBtn.addEventListener('click', () => this.hide());
 
         if (themeSelect) {
             themeSelect.addEventListener('change', async (e) => {

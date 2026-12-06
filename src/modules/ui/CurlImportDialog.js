@@ -37,9 +37,10 @@ export class CurlImportDialog extends BaseModal {
     createDialog(collections, options) {
         const dialog = this.mount({
             overlayClass: 'curl-import-dialog-overlay',
-            dialogClass: 'curl-import-dialog modal-dialog modal-dialog--curl-import',
+            dialogClass: 'curl-import-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: './src/templates/curl/curlImportDialog.html',
-            templateId: 'tpl-curl-import-dialog'
+            templateId: 'tpl-curl-import-dialog',
+            header: { title: 'Import cURL', titleKey: 'curl_import.title', closeId: 'curl-import-close-btn' }
         });
 
         if (app.i18n && app.i18n.updateUI) {
@@ -104,7 +105,6 @@ export class CurlImportDialog extends BaseModal {
         const collectionSelect = dialog.querySelector('#curl-import-collection');
         const cancelBtn = dialog.querySelector('#curl-import-cancel-btn');
         const importBtn = dialog.querySelector('#curl-import-confirm-btn');
-        const closeBtn = dialog.querySelector('#curl-import-close-btn');
         const locationInput = dialog.querySelector('#new-collection-location');
         const locationBtn = dialog.querySelector('#new-collection-location-btn');
 
@@ -136,10 +136,6 @@ export class CurlImportDialog extends BaseModal {
 
         if (cancelBtn) {
             cancelBtn.addEventListener('click', () => this.onDismiss());
-        }
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => this.onDismiss());
         }
 
         if (importBtn) {

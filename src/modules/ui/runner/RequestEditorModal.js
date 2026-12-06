@@ -53,7 +53,7 @@ export class RequestEditorModal extends BaseModal {
 
         this.modal = this.mount({
             overlayClass: 'runner-script-modal-overlay',
-            dialogClass: 'modal-dialog modal-dialog--script-editor',
+            dialogClass: 'runner-request-editor-dialog modal-dialog modal-dialog--xl modal-dialog--tall',
             templatePath: TEMPLATE_PATH,
             templateId: 'tpl-runner-script-modal',
             closeOnOverlayClick: false

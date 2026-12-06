@@ -1,10 +1,5 @@
 <template id="tpl-code-snippet-dialog">
     <div class="u-flex u-flex-col u-flex-1 u-min-h-0 u-overflow-hidden">
-        <div class="dialog-header">
-            <h2 class="dialog-title">Code Snippet</h2>
-            <button type="button" id="code-snippet-close-btn" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
-        </div>
-
         <div class="u-flex u-flex-col u-gap-2">
             <label for="language-selector" class="form-label">Language:</label>
             <div class="select-wrapper">
@@ -13,11 +8,11 @@
             </div>
         </div>
 
-        <div class="dialog-body code-snippet-body">
+        <div class="dialog-body u-flex">
             <pre id="code-snippet-display" class="code-snippet-display"></pre>
         </div>
 
-        <div class="dialog-footer dialog-footer--divided">
+        <div class="dialog-footer">
             <button id="code-snippet-copy-btn" class="btn btn-primary code-snippet-copy-btn u-flex u-items-center u-gap-2">
                 <span class="icon icon-16 icon-copy"></span>
                 <span>Copy to Clipboard</span>

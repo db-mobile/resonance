@@ -46,7 +46,7 @@ export function createEnabledCheckbox(checked, label) {
 /** @returns {HTMLButtonElement} */
 export function createRemoveRowButton() {
     const removeButton = document.createElement('button');
-    removeButton.classList.add('remove-row-btn');
+    removeButton.classList.add('btn-icon', 'destructive', 'remove-row-btn');
     removeButton.setAttribute('aria-label', 'Remove row');
     removeButton.title = 'Remove row';
 

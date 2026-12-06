@@ -449,7 +449,7 @@ export class CollectionController {
                 label: 'Delete Collection',
                 translationKey: 'context_menu.delete_collection',
                 iconClass: ContextMenu.createDeleteIcon(),
-                className: 'context-menu-delete',
+                className: 'destructive',
                 onClick: () => this.handleDelete(collection)
             });
         }
@@ -501,7 +501,7 @@ export class CollectionController {
                 label: 'Delete Request',
                 translationKey: 'context_menu.delete_request',
                 iconClass: ContextMenu.createDeleteIcon(),
-                className: 'context-menu-delete',
+                className: 'destructive',
                 onClick: () => this.handleDeleteRequest(collection, endpoint)
             }
         ];
@@ -635,7 +635,7 @@ export class CollectionController {
                 label: 'Delete Folder',
                 translationKey: 'context_menu.delete_folder',
                 iconClass: ContextMenu.createDeleteIcon(),
-                className: 'context-menu-delete',
+                className: 'destructive',
                 onClick: () => this.handleDeleteFolder(collection, folder)
             }
         ]);

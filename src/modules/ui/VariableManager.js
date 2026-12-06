@@ -51,15 +51,11 @@ export class VariableManager extends BaseModal {
     createDialog(collectionName, variables, options) {
         const dialogContent = this.mount({
             overlayClass: 'variable-dialog-overlay',
-            dialogClass: 'variable-dialog modal-dialog modal-dialog--variable-manager modal-dialog--scroll-y',
+            dialogClass: 'variable-dialog modal-dialog modal-dialog--2xl modal-dialog--tall modal-dialog--scroll-y',
             templatePath: './src/templates/variables/variableManager.html',
-            templateId: 'tpl-variable-manager-dialog'
+            templateId: 'tpl-variable-manager-dialog',
+            header: { title: options.title || `Variables - ${collectionName}`, closeId: 'variables-close-btn' }
         });
-
-        const titleEl = dialogContent.querySelector('[data-role="title"]');
-        if (titleEl) {
-            titleEl.textContent = options.title || `Variables - ${collectionName}`;
-        }
 
         this.populateVariables(variables);
         this.setupEventListeners(dialogContent);
@@ -136,7 +132,6 @@ export class VariableManager extends BaseModal {
 
     setupEventListeners(dialogContent) {
         const addBtn = dialogContent.querySelector('#add-variable-btn');
-        const closeBtn = dialogContent.querySelector('#variables-close-btn');
         const cancelBtn = dialogContent.querySelector('#variables-cancel-btn');
         const saveBtn = dialogContent.querySelector('#variables-save-btn');
         const importBtn = dialogContent.querySelector('#import-variables-btn');
@@ -148,7 +143,6 @@ export class VariableManager extends BaseModal {
             this.addVariableRow(container);
         });
 
-        closeBtn.addEventListener('click', () => this.close());
         cancelBtn.addEventListener('click', () => this.close());
         saveBtn.addEventListener('click', () => this.save());
 
@@ -226,7 +220,7 @@ export class VariableManager extends BaseModal {
         const importModal = new BaseModal();
         const dialog = importModal.mount({
             overlayClass: 'variable-import-overlay',
-            dialogClass: 'modal-dialog modal-dialog--md',
+            dialogClass: 'modal-dialog',
             templatePath: './src/templates/variables/variableManager.html',
             templateId: 'tpl-variable-manager-import-dialog',
             closeOnOverlayClick: false

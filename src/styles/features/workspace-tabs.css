@@ -43,10 +43,6 @@
   transition: background-color var(--transition-fast);
 }
 
-.workspace-tab:hover {
-  background-color: var(--shade-color);
-}
-
 .workspace-tab.active {
   background-color: var(--window-bg-color);
   box-shadow: inset -1px 0 var(--headerbar-shade-color), inset 0 2px var(--accent-bg-color);
@@ -130,6 +126,6 @@
 }
 
 .workspace-tab-list-item.active .workspace-tab-list-item-indicator,
-.workspace-tab-list-item.is-active .workspace-tab-list-item-indicator {
+.workspace-tab-list-item.active .workspace-tab-list-item-indicator {
   opacity: 1;
 }

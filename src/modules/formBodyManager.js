@@ -179,7 +179,7 @@ export class FormBodyManager {
 
         const browseButton = document.createElement('button');
         browseButton.type = 'button';
-        browseButton.classList.add('button', 'flat', 'small', 'browse-file-btn');
+        browseButton.classList.add('btn', 'btn-flat', 'btn-sm', 'browse-file-btn');
         browseButton.textContent = 'Browse';
         browseButton.addEventListener('click', async () => {
             const path = await window.backendAPI.pickUploadFile();

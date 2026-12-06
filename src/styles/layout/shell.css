@@ -4,12 +4,6 @@
   height: 100vh;
 }
 
-.app-body {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
 .main-content-area {
   flex: 1;
   display: flex;

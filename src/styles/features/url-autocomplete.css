@@ -14,10 +14,6 @@
 }
 
 .url-autocomplete-dropdown {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  right: 0;
   z-index: var(--z-dropdown);
 }
 
@@ -38,7 +34,3 @@
   font-size: var(--font-size-small);
 }
 
-.url-autocomplete-time {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
-}

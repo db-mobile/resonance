@@ -184,7 +184,7 @@ export class VariableAutocomplete {
     _ensureDropdown() {
         if (!this.dropdown) {
             this.dropdown = document.createElement('ul');
-            this.dropdown.className = 'variable-autocomplete';
+            this.dropdown.className = 'variable-autocomplete menu menu--autocomplete';
             this.dropdown.setAttribute('role', 'listbox');
             this.dropdown.addEventListener('mousedown', (event) => event.preventDefault());
             document.body.appendChild(this.dropdown);
@@ -198,7 +198,7 @@ export class VariableAutocomplete {
         dropdown.replaceChildren();
         this.entries.forEach((entry, index) => {
             const item = document.createElement('li');
-            item.className = 'variable-autocomplete-item';
+            item.className = 'variable-autocomplete-item menu-item';
             item.setAttribute('role', 'option');
 
             const name = document.createElement('span');

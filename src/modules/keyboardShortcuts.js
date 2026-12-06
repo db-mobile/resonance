@@ -171,9 +171,10 @@ class KeyboardShortcutsManager {
         });
         const dialog = modal.mount({
             overlayClass: 'keyboard-shortcuts-overlay modal-overlay--blur',
-            dialogClass: 'modal-dialog modal-dialog--shortcuts',
+            dialogClass: 'modal-dialog modal-dialog--lg modal-dialog--tall',
             templatePath: SHORTCUTS_TEMPLATE,
-            templateId: 'tpl-keyboard-shortcuts-dialog'
+            templateId: 'tpl-keyboard-shortcuts-dialog',
+            header: { title: 'Keyboard Shortcuts', titleKey: 'shortcuts.title', closeId: 'close-shortcuts-btn' }
         });
         dialog.id = 'keyboard-shortcuts-dialog';
         this.helpDialogVisible = true;
@@ -187,7 +188,6 @@ class KeyboardShortcutsManager {
             app.i18n.updateUI(modal.overlay);
         }
 
-        dialog.querySelector('#close-shortcuts-btn').addEventListener('click', () => modal.onDismiss());
     }
 
     _renderHelpContent(containerEl) {

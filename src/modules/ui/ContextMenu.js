@@ -25,6 +25,8 @@ export class ContextMenu {
      * @param {string} [menuItems[].translationKey]
      * @param {string} [menuItems[].icon]
      * @param {string} [menuItems[].className]
+     * @param {boolean} [menuItems[].disabled]
+     * @param {boolean} [menuItems[].separator]
      * @param {Function} [menuItems[].onClick]
      * @returns {void}
      */
@@ -32,12 +34,11 @@ export class ContextMenu {
         this.hide();
 
         const menu = document.createElement('div');
-        menu.className = 'context-menu';
+        menu.className = 'context-menu menu';
         menu.setAttribute('role', 'menu');
         menu.style.position = 'fixed';
         menu.style.left = `${event.clientX}px`;
         menu.style.top = `${event.clientY}px`;
-        menu.style.zIndex = '1000';
 
         menuItems.forEach(item => {
             const menuItem = this.createMenuItem(item);
@@ -62,7 +63,7 @@ export class ContextMenu {
 
     /** @returns {HTMLElement[]} */
     menuItems() {
-        return this.currentMenu ? Array.from(this.currentMenu.querySelectorAll('[role="menuitem"]')) : [];
+        return this.currentMenu ? Array.from(this.currentMenu.querySelectorAll('[role="menuitem"]:not(:disabled)')) : [];
     }
 
     /**
@@ -89,17 +90,25 @@ export class ContextMenu {
 
     /**
      * @param {Object} item
-     * @returns {HTMLDivElement}
+     * @returns {HTMLElement}
      */
     createMenuItem(item) {
+        if (item.separator) {
+            const separator = document.createElement('div');
+            separator.className = 'menu-separator';
+            separator.setAttribute('role', 'separator');
+            return separator;
+        }
+
         const fragment = templateLoader.cloneSync(
             './src/templates/contextMenu/contextMenu.html',
             'tpl-context-menu-item'
         );
         const menuItem = fragment.firstElementChild;
-        menuItem.className = `context-menu-item ${item.className || ''}`;
-        menuItem.setAttribute('role', 'menuitem');
-        menuItem.tabIndex = -1;
+        if (item.className) {
+            menuItem.classList.add(item.className);
+        }
+        menuItem.disabled = Boolean(item.disabled);
 
         const iconEl = menuItem.querySelector('[data-role="icon"]');
         const labelEl = menuItem.querySelector('[data-role="label"]');

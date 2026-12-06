@@ -1,7 +1,7 @@
 <template id="tpl-auth-inherit">
     <div class="auth-field-group u-flex u-flex-col">
-        <span id="inherit-auth-summary" class="form-input-hint">Inherits the auth configuration of the enclosing folder or collection.</span>
-        <button type="button" id="inherit-edit-collection-auth" class="button flat small" hidden>Edit collection auth</button>
+        <span id="inherit-auth-summary" class="caption dim-label">Inherits the auth configuration of the enclosing folder or collection.</span>
+        <button type="button" id="inherit-edit-collection-auth" class="btn btn-flat btn-sm" hidden>Edit collection auth</button>
     </div>
 </template>
 
@@ -9,7 +9,7 @@
     <div class="auth-field-group u-flex u-flex-col">
         <label for="bearer-token" class="form-label">Token</label>
         <input type="text" id="bearer-token" class="input-base form-input" placeholder="Enter bearer token" aria-label="Bearer Token">
-        <small class="form-input-hint">The token will be sent in the Authorization header as "Bearer {token}". You can use variables like {{bearerToken}}.</small>
+        <small class="caption dim-label">The token will be sent in the Authorization header as "Bearer {token}". You can use variables like {{bearerToken}}.</small>
     </div>
 </template>
 
@@ -23,7 +23,7 @@
             <label for="basic-password" class="form-label">Password</label>
             <input type="password" id="basic-password" class="input-base form-input" placeholder="Enter password" aria-label="Password">
         </div>
-        <small class="form-input-hint">Credentials will be base64 encoded and sent in the Authorization header</small>
+        <small class="caption dim-label">Credentials will be base64 encoded and sent in the Authorization header</small>
     </div>
 </template>
 
@@ -44,7 +44,7 @@
                 <option value="query">Query Parameters</option>
             </select>
         </div>
-        <small class="form-input-hint">The API key will be added to the request as specified</small>
+        <small class="caption dim-label">The API key will be added to the request as specified</small>
     </div>
 </template>
 
@@ -107,7 +107,7 @@
         <div class="auth-field-group u-flex u-flex-col" id="oauth2-scope-group">
             <label for="oauth2-scope" class="form-label">Scope</label>
             <input type="text" id="oauth2-scope" class="input-base form-input" placeholder="openid profile email" aria-label="Scope">
-            <small class="form-input-hint">Space-separated list of scopes</small>
+            <small class="caption dim-label">Space-separated list of scopes</small>
         </div>
 
         <!-- PKCE Toggle (for authorization code flow) -->
@@ -126,8 +126,8 @@
 
         <!-- Token Display Section -->
         <div class="auth-field-group u-flex u-flex-col" id="oauth2-token-display-group">
-            <label>Current Token</label>
-            <div class="oauth2-token-info u-flex u-flex-col u-gap-2">
+            <label class="form-label">Current Token</label>
+            <div class="oauth2-token-info card u-flex u-flex-col u-gap-2">
                 <div class="auth-field-group u-flex u-flex-col">
                     <label for="oauth2-token" class="form-label">Access Token</label>
                     <input type="text" id="oauth2-token" class="input-base form-input" placeholder="No token - click 'Get New Access Token'" aria-label="Access Token" readonly>
@@ -139,7 +139,7 @@
                 <div class="auth-field-group u-flex u-flex-col u-hidden" id="oauth2-refresh-token-group">
                     <label for="oauth2-refresh-token" class="form-label">Refresh Token</label>
                     <input type="text" id="oauth2-refresh-token" class="input-base form-input" aria-label="Refresh Token" readonly>
-                    <button type="button" id="oauth2-refresh-btn" class="btn btn-secondary btn-sm u-mt-2">Refresh Token</button>
+                    <button type="button" id="oauth2-refresh-btn" class="btn btn-sm u-mt-2">Refresh Token</button>
                 </div>
             </div>
         </div>
@@ -188,7 +188,7 @@
             <label for="digest-password" class="form-label">Password</label>
             <input type="password" id="digest-password" class="input-base form-input" placeholder="Enter password" aria-label="Digest Auth Password">
         </div>
-        <small class="form-input-hint">Digest authentication will be handled automatically by the HTTP client</small>
+        <small class="caption dim-label">Digest authentication will be handled automatically by the HTTP client</small>
     </div>
 </template>
 
@@ -210,7 +210,7 @@
             <label for="ntlm-workstation" class="form-label">Workstation (optional)</label>
             <input type="text" id="ntlm-workstation" class="input-base form-input" placeholder="Local machine name" aria-label="NTLM Workstation">
         </div>
-        <small class="form-input-hint">The NTLMv2 challenge-response handshake is performed automatically at send time</small>
+        <small class="caption dim-label">The NTLMv2 challenge-response handshake is performed automatically at send time</small>
     </div>
 </template>
 
@@ -236,6 +236,6 @@
             <label for="aws-session-token" class="form-label">Session Token (optional)</label>
             <input type="password" id="aws-session-token" class="input-base form-input" placeholder="Required for temporary credentials (STS)" aria-label="AWS Session Token">
         </div>
-        <small class="form-input-hint">Request will be signed with AWS Signature Version 4. The signature is computed automatically at send time.</small>
+        <small class="caption dim-label">Request will be signed with AWS Signature Version 4. The signature is computed automatically at send time.</small>
     </div>
 </template>

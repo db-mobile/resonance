@@ -16,9 +16,9 @@
                             <span class="icon icon-14 icon-chevron-down"></span>
                         </button>
                     </div>
-                    <div class="runner-selector-dropdown dropdown-panel is-hidden" data-role="runner-dropdown">
-                        <div class="runner-dropdown-list dropdown-list" data-role="runner-list">
-                            <div class="runner-dropdown-empty dropdown-empty">No saved runners</div>
+                    <div class="menu menu--anchored is-hidden" data-role="runner-dropdown">
+                        <div class="runner-dropdown-list" data-role="runner-list">
+                            <div class="menu-empty">No saved runners</div>
                         </div>
                     </div>
                 </div>
@@ -44,8 +44,8 @@
                                 aria-expanded="false">
                             <span class="icon icon-14 icon-history"></span>
                         </button>
-                        <div class="runner-menu-dropdown runner-history-dropdown dropdown-panel is-hidden" data-role="history-dropdown" role="menu">
-                            <div class="dropdown-list" data-role="history-list"></div>
+                        <div class="runner-menu-dropdown runner-history-dropdown menu is-hidden" data-role="history-dropdown" role="menu">
+                            <div data-role="history-list"></div>
                         </div>
                     </div>
                 </div>
@@ -134,7 +134,7 @@
             <div class="runner-requests-panel">
                 <div class="runner-panel-header u-flex u-items-center u-justify-between">
                     <h4 class="runner-section-title section-eyebrow" data-i18n="runner.selected_requests">Selected Requests</h4>
-                    <span class="runner-request-count" data-role="request-count">0 requests</span>
+                    <span class="caption dim-label" data-role="request-count">0 requests</span>
                 </div>
                 <div class="runner-requests-list" data-role="requests-list">
                     <div class="empty-state-base runner-empty-state">
@@ -154,7 +154,7 @@
             <h2 class="dialog-title" data-i18n="runner.edit_request">Edit Request</h2>
             <div class="runner-script-request-info u-flex u-items-center u-gap-2">
                 <span class="method-pill" data-role="script-method">GET</span>
-                <span class="runner-script-path" data-role="script-path">/endpoint</span>
+                <span class="caption dim-label" data-role="script-path">/endpoint</span>
             </div>
         </div>
         <button type="button" class="dialog-close-btn" data-action="close" aria-label="Close" data-i18n-aria="common.close">
@@ -167,7 +167,7 @@
         <button class="runner-editor-tab" data-edit-tab="body" data-i18n="runner.tab_body">Body</button>
         <button class="runner-editor-tab" data-edit-tab="script" data-i18n="runner.tab_script">Script</button>
     </div>
-    <div class="runner-editor-body">
+    <div class="u-flex u-flex-col u-gap-3 u-flex-1 u-min-h-0">
         <div class="runner-editor-tab-content is-active" data-edit-content="params">
             <div class="runner-editor-section u-flex u-flex-col u-gap-2">
                 <div class="runner-editor-section-header u-flex u-items-center u-justify-between">
@@ -198,12 +198,12 @@
         </div>
         <div class="runner-editor-tab-content" data-edit-content="script">
             <div class="runner-script-editor-container" data-role="script-editor-container"></div>
-            <div class="runner-script-modal-hint">
+            <div class="runner-script-modal-hint caption dim-label">
                 <strong>Available APIs:</strong> response, environment.set(), environment.get(), console.log(), sendRequest()
             </div>
         </div>
     </div>
-    <div class="runner-script-modal-footer dialog-footer dialog-footer--divided">
+    <div class="runner-script-modal-footer dialog-footer">
         <button class="btn btn-outline" data-action="cancel" data-i18n="common.cancel">Cancel</button>
         <button class="btn btn-primary" data-action="save" data-i18n="common.save">Save</button>
     </div>
@@ -220,7 +220,7 @@
 </template>
 
 <template id="tpl-runner-request-item">
-    <div class="runner-request-item" draggable="true">
+    <div class="runner-request-item card" draggable="true">
         <div class="runner-request-drag-handle">
             <span class="icon icon-14 icon-menu"></span>
         </div>
@@ -228,7 +228,7 @@
             <span class="method-pill" data-role="method">GET</span>
             <span class="runner-request-name u-truncate" data-role="name">/endpoint</span>
         </div>
-        <div class="runner-request-actions u-flex">
+        <div class="u-gap-1 u-flex">
             <button class="runner-request-edit-btn" data-action="edit-script" data-i18n-title="runner.edit_request" title="Edit request">
                 <span class="icon icon-14 icon-script"></span>
             </button>
@@ -241,7 +241,7 @@
 
 <template id="tpl-runner-collection-item">
     <div class="runner-collection-item">
-        <div class="runner-collection-header u-flex u-items-center u-gap-2" data-role="collection-header">
+        <div class="runner-collection-header hoverable u-flex u-items-center u-gap-2" data-role="collection-header">
             <span class="icon icon-14 icon-chevron-right runner-collection-chevron"></span>
             <span class="runner-collection-name u-truncate" data-role="collection-name">Collection Name</span>
             <button class="runner-endpoint-add-btn" data-action="add-all" data-i18n-title="runner.add_all" data-i18n-aria="runner.add_all" title="Add all requests" aria-label="Add all requests">
@@ -254,9 +254,9 @@
 </template>
 
 <template id="tpl-runner-endpoint-item">
-    <div class="runner-endpoint-item u-flex u-items-center u-gap-2" data-role="endpoint">
+    <div class="runner-endpoint-item hoverable u-flex u-items-center u-gap-2" data-role="endpoint">
         <span class="method-pill" data-role="method">GET</span>
-        <span class="runner-endpoint-name u-truncate" data-role="name">/endpoint</span>
+        <span class="u-flex-1 u-min-w-0 u-truncate" data-role="name">/endpoint</span>
         <button class="runner-endpoint-add-btn" data-action="add" title="Add to runner">
             <span class="icon icon-14 icon-plus"></span>
         </button>
@@ -280,19 +280,19 @@
             <div class="runner-results-summary" data-role="summary">
                 <div class="runner-stat runner-results-passed">
                     <span class="runner-stat-value" data-role="passed">0</span>
-                    <span class="runner-stat-label" data-i18n="runner.passed">Passed</span>
+                    <span class="caption dim-label" data-i18n="runner.passed">Passed</span>
                 </div>
                 <div class="runner-stat runner-results-failed">
                     <span class="runner-stat-value" data-role="failed">0</span>
-                    <span class="runner-stat-label" data-i18n="runner.failed">Failed</span>
+                    <span class="caption dim-label" data-i18n="runner.failed">Failed</span>
                 </div>
                 <div class="runner-stat runner-results-skipped">
                     <span class="runner-stat-value" data-role="skipped">0</span>
-                    <span class="runner-stat-label" data-i18n="runner.skipped">Skipped</span>
+                    <span class="caption dim-label" data-i18n="runner.skipped">Skipped</span>
                 </div>
                 <div class="runner-stat runner-results-time">
                     <span class="runner-stat-value" data-role="total-time">—</span>
-                    <span class="runner-stat-label" data-i18n="runner.total">Total</span>
+                    <span class="caption dim-label" data-i18n="runner.total">Total</span>
                 </div>
             </div>
             <div class="runner-menu-wrapper">
@@ -304,23 +304,23 @@
                     <span class="icon icon-14 icon-export"></span>
                     <span data-i18n="runner.export">Export</span>
                 </button>
-                <div class="runner-menu-dropdown runner-export-dropdown dropdown-panel is-hidden" data-role="export-menu" role="menu">
-                    <button class="dropdown-item" data-export="json" role="menuitem">
-                        <span class="dropdown-item-label" data-i18n="runner.export_json">JSON report</span>
+                <div class="runner-menu-dropdown runner-export-dropdown menu is-hidden" data-role="export-menu" role="menu">
+                    <button type="button" class="menu-item" data-export="json" role="menuitem">
+                        <span class="menu-item-label" data-i18n="runner.export_json">JSON report</span>
                     </button>
-                    <button class="dropdown-item" data-export="junit" role="menuitem">
-                        <span class="dropdown-item-label" data-i18n="runner.export_junit">JUnit XML</span>
+                    <button type="button" class="menu-item" data-export="junit" role="menuitem">
+                        <span class="menu-item-label" data-i18n="runner.export_junit">JUnit XML</span>
                     </button>
                 </div>
             </div>
         </div>
         <div class="runner-run-notice is-hidden" data-role="run-notice" role="status" aria-live="polite"></div>
-        <div class="runner-results-body u-flex u-flex-1 u-overflow-hidden u-min-h-0">
+        <div class="u-gap-3 u-flex u-flex-1 u-overflow-hidden u-min-h-0">
             <div class="runner-results-list-panel">
                 <div class="runner-results-list u-flex u-flex-col u-gap-1" data-role="results-list">
                 </div>
             </div>
-            <div class="runner-results-detail-panel is-hidden" data-role="detail-panel">
+            <div class="u-flex-1 u-min-w-0 u-min-h-0 u-flex u-flex-col u-gap-2 is-hidden" data-role="detail-panel">
                 <div class="runner-results-detail-header u-flex u-flex-col u-gap-1">
                     <div class="runner-results-detail-info u-flex u-items-center u-gap-2">
                         <span class="method-pill" data-role="detail-method">GET</span>
@@ -393,7 +393,7 @@
 </template>
 
 <template id="tpl-runner-result-item">
-    <div class="runner-result-item">
+    <div class="runner-result-item hoverable">
         <div class="runner-result-header u-flex u-items-center u-gap-2">
             <span class="runner-result-status" data-role="status-icon">●</span>
             <span class="method-pill" data-role="method">GET</span>

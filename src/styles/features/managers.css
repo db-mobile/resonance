@@ -8,15 +8,6 @@
   flex-wrap: wrap;
 }
 
-.manager-content {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  overflow-y: auto;
-}
-
 .empty-state-base {
   display: flex;
   flex-direction: column;
@@ -84,10 +75,6 @@
   border-radius: var(--radius-small);
   cursor: pointer;
   transition: background-color var(--transition-fast);
-}
-
-.env-list-item:hover {
-  background-color: var(--shade-color);
 }
 
 .env-list-item.is-selected {
@@ -245,50 +232,8 @@
   right: var(--space-1);
 }
 
-.btn-delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height-small);
-  min-height: var(--control-height-small);
-  flex-shrink: 0;
-  border-radius: var(--radius-small);
-  opacity: var(--dim-opacity);
-  transition: background-color var(--transition-fast), opacity var(--transition-fast);
-}
-
-.btn-delete:hover,
-.btn-delete:focus-visible {
-  background-color: color-mix(in srgb, var(--destructive-color) 15%, transparent);
-  color: var(--destructive-color);
-  opacity: 1;
-}
-
-.btn-outline-primary {
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 50%, transparent);
-  color: var(--accent-color);
-}
-
-.btn-outline-primary:hover {
-  background-color: color-mix(in srgb, var(--accent-color) 10%, transparent);
-}
-
-.btn-outline-danger {
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive-color) 50%, transparent);
-  color: var(--destructive-color);
-}
-
-.btn-outline-danger:hover {
-  background-color: color-mix(in srgb, var(--destructive-color) 10%, transparent);
-}
-
 .variable-manager-usage {
   padding: var(--space-3);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
 }
 
 .variable-manager-usage-text,
@@ -444,24 +389,9 @@
   color: var(--warning-color);
 }
 
-.dialog-subtitle {
+.mock-server-response-editor .dialog-subtitle {
   font-size: var(--font-size-small);
   font-family: var(--font-mono);
-  opacity: var(--dim-opacity);
-}
-
-.mock-server-response-editor-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.mock-server-response-editor .field-help,
-.mock-server-input-hint {
-  font-size: var(--font-size-caption);
   opacity: var(--dim-opacity);
 }
 
@@ -502,9 +432,6 @@
 }
 
 .mock-server-collection {
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
   padding: var(--space-2) var(--space-3);
   margin-bottom: var(--space-2);
 }
@@ -538,10 +465,6 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-small);
   font-size: var(--font-size-small);
-}
-
-.mock-server-endpoint:hover {
-  background-color: var(--shade-color);
 }
 
 .mock-server-endpoint > .method-pill {

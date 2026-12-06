@@ -54,7 +54,7 @@ describe('RequestEditorModal dialog behaviour', () => {
     test('the dialog is labelled by its h2 title and marked modal', async () => {
         await modal.open(makeRequest());
 
-        const dialog = document.querySelector('.modal-dialog--script-editor');
+        const dialog = document.querySelector('.runner-request-editor-dialog');
         expect(dialog.getAttribute('role')).toBe('dialog');
         expect(dialog.getAttribute('aria-modal')).toBe('true');
         const title = document.getElementById(dialog.getAttribute('aria-labelledby'));
@@ -69,11 +69,11 @@ describe('RequestEditorModal dialog behaviour', () => {
         opener.focus();
 
         await modal.open(makeRequest());
-        document.querySelector('.modal-dialog--script-editor').focus();
+        document.querySelector('.runner-request-editor-dialog').focus();
 
         document.querySelector('[data-action="close"]').click();
 
-        expect(document.querySelector('.modal-dialog--script-editor')).toBeNull();
+        expect(document.querySelector('.runner-request-editor-dialog')).toBeNull();
         expect(document.activeElement).toBe(opener);
     });
 
@@ -83,7 +83,7 @@ describe('RequestEditorModal dialog behaviour', () => {
         document.querySelector('.runner-script-modal-overlay').click();
 
         expect(modal.modal).not.toBeNull();
-        expect(document.querySelector('.modal-dialog--script-editor')).not.toBeNull();
+        expect(document.querySelector('.runner-request-editor-dialog')).not.toBeNull();
     });
 
     test('Escape closes only the top-most dialog', async () => {
@@ -95,12 +95,12 @@ describe('RequestEditorModal dialog behaviour', () => {
         pressEscape();
 
         expect(top).toHaveBeenCalledTimes(1);
-        expect(document.querySelector('.modal-dialog--script-editor')).not.toBeNull();
+        expect(document.querySelector('.runner-request-editor-dialog')).not.toBeNull();
 
         release();
         pressEscape();
 
-        expect(document.querySelector('.modal-dialog--script-editor')).toBeNull();
+        expect(document.querySelector('.runner-request-editor-dialog')).toBeNull();
         expect(onSave).not.toHaveBeenCalled();
     });
 
@@ -109,11 +109,11 @@ describe('RequestEditorModal dialog behaviour', () => {
         const request = makeRequest();
         await modal.open(request, { onSave });
 
-        pressCtrlS(document.querySelector('.modal-dialog--script-editor [data-role="path-params-list"]'));
+        pressCtrlS(document.querySelector('.runner-request-editor-dialog [data-role="path-params-list"]'));
 
         expect(onSave).toHaveBeenCalledTimes(1);
         expect(request.postResponseScript).toBe('pm.test()');
-        expect(document.querySelector('.modal-dialog--script-editor')).toBeNull();
+        expect(document.querySelector('.runner-request-editor-dialog')).toBeNull();
     });
 
     test('Ctrl+S outside the editor is ignored, also after it closed', async () => {

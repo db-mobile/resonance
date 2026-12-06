@@ -157,25 +157,12 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--space-3);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
-}
-
-.metric-label {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
 }
 
 .metric-value {
   font-size: var(--font-size-title-4);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.performance-note {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
 }
 
 .performance-breakdown {

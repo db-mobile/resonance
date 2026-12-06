@@ -1,9 +1,5 @@
 <template id="tpl-curl-import-dialog">
     <div class="u-flex u-flex-col u-flex-1 u-min-h-0 u-overflow-hidden">
-        <div class="dialog-header">
-            <h2 class="dialog-title" data-i18n="curl_import.title">Import cURL</h2>
-            <button type="button" id="curl-import-close-btn" class="dialog-close-btn" aria-label="Close" data-i18n-aria="common.close"><span class="icon icon-16 icon-x"></span></button>
-        </div>
         <div class="dialog-body curl-import-dialog-body u-flex u-flex-col">
             <div class="form-group">
                 <label for="curl-input" class="form-label" data-i18n="curl_import.paste_curl">Paste cURL command</label>
@@ -12,7 +8,7 @@
 
             <div id="curl-error-message" class="curl-error-message is-hidden"></div>
 
-            <div id="curl-preview-section" class="curl-preview-section is-hidden">
+            <div id="curl-preview-section" class="curl-preview-section card is-hidden">
                 <h4 class="curl-preview-title" data-i18n="curl_import.preview">Preview</h4>
                 <div class="u-flex u-flex-col u-gap-3">
                     <div class="curl-preview-row u-flex u-items-center u-gap-3">
@@ -60,7 +56,7 @@
                 </div>
             </div>
         </div>
-        <div class="dialog-footer dialog-footer--divided">
+        <div class="dialog-footer">
             <button id="curl-import-cancel-btn" class="btn btn-outline" data-i18n="common.cancel">Cancel</button>
             <button id="curl-import-confirm-btn" class="btn btn-primary" disabled data-i18n="curl_import.import">Import</button>
         </div>

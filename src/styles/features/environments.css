@@ -19,10 +19,6 @@
   transition: background-color var(--transition-fast);
 }
 
-.env-selector-button:hover {
-  background-color: var(--shade-color);
-}
-
 .env-active-indicator {
   width: 8px;
   height: 8px;
@@ -49,15 +45,6 @@
   opacity: var(--dim-opacity);
 }
 
-.env-dropdown {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  right: 0;
-  max-height: 320px;
-  overflow-y: auto;
-}
-
 .cookie-manager-env-selector .env-dropdown {
   left: auto;
   right: 0;
@@ -81,6 +68,7 @@
   opacity: var(--dim-opacity);
 }
 
-.env-manage-item:hover {
+.env-manage-item:hover,
+.env-manage-item > .icon:first-child {
   opacity: 1;
 }

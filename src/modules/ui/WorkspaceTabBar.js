@@ -3,9 +3,9 @@
  * @module ui/WorkspaceTabBar
  */
 
-import { templateLoader } from '../templateLoader.js';
 import { el } from '../htmlUtils.js';
 import { pushEscapeHandler } from './modalEscape.js';
+import { ContextMenu } from './ContextMenu.js';
 
 export class WorkspaceTabBar {
     constructor(containerId) {
@@ -20,6 +20,7 @@ export class WorkspaceTabBar {
         this.onCloseOthers = null;
         this.onTabSave = null;
         this.dragPreview = null;
+        this.contextMenu = new ContextMenu();
     }
 
     /**
@@ -78,7 +79,7 @@ export class WorkspaceTabBar {
     }
 
     _createTabElement(tab, isActive) {
-        const tabEl = el('div', `workspace-tab u-flex u-items-center${isActive ? ' active' : ''}`);
+        const tabEl = el('div', `workspace-tab hoverable u-flex u-items-center${isActive ? ' active' : ''}`);
         tabEl.dataset.tabId = tab.id;
 
         const nameEl = el('span', 'workspace-tab-name u-truncate', tab.name);
@@ -268,14 +269,13 @@ export class WorkspaceTabBar {
             return;
         }
 
-        const menu = el('div', 'workspace-tab-new-menu dropdown-panel visible');
+        const menu = el('div', 'workspace-tab-new-menu menu');
 
         const rect = button.getBoundingClientRect();
         menu.style.position = 'fixed';
         menu.style.top = `${rect.bottom + 4}px`;
         menu.style.left = `${rect.left}px`;
         menu.style.minWidth = '160px';
-        menu.style.zIndex = '1000';
 
         const protocols = [
             { label: 'HTTP', protocol: 'http' },
@@ -287,9 +287,10 @@ export class WorkspaceTabBar {
         ];
 
         protocols.forEach(({ label, protocol }) => {
-            const item = el('div', 'dropdown-item');
+            const item = el('button', 'menu-item');
+            item.type = 'button';
 
-            const labelEl = el('span', 'dropdown-item-label', label);
+            const labelEl = el('span', 'menu-item-label', label);
             item.appendChild(labelEl);
 
             item.addEventListener('click', () => {
@@ -330,21 +331,22 @@ export class WorkspaceTabBar {
             return;
         }
 
-        const dropdown = el('div', 'workspace-tab-list-dropdown dropdown-panel visible');
+        const dropdown = el('div', 'workspace-tab-list-dropdown menu');
 
         const rect = button.getBoundingClientRect();
         dropdown.style.top = `${rect.bottom + 4}px`;
         dropdown.style.right = '8px';
 
         this.tabs.forEach(tab => {
-            const item = el('div', `workspace-tab-list-item dropdown-item${tab.id === this.activeTabId ? ' active is-active' : ''}`);
+            const item = el('button', `workspace-tab-list-item menu-item${tab.id === this.activeTabId ? ' active' : ''}`);
+            item.type = 'button';
 
             if (tab.isModified) {
                 const indicator = el('span', 'workspace-tab-list-item-indicator');
                 item.appendChild(indicator);
             }
 
-            const name = el('span', 'workspace-tab-list-item-name dropdown-item-label', tab.name);
+            const name = el('span', 'workspace-tab-list-item-name menu-item-label', tab.name);
             item.appendChild(name);
 
             item.addEventListener('click', () => {
@@ -443,42 +445,11 @@ export class WorkspaceTabBar {
 
 
     _showContextMenu(event, tab) {
-        this._closeTabContextMenu?.();
-
-        const menu = el('div', 'workspace-tab-context-menu dropdown-panel');
-        menu.style.left = `${event.pageX}px`;
-        menu.style.top = `${event.pageY}px`;
-
-        const createMenuItemEl = (label, iconClass, disabled) => {
-            const fragment = templateLoader.cloneSync(
-                './src/templates/workspaceTabs/workspaceTabBar.html',
-                'tpl-workspace-tab-context-menu-item'
-            );
-            const root = fragment.firstElementChild;
-
-            const iconEl = root.querySelector('[data-role="icon"]');
-            const labelEl = root.querySelector('[data-role="label"]');
-
-            if (iconEl) {iconEl.classList.add(iconClass);}
-            if (labelEl) {labelEl.textContent = label;}
-            if (disabled) {root.classList.add('disabled');}
-
-            return root;
-        };
-
-        const createDividerEl = () => {
-            const fragment = templateLoader.cloneSync(
-                './src/templates/workspaceTabs/workspaceTabBar.html',
-                'tpl-workspace-tab-context-menu-divider'
-            );
-            return fragment.firstElementChild;
-        };
-
-        const menuItems = [
+        this.contextMenu.show(event, [
             {
                 label: 'Rename',
                 iconClass: 'icon-pencil',
-                action: () => {
+                onClick: () => {
                     const tabEl = document.querySelector(`[data-tab-id="${tab.id}"]`);
                     if (tabEl) {
                         this._startRenaming(tabEl, tab);
@@ -488,53 +459,26 @@ export class WorkspaceTabBar {
             {
                 label: 'Duplicate',
                 iconClass: 'icon-duplicate',
-                action: () => {
-                    this.onTabDuplicate?.(tab.id);
-                }
+                onClick: () => this.onTabDuplicate?.(tab.id)
             },
             {
                 label: 'Save',
                 iconClass: 'icon-save',
-                action: () => this.onTabSave?.(tab),
+                onClick: () => this.onTabSave?.(tab),
                 disabled: tab.type === 'runner'
             },
-            { divider: true },
+            { separator: true },
             {
                 label: 'Close',
                 iconClass: 'icon-x',
-                action: () => {
-                    this.onTabClose?.(tab.id);
-                }
+                onClick: () => this.onTabClose?.(tab.id)
             },
             {
                 label: 'Close Others',
                 iconClass: 'icon-x',
-                action: () => {
-                    this.onCloseOthers?.(tab.id);
-                }
+                onClick: () => this.onCloseOthers?.(tab.id)
             }
-        ];
-
-        menuItems.forEach(item => {
-            if (item.divider) {
-                menu.appendChild(createDividerEl());
-            } else {
-                const menuItem = createMenuItemEl(item.label, item.iconClass, item.disabled);
-                menuItem.addEventListener('click', () => {
-                    if (!item.disabled) {
-                        this._closeTabContextMenu?.();
-                        item.action();
-                    }
-                });
-                menu.appendChild(menuItem);
-            }
-        });
-
-        document.body.appendChild(menu);
-
-        this._closeTabContextMenu = this._attachMenuDismiss(menu, menu, () => {
-            this._closeTabContextMenu = null;
-        });
+        ]);
     }
 
     /**

@@ -53,11 +53,11 @@ describe('CollectionDialogs', () => {
 
     describe('modal shell', () => {
         test.each([
-            ['showNewCollectionDialog', [], 'new-request-dialog-overlay', 'modal-dialog--md'],
+            ['showNewCollectionDialog', [], 'new-request-dialog-overlay', 'modal-dialog'],
             ['showNewRequestDialog', [], 'new-request-dialog-overlay', 'modal-dialog--sm'],
             ['showSaveToCollectionDialog', [{ name: 'X', url: '', protocol: 'http' }], 'new-request-dialog-overlay', 'modal-dialog--sm'],
-            ['showCollectionImportDialog', [{ importKind: 'collection' }], 'new-request-dialog-overlay', 'modal-dialog--import'],
-            ['showDocOptionsDialog', [], 'doc-options-overlay', 'modal-dialog--docs']
+            ['showCollectionImportDialog', [{ importKind: 'collection' }], 'new-request-dialog-overlay', 'modal-dialog--lg'],
+            ['showDocOptionsDialog', [], 'doc-options-overlay', 'modal-dialog--xl']
         ])('%s mounts an ARIA dialog inside a single overlay', async (method, args, overlayClass, sizeClass) => {
             const shown = dialogs[method](...args);
             await flush();
@@ -353,7 +353,7 @@ describe('CollectionDialogs', () => {
             });
         });
 
-        test.each([['#cancel-btn'], ['#doc-options-cancel-btn']])('%s resolves null', async (selector) => {
+        test.each([['#doc-options-close-btn'], ['#doc-options-cancel-btn']])('%s resolves null', async (selector) => {
             const shown = dialogs.showDocOptionsDialog();
             await flush();
 

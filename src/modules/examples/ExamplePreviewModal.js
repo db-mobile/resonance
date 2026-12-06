@@ -23,12 +23,12 @@ export class ExamplePreviewModal extends BaseModal {
     show(example) {
         const dialog = this.mount({
             overlayClass: 'example-preview-overlay',
-            dialogClass: 'example-preview-dialog modal-dialog modal-dialog--example-preview',
+            dialogClass: 'example-preview-dialog modal-dialog modal-dialog--xl modal-dialog--tall',
             templatePath: './src/templates/examples/examplePreviewDialog.html',
-            templateId: 'tpl-example-preview-dialog'
+            templateId: 'tpl-example-preview-dialog',
+            header: { title: example.name, closeId: 'example-preview-close-btn' }
         });
 
-        dialog.querySelector('[data-role="title"]').textContent = example.name;
         const status = dialog.querySelector('.example-preview-status');
         status.textContent = `${example.status} ${example.statusText ?? ''}`.trim();
         status.classList.add(`status-${statusCategory(example.status)}`);
@@ -36,7 +36,6 @@ export class ExamplePreviewModal extends BaseModal {
 
         this._renderHeaders(dialog.querySelector('.example-preview-headers'), example.headers ?? []);
         this._renderBody(dialog, example);
-        dialog.querySelector('#example-preview-close-btn').addEventListener('click', () => this.destroy());
     }
 
     /**

@@ -11,8 +11,7 @@ export class EditTagsDialog extends TextInputDialog {
     constructor() {
         super({
             prefix: 'edit-tags',
-            templatePath: './src/templates/dialogs/editTagsDialog.html',
-            templateId: 'tpl-edit-tags-dialog',
+            inputAttrs: { placeholder: 'smoke, pets', autocomplete: 'off', spellcheck: 'false' },
             defaults: { title: 'Edit Tags', label: 'Tags (comma-separated):', confirmText: 'Save' },
             parseValue: parseTagInput
         });

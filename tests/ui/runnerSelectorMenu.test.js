@@ -42,7 +42,7 @@ describe('RunnerSelectorMenu', () => {
 
         await menu.open();
 
-        expect(container.querySelector('.runner-dropdown-group-label').textContent).toBe('Petstore');
+        expect(container.querySelector('.menu-group-label').textContent).toBe('Petstore');
         const item = container.querySelector('.runner-dropdown-item');
         expect(item.textContent).toContain('2 requests');
         item.click();

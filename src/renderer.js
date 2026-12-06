@@ -172,7 +172,7 @@ const SHORTCUTS = [
         handler: () => {
             const connectionButton = document.getElementById('websocket-connect-btn');
             if (connectionButton && connectionButton.style.display !== 'none' && !connectionButton.disabled
-                && connectionButton.classList.contains('destructive-action')) {
+                && connectionButton.classList.contains('btn-danger')) {
                 handleCancelRequest();
             } else if (cancelRequestBtn && !cancelRequestBtn.disabled && cancelRequestBtn.style.display !== 'none') {
                 handleCancelRequest();

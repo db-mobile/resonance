@@ -9,7 +9,7 @@
 <body>
     <div class="main-layout" id="app-shell">
 
-        <div class="app-body">
+        <div class="u-flex-1 u-flex u-min-h-0">
 
         <!-- Sidebar: Collections / History -->
         <aside class="sidebar collections-sidebar" role="complementary">
@@ -35,10 +35,10 @@
                     </button>
                 </div>
                 <details class="primary-menu" id="primary-menu">
-                    <summary class="button flat image-button" title="Main Menu" aria-label="Main Menu">
+                    <summary class="btn btn-flat btn-square" title="Main Menu" aria-label="Main Menu">
                         <span class="icon icon-16 icon-menu"></span>
                     </summary>
-                    <div class="popover menu primary-menu-popover">
+                    <div class="menu primary-menu-popover">
                         <button id="layout-toggle-btn" class="menu-item" title="Side-by-side layout (Ctrl+\)"
                                 role="menuitemcheckbox" aria-checked="false">
                             <span class="icon icon-16 icon-view-dual"></span>
@@ -61,7 +61,7 @@
             </div>
 
             <div class="sidebar-pages">
-                <div class="sidebar-page sidebar-page-collections">
+                <div class="sidebar-page u-flex-1 u-flex u-flex-col u-min-h-0 u-min-w-0">
                     <div class="sidebar-search">
                         <div class="search-entry search-input-wrap">
                             <span class="search-input-icon icon icon-16 icon-search" aria-hidden="true"></span>
@@ -97,13 +97,13 @@
                                    data-i18n-placeholder="history.search_placeholder"
                                    aria-label="Search history">
                         </div>
-                        <button id="clear-all-history-btn" class="button flat small image-button"
+                        <button id="clear-all-history-btn" class="btn btn-flat btn-sm btn-square"
                                 data-i18n-title="history.clear_all" data-i18n-aria="history.clear_all">
                             <span class="icon icon-16 icon-trash"></span>
                         </button>
                     </div>
 
-                    <div class="history-container sidebar-scroll">
+                    <div class="u-flex u-flex-col sidebar-scroll">
                         <div id="history-list" class="history-list">
                             <div class="status-page compact history-empty">
                                 <span class="status-page-icon icon icon-64 icon-history"></span>
@@ -116,22 +116,22 @@
             </div>
 
             <div class="sidebar-tools">
-                <button id="import-collection-btn" type="button" class="button flat image-button"
+                <button id="import-collection-btn" type="button" class="btn btn-flat btn-square"
                         data-i18n-title="sidebar.import" data-i18n-aria="sidebar.import"
                         title="Import Collection" aria-label="Import Collection">
                     <span class="icon icon-16 icon-import" aria-hidden="true"></span>
                 </button>
-                <button id="mock-server-btn" type="button" class="button flat image-button"
+                <button id="mock-server-btn" type="button" class="btn btn-flat btn-square"
                         data-i18n-title="toolbar.mockServer" data-i18n-aria="toolbar.mockServer"
                         title="Mock Server" aria-label="Mock Server">
                     <span class="icon icon-16 icon-mock-server" aria-hidden="true"></span>
                 </button>
-                <button id="cookie-jar-btn" type="button" class="button flat image-button"
+                <button id="cookie-jar-btn" type="button" class="btn btn-flat btn-square"
                         data-i18n-title="cookies.title" data-i18n-aria="cookies.title"
                         title="Cookie Jar" aria-label="Cookie Jar">
                     <span class="icon icon-16 icon-cookie" aria-hidden="true"></span>
                 </button>
-                <button id="runner-btn" type="button" class="button flat image-button"
+                <button id="runner-btn" type="button" class="btn btn-flat btn-square"
                         data-i18n-title="runner.title" data-i18n-aria="runner.title"
                         title="Collection Runner" aria-label="Collection Runner">
                     <span class="icon icon-16 icon-play" aria-hidden="true"></span>
@@ -189,24 +189,24 @@
                            value="https://jsonplaceholder.typicode.com/posts"
                            aria-label="API URL">
 
-                    <button id="websocket-connect-btn" class="button suggested-action"
+                    <button id="websocket-connect-btn" class="btn btn-primary"
                             aria-label="Connect WebSocket" style="display: none;">Connect</button>
 
                     <button id="send-request-btn"
-                            class="button suggested-action"
+                            class="btn btn-primary"
                             aria-label="Send Request">
                         Send
                     </button>
 
                     <button id="cancel-request-btn"
-                            class="button destructive-action"
+                            class="btn btn-danger"
                             aria-label="Cancel Request"
                             style="display: none;">
                         Cancel
                     </button>
 
                     <button id="curl-btn"
-                            class="button flat image-button"
+                            class="btn btn-flat btn-square"
                             aria-label="Generate Code Snippet"
                             title="Generate Code Snippet (cURL, Python, JavaScript, etc.)">
                         <span class="icon icon-16 icon-curl"></span>
@@ -274,21 +274,21 @@
 
                 <div class="tab-content active" id="path-params" role="tabpanel">
                     <div id="path-params-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="Path Parameters"></div>
-                    <button id="add-path-param-btn" class="button flat small add-row-btn" aria-label="Add Path Parameter">
+                    <button id="add-path-param-btn" class="btn btn-flat btn-sm add-row-btn" aria-label="Add Path Parameter">
                         <span class="icon icon-12 icon-plus"></span> Add Path Param
                     </button>
                 </div>
 
                 <div class="tab-content" id="query-params" role="tabpanel">
                     <div id="query-params-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="Query Parameters" data-toggleable-rows="true"></div>
-                    <button id="add-query-param-btn" class="button flat small add-row-btn" aria-label="Add Query Parameter">
+                    <button id="add-query-param-btn" class="btn btn-flat btn-sm add-row-btn" aria-label="Add Query Parameter">
                         <span class="icon icon-12 icon-plus"></span> Add Query Param
                     </button>
                 </div>
 
                 <div class="tab-content" id="headers" role="tabpanel">
                     <div id="headers-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="Request Headers" data-toggleable-rows="true"></div>
-                    <button id="add-header-btn" class="button flat small add-row-btn" aria-label="Add Header">
+                    <button id="add-header-btn" class="btn btn-flat btn-sm add-row-btn" aria-label="Add Header">
                         <span class="icon icon-12 icon-plus"></span> Add Header
                     </button>
                 </div>
@@ -320,21 +320,21 @@
                             <span class="heading" data-i18n="tabs.body">Body</span>
                             <div id="graphql-editor-actions" class="u-flex u-items-center u-gap-2" hidden>
                                 <select id="graphql-operation-select" class="select-base compact" aria-label="Operation to run" title="Operation to run" style="display: none;"></select>
-                                <button id="graphql-format-btn" class="button flat small" title="Format Query">
+                                <button id="graphql-format-btn" class="btn btn-flat btn-sm" title="Format Query">
                                     Format
                                 </button>
                             </div>
                         </div>
                         <div class="u-flex u-items-center u-gap-2">
                             <div id="graphql-header-actions" class="u-flex u-items-center u-gap-2" hidden>
-                                <button id="graphql-fetch-schema-btn" class="button flat small" title="Fetch schema via introspection">
+                                <button id="graphql-fetch-schema-btn" class="btn btn-flat btn-sm" title="Fetch schema via introspection">
                                     Schema
                                 </button>
-                                <button id="graphql-docs-toggle" class="button flat small" title="Schema explorer (click-build query)" aria-pressed="false">
+                                <button id="graphql-docs-toggle" class="btn btn-flat btn-sm" title="Schema explorer (click-build query)" aria-pressed="false">
                                     Explorer
                                 </button>
                             </div>
-                            <button id="body-format-btn" class="button flat small" data-i18n="body_editor.format" data-i18n-title="body_editor.format_title" title="Format JSON (Shift+Alt+F)">Format</button>
+                            <button id="body-format-btn" class="btn btn-flat btn-sm" data-i18n="body_editor.format" data-i18n-title="body_editor.format_title" title="Format JSON (Shift+Alt+F)">Format</button>
                             <div class="body-mode-selector-container select-wrap">
                                 <select id="body-mode-select" class="select-base compact body-mode-select" aria-label="Body Mode">
                                     <option value="json">JSON</option>
@@ -359,14 +359,14 @@
 
                     <div class="body-mode-panel" id="body-formdata-section" data-mode="formdata">
                         <div id="formdata-list" class="key-value-list u-flex u-flex-col u-gap-2"></div>
-                        <button id="add-formdata-row-btn" class="button flat small add-row-btn">
+                        <button id="add-formdata-row-btn" class="btn btn-flat btn-sm add-row-btn">
                             <span class="icon icon-12 icon-plus"></span> Add Field
                         </button>
                     </div>
 
                     <div class="body-mode-panel" id="body-urlencoded-section" data-mode="urlencoded">
                         <div id="urlencoded-list" class="key-value-list u-flex u-flex-col u-gap-2"></div>
-                        <button id="add-urlencoded-row-btn" class="button flat small add-row-btn">
+                        <button id="add-urlencoded-row-btn" class="btn btn-flat btn-sm add-row-btn">
                             <span class="icon icon-12 icon-plus"></span> Add Field
                         </button>
                     </div>
@@ -376,21 +376,21 @@
                     </div>
 
                     <div class="body-mode-panel" id="body-binary-section" data-mode="binary">
-                        <div class="binary-body-row u-flex u-items-center">
+                        <div class="u-gap-2 u-flex u-items-center">
                             <input type="text" id="binary-file-path" class="binary-file-path" placeholder="File path or {{variable}}" aria-label="Binary body file path">
-                            <button id="binary-browse-btn" class="button flat small">Browse</button>
-                            <button id="binary-clear-btn" class="button flat small" title="Clear file" aria-label="Clear file">
+                            <button id="binary-browse-btn" class="btn btn-flat btn-sm">Browse</button>
+                            <button id="binary-clear-btn" class="btn btn-flat btn-sm" title="Clear file" aria-label="Clear file">
                                 <span class="icon icon-12 icon-x"></span>
                             </button>
                         </div>
-                        <div class="binary-body-row u-flex u-items-center">
+                        <div class="u-gap-2 u-flex u-items-center">
                             <input type="text" id="binary-content-type" class="binary-content-type" placeholder="Content-Type (optional, e.g. application/pdf)" aria-label="Binary body content type">
                         </div>
                     </div>
 
                     <div class="body-mode-panel graphql-body-container" id="body-graphql-section" data-mode="graphql">
-                        <div class="graphql-workbench-body u-flex">
-                            <div class="graphql-main u-flex u-flex-col">
+                        <div class="u-flex-1 u-min-h-0 u-gap-3 u-flex">
+                            <div class="u-flex-1 u-min-w-0 u-min-h-0 u-flex u-flex-col">
                                 <div class="graphql-query-section u-flex u-flex-col">
                                     <div id="graphql-query-editor" class="editor-shell editor-frame"></div>
                                 </div>
@@ -406,7 +406,7 @@
                 </div>
 
                 <div class="tab-content" id="grpc" role="tabpanel">
-                    <button id="grpc-send-btn" class="button suggested-action" style="display: none;" aria-hidden="true" tabindex="-1">Send gRPC</button>
+                    <button id="grpc-send-btn" class="btn btn-primary" style="display: none;" aria-hidden="true" tabindex="-1">Send gRPC</button>
 
                     <section class="grpc-source-section u-flex u-flex-col u-gap-2">
                         <div class="grpc-source-cards">
@@ -418,7 +418,7 @@
                                 <div class="grpc-source-card-body u-flex u-flex-col u-gap-3">
                                     <p class="grpc-source-card-hint caption dim-label">Fetch service definitions from the server itself.</p>
                                     <div class="grpc-source-card-actions">
-                                        <button id="grpc-connect-btn" class="button small" aria-label="Connect via Reflection">
+                                        <button id="grpc-connect-btn" class="btn btn-sm" aria-label="Connect via Reflection">
                                             Connect
                                         </button>
                                     </div>
@@ -437,14 +437,14 @@
                                     <p id="grpc-proto-includes" class="grpc-proto-includes caption dim-label" hidden></p>
                                     <p class="grpc-source-card-hint caption dim-label">Use type definitions from a local file.</p>
                                     <div class="grpc-source-card-actions">
-                                        <button id="grpc-load-proto-btn" class="button small" aria-label="Load Proto File">
+                                        <button id="grpc-load-proto-btn" class="btn btn-sm" aria-label="Load Proto File">
                                             <span class="icon icon-14 icon-file"></span>
                                             Load .proto
                                         </button>
-                                        <button id="grpc-add-include-btn" class="button flat small" aria-label="Add Import Path" title="Add a folder that imports in the .proto file are resolved against" style="display: none;" data-i18n="grpc.add_import_path">
+                                        <button id="grpc-add-include-btn" class="btn btn-flat btn-sm" aria-label="Add Import Path" title="Add a folder that imports in the .proto file are resolved against" style="display: none;" data-i18n="grpc.add_import_path">
                                             Add import path
                                         </button>
-                                        <button id="grpc-clear-proto-btn" class="button flat small" aria-label="Clear Proto" style="display: none;">
+                                        <button id="grpc-clear-proto-btn" class="btn btn-flat btn-sm" aria-label="Clear Proto" style="display: none;">
                                             Clear
                                         </button>
                                     </div>
@@ -476,7 +476,7 @@
                 <div class="tab-content" id="grpc-message" role="tabpanel">
                     <div class="panel-header u-flex u-items-center u-justify-between">
                         <span class="heading">Request JSON</span>
-                        <button type="button" id="grpc-generate-skeleton-btn" class="button flat small">Generate</button>
+                        <button type="button" id="grpc-generate-skeleton-btn" class="btn btn-flat btn-sm">Generate</button>
                     </div>
                     <textarea id="grpc-body-input" class="entry body-textarea" aria-label="gRPC Request JSON" placeholder="{}" style="display: none;"></textarea>
                     <div id="grpc-body-editor-container" class="body-editor-container editor-frame u-flex u-flex-col"></div>
@@ -484,7 +484,7 @@
 
                 <div class="tab-content" id="grpc-metadata" role="tabpanel">
                     <div id="grpc-metadata-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="gRPC Metadata"></div>
-                    <button type="button" id="grpc-add-metadata-btn" class="button flat small add-row-btn">
+                    <button type="button" id="grpc-add-metadata-btn" class="btn btn-flat btn-sm add-row-btn">
                         <span class="icon icon-12 icon-plus"></span> Add Metadata
                     </button>
                 </div>
@@ -514,7 +514,7 @@
                             <header class="grpc-source-card-header">
                                 <h4 class="grpc-source-card-title heading" data-i18n="websocket.section_messages">Saved messages</h4>
                                 <div class="grpc-source-card-actions">
-                                    <button type="button" id="websocket-save-message-btn" class="button flat small"
+                                    <button type="button" id="websocket-save-message-btn" class="btn btn-flat btn-sm"
                                             data-i18n="websocket.save_current">Save current message</button>
                                 </div>
                             </header>
@@ -537,13 +537,13 @@
                                 <span id="mqtt-status-text" data-i18n="mqtt.status_disconnected">Disconnected</span>
                             </span>
                         </div>
-                        <button type="button" id="mqtt-disconnect-btn" class="button destructive-action small"
+                        <button type="button" id="mqtt-disconnect-btn" class="btn btn-danger btn-sm"
                                 data-i18n="mqtt.disconnect" aria-label="Disconnect from MQTT broker"
                                 style="display: none;">
                             Disconnect
                         </button>
                     </div>
-                    <div class="mqtt-cards u-flex u-flex-col">
+                    <div class="u-gap-3 u-flex u-flex-col">
                         <article class="grpc-source-card mqtt-card boxed-list">
                             <header class="grpc-source-card-header">
                                 <h4 class="grpc-source-card-title heading" data-i18n="mqtt.section_messaging">Messaging</h4>
@@ -682,7 +682,7 @@
 
                         <div class="script-tab-panel u-flex-1 u-min-h-0 u-overflow-y-auto" id="script-api-reference" role="tabpanel">
                             <div class="api-reference-content u-flex u-flex-col">
-                                <div class="api-reference-section u-flex u-flex-col">
+                                <div class="u-gap-2 u-flex u-flex-col">
                                     <h4 class="heading">Pre-request Script APIs</h4>
                                     <p class="api-section-description caption dim-label">Execute code before sending the request to modify headers, set variables, or perform setup.</p>
                                     <div class="api-list boxed-list u-flex u-flex-col">
@@ -721,7 +721,7 @@
                                     </div>
                                 </div>
 
-                                <div class="api-reference-section u-flex u-flex-col">
+                                <div class="u-gap-2 u-flex u-flex-col">
                                     <h4 class="heading">Test Script APIs</h4>
                                     <p class="api-section-description caption dim-label">Run tests and assertions after receiving the response to validate data and extract values.</p>
                                     <div class="api-list boxed-list u-flex u-flex-col">
@@ -781,10 +781,10 @@
                         <div class="schema-header panel-header u-flex u-items-center u-justify-between">
                             <span class="heading" data-i18n="schema.title">Response Schema</span>
                             <div class="schema-actions u-flex u-items-center u-gap-2">
-                                <button id="schema-infer-btn" class="button flat small" title="Generate schema from last response" data-i18n="schema.infer_btn">
+                                <button id="schema-infer-btn" class="btn btn-flat btn-sm" title="Generate schema from last response" data-i18n="schema.infer_btn">
                                     Infer from Response
                                 </button>
-                                <button id="schema-clear-btn" class="button flat small" title="Clear schema" data-i18n="schema.clear_btn">
+                                <button id="schema-clear-btn" class="btn btn-flat btn-sm" title="Clear schema" data-i18n="schema.clear_btn">
                                     Clear
                                 </button>
                             </div>

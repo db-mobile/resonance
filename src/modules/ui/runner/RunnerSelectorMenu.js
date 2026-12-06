@@ -100,7 +100,7 @@ export class RunnerSelectorMenu {
         if (!this.dom.list) {return;}
 
         if (!groups || groups.length === 0) {
-            this.dom.list.innerHTML = `<div class="runner-dropdown-empty dropdown-empty">${escapeHtml(translate('runner.no_saved_runners', 'No saved runners yet'))}</div>`;
+            this.dom.list.innerHTML = `<div class="menu-empty">${escapeHtml(translate('runner.no_saved_runners', 'No saved runners yet'))}</div>`;
             return;
         }
 
@@ -109,16 +109,16 @@ export class RunnerSelectorMenu {
                 const requestCount = runner.requests?.length || 0;
                 const isSelected = this.currentRunnerId === runner.id;
                 return `
-                    <div class="runner-dropdown-item dropdown-item u-flex u-items-center u-justify-between ${isSelected ? 'is-selected is-active' : ''}" data-runner-id="${escapeHtml(runner.id)}" data-collection-id="${escapeHtml(group.collectionId)}">
-                        <span class="runner-dropdown-item-name dropdown-item-label">${escapeHtml(runner.name)}</span>
-                        <span class="dropdown-item-meta">${escapeHtml(translateCount('runner.request_count', requestCount, {
+                    <button type="button" class="runner-dropdown-item menu-item${isSelected ? ' active' : ''}" data-runner-id="${escapeHtml(runner.id)}" data-collection-id="${escapeHtml(group.collectionId)}">
+                        <span class="runner-dropdown-item-name menu-item-label">${escapeHtml(runner.name)}</span>
+                        <span class="menu-item-meta">${escapeHtml(translateCount('runner.request_count', requestCount, {
                             one: '{{count}} request',
                             other: '{{count}} requests'
                         }))}</span>
-                    </div>
+                    </button>
                 `;
             }).join('');
-            return `<div class="runner-dropdown-group-label" data-collection-id="${escapeHtml(group.collectionId)}">${escapeHtml(group.name)}</div>${items}`;
+            return `<div class="menu-group-label" data-collection-id="${escapeHtml(group.collectionId)}">${escapeHtml(group.name)}</div>${items}`;
         }).join('');
 
         this.dom.list.querySelectorAll('.runner-dropdown-item').forEach(item => {

@@ -125,8 +125,8 @@ export async function refreshStreamControls() {
             connectionButton.textContent = labels[state];
             connectionButton.setAttribute('aria-label', labels[state]);
             connectionButton.disabled = state === 'closing';
-            connectionButton.classList.toggle('suggested-action', state === 'closed');
-            connectionButton.classList.toggle('destructive-action', state !== 'closed');
+            connectionButton.classList.toggle('btn-primary', state === 'closed');
+            connectionButton.classList.toggle('btn-danger', state !== 'closed');
         }
         lockHandshake(state !== 'closed');
         return;

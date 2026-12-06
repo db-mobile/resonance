@@ -28,7 +28,8 @@ export class MoveRequestDialog extends BaseModal {
                 overlayClass: 'move-request-dialog-overlay',
                 dialogClass: 'move-request-dialog modal-dialog modal-dialog--sm',
                 templatePath: './src/templates/dialogs/moveRequestDialog.html',
-                templateId: 'tpl-move-request-dialog'
+                templateId: 'tpl-move-request-dialog',
+                header: { title: 'Move Request', titleKey: 'move_request.title', closeId: 'move-request-close-btn' }
             });
 
             const select = dialog.querySelector('[data-role="target"]');
@@ -39,7 +40,6 @@ export class MoveRequestDialog extends BaseModal {
             select.value = currentFolderId ?? ROOT_TARGET;
 
             dialog.querySelector('#move-request-cancel-btn').addEventListener('click', () => this.onDismiss());
-            dialog.querySelector('#move-request-close-btn').addEventListener('click', () => this.onDismiss());
             dialog.querySelector('#move-request-confirm-btn').addEventListener('click', () => {
                 this._settle(select.value === ROOT_TARGET ? null : select.value);
             });

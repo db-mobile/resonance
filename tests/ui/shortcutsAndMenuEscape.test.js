@@ -176,18 +176,18 @@ describe('workspace tab bar menus', () => {
     });
 
     test('Escape closes the tab context menu, and reopening replaces it', () => {
-        loadTemplate('./src/templates/workspaceTabs/workspaceTabBar.html');
+        loadTemplate('./src/templates/contextMenu/contextMenu.html');
         const bar = new WorkspaceTabBar('tabs');
         const tab = { id: 'a', name: 'A', type: 'request' };
 
-        bar._showContextMenu({ pageX: 10, pageY: 10 }, tab);
-        bar._showContextMenu({ pageX: 20, pageY: 20 }, tab);
-        expect(document.querySelectorAll('.workspace-tab-context-menu')).toHaveLength(1);
+        bar._showContextMenu({ clientX: 10, clientY: 10 }, tab);
+        bar._showContextMenu({ clientX: 20, clientY: 20 }, tab);
+        expect(document.querySelectorAll('.context-menu')).toHaveLength(1);
         expect(escapeHandlerCount()).toBe(1);
 
         press('Escape');
 
-        expect(document.querySelector('.workspace-tab-context-menu')).toBeNull();
+        expect(document.querySelector('.context-menu')).toBeNull();
         expect(escapeHandlerCount()).toBe(0);
         expect(onCancel).not.toHaveBeenCalled();
     });

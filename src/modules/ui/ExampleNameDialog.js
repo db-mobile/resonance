@@ -10,8 +10,7 @@ export class ExampleNameDialog extends TextInputDialog {
     constructor() {
         super({
             prefix: 'example-name',
-            templatePath: './src/templates/dialogs/exampleNameDialog.html',
-            templateId: 'tpl-example-name-dialog',
+            inputAttrs: { maxlength: '120' },
             defaults: { title: 'Save as example', label: 'Example name:', confirmText: 'Save' },
             parseValue: (text) => text.trim() || undefined
         });

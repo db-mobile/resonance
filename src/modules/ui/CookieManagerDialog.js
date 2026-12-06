@@ -40,9 +40,10 @@ export class CookieManagerDialog extends BaseModal {
     async _createDialog() {
         const content = this.mount({
             overlayClass: 'cookie-manager-overlay',
-            dialogClass: 'cookie-manager-dialog modal-dialog modal-dialog--cookie-manager',
+            dialogClass: 'cookie-manager-dialog modal-dialog modal-dialog--2xl modal-dialog--tall',
             templatePath: './src/templates/cookies/cookieManager.html',
             templateId: 'tpl-cookie-manager',
+            header: { title: 'Cookie Jar', titleKey: 'cookies.title', closeId: 'cookie-manager-close-btn' },
             closeOnEscape: false,
             closeOnOverlayClick: false
         });
@@ -453,14 +454,11 @@ export class CookieManagerDialog extends BaseModal {
             else { this._openEnvDropdown(content); }
         });
 
-        const closeBtn = content.querySelector('#cookie-manager-close-btn');
         const clearSessionBtn = content.querySelector('#cookie-manager-clear-session-btn');
         const clearAllBtn = content.querySelector('#cookie-manager-clear-all-btn');
         const searchInput = content.querySelector('#cookie-manager-search');
 
         const close = () => this._close();
-
-        closeBtn.addEventListener('click', close);
 
         this.overlay.addEventListener('click', (e) => {
             if (e.target === this.overlay) { close(); return; }
@@ -534,6 +532,11 @@ export class CookieManagerDialog extends BaseModal {
                 message: typeof error === 'string' ? error : error.message
             }));
         }
+    }
+
+    /** @returns {void} */
+    onDismiss() {
+        this._close();
     }
 
     _close() {

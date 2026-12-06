@@ -54,7 +54,7 @@ describe('SettingsModal dialog behaviour', () => {
         modal = new SettingsModal(themeManager);
         await modal.show();
 
-        const dialog = document.querySelector('.modal-dialog--settings');
+        const dialog = document.querySelector('.settings-dialog');
         expect(dialog.getAttribute('role')).toBe('dialog');
         expect(dialog.getAttribute('aria-modal')).toBe('true');
         expect(document.getElementById(dialog.getAttribute('aria-labelledby')).classList.contains('dialog-title')).toBe(true);
@@ -70,9 +70,9 @@ describe('SettingsModal dialog behaviour', () => {
         await modal.show();
         expect(document.activeElement).not.toBe(opener);
 
-        document.querySelector('.modal-dialog--settings .dialog-close-btn').click();
+        document.querySelector('.settings-dialog .dialog-close-btn').click();
 
-        expect(document.querySelector('.modal-dialog--settings')).toBeNull();
+        expect(document.querySelector('.settings-dialog')).toBeNull();
         expect(modal.isOpen).toBe(false);
         expect(document.activeElement).toBe(opener);
     });
@@ -87,13 +87,13 @@ describe('SettingsModal dialog behaviour', () => {
 
         expect(top).toHaveBeenCalledTimes(1);
         expect(modal.isOpen).toBe(true);
-        expect(document.querySelector('.modal-dialog--settings')).not.toBeNull();
+        expect(document.querySelector('.settings-dialog')).not.toBeNull();
 
         release();
         pressEscape();
 
         expect(modal.isOpen).toBe(false);
-        expect(document.querySelector('.modal-dialog--settings')).toBeNull();
+        expect(document.querySelector('.settings-dialog')).toBeNull();
     });
 
     test('a click on the overlay closes the dialog', async () => {

@@ -354,7 +354,7 @@ describe('EnvironmentManager', () => {
     });
 
     test('creating an environment prompts with a RenameDialog', async () => {
-        seedTemplate('./src/templates/dialogs/renameDialog.html');
+        seedTemplate('./src/templates/dialogs/textInputDialog.html');
         const { manager } = await openManager(service);
 
         document.querySelector('#env-create-btn').click();
@@ -372,7 +372,7 @@ describe('EnvironmentManager', () => {
     });
 
     test('Escape in the stacked create prompt closes only that prompt', async () => {
-        seedTemplate('./src/templates/dialogs/renameDialog.html');
+        seedTemplate('./src/templates/dialogs/textInputDialog.html');
         const { manager, shown } = await openManager(service);
         const settled = jest.fn();
         shown.then(settled);

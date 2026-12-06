@@ -98,9 +98,9 @@ function createTimingBar(label, time, totalTime, color) {
  * @returns {HTMLElement}
  */
 function createMetric(label, value, title) {
-    const metric = el('div', 'performance-metric');
+    const metric = el('div', 'performance-metric card');
 
-    const labelElement = el('div', 'metric-label', label);
+    const labelElement = el('div', 'metric-label caption dim-label', label);
 
     const valueElement = el('div', 'metric-value', value);
     if (title) {
@@ -171,7 +171,7 @@ function buildSummary(timings, size) {
     summary.appendChild(metricsGrid);
 
     if (timings.connectCount > 1) {
-        const note = el('p', 'performance-note', `${timings.connectCount} connections were opened — the phases above are their total.`);
+        const note = el('p', 'performance-note caption dim-label', `${timings.connectCount} connections were opened — the phases above are their total.`);
         summary.appendChild(note);
     }
 

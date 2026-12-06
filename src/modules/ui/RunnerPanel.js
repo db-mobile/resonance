@@ -462,7 +462,7 @@ export class RunnerPanel {
 
         if (!runs || runs.length === 0) {
             const empty = document.createElement('div');
-            empty.className = 'dropdown-empty';
+            empty.className = 'menu-empty';
             empty.textContent = runs
                 ? translate('runner.history_empty', 'No runs yet')
                 : translate('runner.history_unsaved', 'Save this runner to keep a history of its runs');
@@ -473,11 +473,11 @@ export class RunnerPanel {
         for (const run of runs) {
             const item = document.createElement('button');
             item.type = 'button';
-            item.className = 'dropdown-item runner-history-item';
+            item.className = 'menu-item runner-history-item';
             item.setAttribute('role', 'menuitem');
 
             const label = document.createElement('span');
-            label.className = 'dropdown-item-label';
+            label.className = 'menu-item-label';
             label.textContent = new Date(run.startedAt).toLocaleString();
 
             const meta = document.createElement('span');

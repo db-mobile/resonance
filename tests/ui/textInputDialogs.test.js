@@ -7,10 +7,8 @@ import { templateLoader } from '../../src/modules/templateLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 beforeAll(() => {
-    for (const name of ['renameDialog', 'editTagsDialog', 'exampleNameDialog']) {
-        const path = `./src/templates/dialogs/${name}.html`;
-        templateLoader.cache.set(path, new DOMParser().parseFromString(fs.readFileSync(path, 'utf8'), 'text/html'));
-    }
+    const path = './src/templates/dialogs/textInputDialog.html';
+    templateLoader.cache.set(path, new DOMParser().parseFromString(fs.readFileSync(path, 'utf8'), 'text/html'));
 });
 
 afterEach(() => {

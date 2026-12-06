@@ -604,7 +604,7 @@ export class GraphQLExplorer {
 
         const wrapper = el('div', 'graphql-explorer-item');
 
-        const row = el('div', 'graphql-explorer-node');
+        const row = el('div', 'graphql-explorer-node hoverable');
         row.dataset.path = path.join(PATH_SEP);
         row.dataset.optype = operationType;
         row.dataset.name = field.name.toLowerCase();

@@ -5,10 +5,10 @@ import { templateLoader } from '../../src/modules/templateLoader.js';
 import { EditTagsDialog } from '../../src/modules/ui/EditTagsDialog.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
-const TEMPLATE = './src/templates/dialogs/editTagsDialog.html';
+const TEMPLATE = './src/templates/dialogs/textInputDialog.html';
 
 beforeAll(() => {
-    const html = fs.readFileSync(path.join(process.cwd(), 'src/templates/dialogs/editTagsDialog.html'), 'utf8');
+    const html = fs.readFileSync(path.join(process.cwd(), 'src/templates/dialogs/textInputDialog.html'), 'utf8');
     templateLoader.cache.set(TEMPLATE, new DOMParser().parseFromString(html, 'text/html'));
 });
 

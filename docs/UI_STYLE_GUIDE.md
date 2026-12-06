@@ -24,8 +24,19 @@ intentional exceptions rather than duplicate controls.
 
 ## Shared patterns
 
-- `.button` and `.btn` are aliases. Keep existing IDs, state classes and data
-  attributes when applying shared styling; they are JavaScript hooks.
+- Buttons use `.btn` with one variant (`btn-primary`, `btn-danger`,
+  `btn-outline`, `btn-flat`) and optional size (`btn-sm`, `btn-xs`,
+  `btn-square`); `.btn-icon` is the bare glyph button, with `.destructive` for
+  delete actions. Keep existing IDs, state classes and data attributes when
+  applying shared styling; they are JavaScript hooks.
+- Menus, dropdowns, context menus and autocompletes share `.menu` and
+  `.menu-item` (`.active` marks the selection, `.destructive` a delete action).
+- Dialogs mount through `BaseModal`, which renders the header from its
+  `header` option. Size them with `modal-dialog--sm|lg|xl|2xl|3xl` (default
+  560px) and add `modal-dialog--tall` for fixed-height dialogs; tall dialogs
+  get a divided footer. Scrolling content goes in `.dialog-body`.
+- `.card` is the shared card surface, `.hoverable` the shared row hover and
+  `caption dim-label` the hint-text recipe.
 - Settings tabs, response view switches and runner tabs use the view-switcher
   widget. Inset switcher buttons are 22px high inside 3px padding, matching 28px
   compact controls. Flat tab buttons are 28px. Both `.active` and `.is-active`

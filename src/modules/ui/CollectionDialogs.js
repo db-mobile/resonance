@@ -21,13 +21,15 @@ const COLLECTION_OVERLAY_CLASS = 'new-request-dialog-overlay';
 /**
  * @param {string} templateId
  * @param {string} size
- * @returns {{templatePath: string, templateId: string, overlayClass: string, dialogClass: string}}
+ * @param {{title?: string, titleKey?: string, closeId?: string}|null} [header=null]
+ * @returns {{templatePath: string, templateId: string, overlayClass: string, dialogClass: string, header: Object|null}}
  */
-const collectionDialog = (templateId, size) => ({
+const collectionDialog = (templateId, size, header = null) => ({
     templatePath: NEW_DIALOGS_TEMPLATE,
     templateId,
+    header,
     overlayClass: COLLECTION_OVERLAY_CLASS,
-    dialogClass: `new-request-dialog modal-dialog modal-dialog--${size}`
+    dialogClass: `new-request-dialog modal-dialog${size ? ` modal-dialog--${size}` : ''}`
 });
 
 /** @type {ReadonlyArray<string>} */
@@ -103,14 +105,15 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-collection-dialog', 'md'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-collection-dialog', '', {
+                title: 'Create New Collection', titleKey: 'new_collection.title', closeId: 'new-collection-close-btn'
+            }), resolve);
 
             const form = dialog.querySelector('#new-collection-form');
             const nameInput = dialog.querySelector('#collection-name');
             const locationInput = dialog.querySelector('#collection-location');
             const locationBtn = dialog.querySelector('#collection-location-btn');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#new-collection-close-btn');
             let selectedStoragePath = defaultStoragePath;
 
             locationInput.value = selectedStoragePath;
@@ -118,7 +121,6 @@ export class CollectionDialogs {
             nameInput.focus();
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             locationBtn.addEventListener('click', async () => {
                 const pickedPath = await this.backendAPI.collections.pickDirectory().catch(() => null);
@@ -144,7 +146,9 @@ export class CollectionDialogs {
 
     async showNewRequestDialog() {
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-request-dialog', 'sm'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-new-request-dialog', 'sm', {
+                title: 'Create New Request', titleKey: 'new_request.title', closeId: 'new-request-close-btn'
+            }), resolve);
 
             const form = dialog.querySelector('#new-request-form');
             const nameInput = dialog.querySelector('#request-name');
@@ -156,12 +160,10 @@ export class CollectionDialogs {
             const grpcTargetInput = dialog.querySelector('#grpc-target');
             const pathLabel = dialog.querySelector('label[for="request-path"]');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#new-request-close-btn');
 
             nameInput.focus();
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             const updateProtocolUI = () => {
                 const descriptor = getProtocol(protocolSelect.value);
@@ -327,7 +329,9 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve, reject) => {
-            const { dialog, finish, fail } = this._mountDialog(collectionDialog('tpl-save-to-collection-dialog', 'sm'), resolve, reject);
+            const { dialog, finish, fail } = this._mountDialog(collectionDialog('tpl-save-to-collection-dialog', 'sm', {
+                title: 'Save to Collection', titleKey: 'save_to_collection.title', closeId: 'save-to-collection-close-btn'
+            }), resolve, reject);
 
             const form = dialog.querySelector('#save-to-collection-form');
             const nameInput = dialog.querySelector('#save-request-name');
@@ -338,7 +342,6 @@ export class CollectionDialogs {
             const newCollectionLocationInput = dialog.querySelector('#new-collection-location-input');
             const newCollectionLocationBtn = dialog.querySelector('#new-collection-location-btn');
             const cancelBtn = dialog.querySelector('#cancel-btn');
-            const closeBtn = dialog.querySelector('#save-to-collection-close-btn');
             let newCollectionStoragePath = defaultStoragePath;
 
             newCollectionLocationInput.value = newCollectionStoragePath;
@@ -381,7 +384,6 @@ export class CollectionDialogs {
             });
 
             cancelBtn.addEventListener('click', () => finish(null));
-            closeBtn.addEventListener('click', () => finish(null));
 
             const saveBtn = form.querySelector('#save-btn');
             let submitting = false;
@@ -443,15 +445,15 @@ export class CollectionDialogs {
             const { dialog, finish } = this._mountDialog({
                 templatePath: DOC_OPTIONS_TEMPLATE,
                 templateId: 'tpl-doc-options-dialog',
+                header: { title: 'Generate Documentation', titleKey: 'docs.title', closeId: 'doc-options-close-btn' },
                 overlayClass: 'doc-options-overlay',
-                dialogClass: 'modal-dialog modal-dialog--docs'
+                dialogClass: 'modal-dialog modal-dialog--xl'
             }, resolve);
 
             const form = dialog.querySelector('#doc-options-form');
             const formatSelect = dialog.querySelector('#doc-format');
             const includeExamplesCheckbox = dialog.querySelector('#doc-include-examples');
             const languageCheckboxesContainer = dialog.querySelector('#language-checkboxes');
-            const closeBtn = dialog.querySelector('#cancel-btn');
             const cancelBtn = dialog.querySelector('#doc-options-cancel-btn');
 
             const languages = DocGeneratorService.getAvailableLanguages();
@@ -472,7 +474,6 @@ export class CollectionDialogs {
                 languageCheckboxesContainer.appendChild(label);
             });
 
-            closeBtn.addEventListener('click', () => finish(null));
             cancelBtn.addEventListener('click', () => finish(null));
 
             form.addEventListener('submit', (e) => {
@@ -496,7 +497,7 @@ export class CollectionDialogs {
         const defaultStoragePath = await this.backendAPI.collections.getPath().catch(() => '');
 
         return new Promise((resolve) => {
-            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-import-collection-dialog', 'import'), resolve);
+            const { dialog, finish } = this._mountDialog(collectionDialog('tpl-import-collection-dialog', 'lg'), resolve);
 
             const titleElement = dialog.querySelector('#import-collection-title');
             const subtitleElement = dialog.querySelector('#import-collection-subtitle');

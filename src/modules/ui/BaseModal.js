@@ -46,6 +46,39 @@ export function applyDialogAria(dialog) {
 }
 
 /**
+ * @param {{title?: string, titleKey?: string, closeId?: string}} header
+ * @returns {{header: HTMLElement, closeButton: HTMLButtonElement}}
+ */
+function buildDialogHeader({ title = '', titleKey, closeId }) {
+    const header = document.createElement('div');
+    header.className = 'dialog-header';
+
+    const heading = document.createElement('h2');
+    heading.className = 'dialog-title';
+    heading.dataset.role = 'title';
+    heading.textContent = title;
+    if (titleKey) {
+        heading.dataset.i18n = titleKey;
+    }
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'dialog-close-btn';
+    if (closeId) {
+        closeButton.id = closeId;
+    }
+    closeButton.setAttribute('aria-label', 'Close');
+    closeButton.dataset.i18nAria = 'common.close';
+
+    const icon = document.createElement('span');
+    icon.className = 'icon icon-16 icon-x';
+    closeButton.appendChild(icon);
+
+    header.append(heading, closeButton);
+    return { header, closeButton };
+}
+
+/**
  * @param {KeyboardEvent} e
  * @param {HTMLElement} dialog
  * @returns {void}
@@ -100,6 +133,7 @@ export class BaseModal {
      * @param {string} config.dialogClass
      * @param {string} config.templatePath
      * @param {string} config.templateId
+     * @param {{title?: string, titleKey?: string, closeId?: string}|null} [config.header=null]
      * @param {boolean} [config.closeOnEscape=true]
      * @param {boolean} [config.closeOnOverlayClick=true]
      * @param {(() => void)|null} [config.onSubmit=null]
@@ -110,6 +144,7 @@ export class BaseModal {
         dialogClass,
         templatePath,
         templateId,
+        header = null,
         closeOnEscape = true,
         closeOnOverlayClick = true,
         onSubmit = null
@@ -122,7 +157,15 @@ export class BaseModal {
         this.dialog = document.createElement('div');
         this.dialog.className = dialogClass;
         this.dialog.tabIndex = -1;
-        this.dialog.appendChild(templateLoader.cloneSync(templatePath, templateId));
+        const content = templateLoader.cloneSync(templatePath, templateId);
+        if (header) {
+            const built = buildDialogHeader(header);
+            built.closeButton.addEventListener('click', () => this.onDismiss());
+            const root = content.firstElementChild;
+            const isColumnWrapper = content.childElementCount === 1 && root.classList.contains('u-flex-col');
+            (isColumnWrapper ? root : content).prepend(built.header);
+        }
+        this.dialog.appendChild(content);
         app.i18n?.updateUI?.(this.dialog);
         applyDialogAria(this.dialog);
 

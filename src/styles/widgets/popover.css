@@ -1,37 +1,37 @@
-.menu-item:active {
-  background-color: color-mix(in srgb, currentColor 12%, var(--shade-color));
-}
+/**
+ * Menus: one surface (.menu) and one row recipe (.menu-item) shared by the
+ * primary menu, dropdowns, context menus and autocompletes.
+ */
 
-.menu-item .icon {
-  opacity: var(--dim-opacity);
-}
-
-.menu-item .menu-item-accel {
-  margin-left: auto;
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
-}
-
-.popover,
-.dropdown-panel,
-.context-menu {
+.menu {
   position: absolute;
   z-index: var(--z-popover);
   min-width: 180px;
   padding: var(--space-2);
+  overflow-y: auto;
   background-color: var(--popover-bg-color);
   color: var(--popover-fg-color);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow-popover), 0 0 0 1px var(--popover-shade-color);
 }
 
-.dropdown-panel {
-  overflow-y: auto;
+.menu--anchored {
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  max-height: 320px;
 }
 
-.menu-item,
-.dropdown-item,
-.context-menu-item {
+.menu--autocomplete {
+  display: none;
+  max-height: 320px;
+}
+
+.menu--autocomplete.visible {
+  display: block;
+}
+
+.menu-item {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -47,31 +47,59 @@
 }
 
 .menu-item:hover,
-.dropdown-item:hover,
-.context-menu-item:hover,
-.context-menu-item:focus-visible {
+.menu-item:focus-visible,
+.menu--autocomplete .menu-item.active {
   background-color: var(--shade-color);
 }
 
-.dropdown-item.active,
-.dropdown-item.is-active {
+.menu-item:active {
+  background-color: color-mix(in srgb, currentColor 12%, var(--shade-color));
+}
+
+.menu:not(.menu--autocomplete) .menu-item.active {
   color: var(--accent-color);
 }
 
-.dropdown-item-label {
+.menu-item.destructive {
+  color: var(--destructive-color);
+}
+
+.menu-item > .icon:first-child {
+  opacity: var(--dim-opacity);
+}
+
+.menu-item-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.menu-separator,
-.dropdown-separator {
+.menu-item-accel {
+  margin-left: auto;
+  font-size: var(--font-size-caption);
+  opacity: var(--dim-opacity);
+}
+
+.menu-separator {
   height: 1px;
   margin: var(--space-2) var(--space-2);
   background-color: var(--border-color);
 }
 
-.context-menu-icon {
+.menu-empty {
+  padding: var(--space-3);
+  text-align: center;
+  font-size: var(--font-size-small);
   opacity: var(--dim-opacity);
+}
+
+.menu-group-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  opacity: var(--dim-opacity);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -158,7 +158,7 @@ export class WebSocketPresetList {
     _button(action, label, message) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'button flat small';
+        button.className = 'btn btn-flat btn-sm';
         button.dataset.action = action;
         button.dataset.id = message.id;
         button.textContent = label;

@@ -7,15 +7,15 @@
 </template>
 
 <template id="tpl-history-item">
-    <div class="history-item">
+    <div class="history-item hoverable">
         <div class="history-item-header u-flex u-items-center u-gap-2">
             <span class="history-item-method" data-role="method"></span>
             <span data-role="status-slot"></span>
             <span class="history-item-time" data-role="time"></span>
         </div>
         <div class="history-item-url" data-role="url"></div>
-        <div class="history-item-env" data-role="env-slot"></div>
-        <button class="history-item-delete" title="Delete from history" aria-label="Delete from history">
+        <div class="caption dim-label" data-role="env-slot"></div>
+        <button class="btn-icon destructive history-item-delete" title="Delete from history" aria-label="Delete from history">
             <span class="icon icon-14 icon-trash"></span>
         </button>
     </div>

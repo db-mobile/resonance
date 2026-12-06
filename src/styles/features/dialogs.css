@@ -3,10 +3,6 @@
  * overlay, cURL/code-snippet output panes. Form rows live in widgets/form.css.
  */
 
-.dialog-message {
-  opacity: 0.8;
-}
-
 .keyboard-shortcuts-content {
   flex: 1;
   min-height: 0;
@@ -20,15 +16,6 @@
   font-size: var(--font-size-heading);
   font-weight: 700;
   margin-bottom: var(--space-2);
-}
-
-.shortcuts-list {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--card-bg-color);
-  border-radius: var(--radius-medium);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
 }
 
 .shortcut-item {
@@ -72,10 +59,6 @@
   width: 100%;
 }
 
-.code-snippet-body {
-  display: flex;
-}
-
 .code-snippet-display {
   flex: 1;
   min-width: 0;
@@ -100,9 +83,6 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
 }
 
 .curl-preview-title {
@@ -149,9 +129,6 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
 }
 
 .import-destination-picker {
@@ -159,9 +136,6 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  border-radius: var(--radius-medium);
-  background-color: var(--card-bg-color);
-  box-shadow: var(--shadow-card);
 }
 
 .import-destination-picker__content {
@@ -172,16 +146,8 @@
   gap: 2px;
 }
 
-.import-destination-picker > .btn,
-.import-destination-picker > .button {
+.import-destination-picker > .btn {
   flex-shrink: 0;
-}
-
-.import-selector-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 
 .import-selector-card__icon {
@@ -202,14 +168,6 @@
   font-size: var(--font-size-caption);
   opacity: 0.8;
   word-break: break-all;
-}
-
-.import-selector-card__hint,
-.import-destination-section__hint,
-.import-selector-card__meta,
-.import-destination-picker__meta {
-  font-size: var(--font-size-caption);
-  opacity: var(--dim-opacity);
 }
 
 .import-destination-section__title {

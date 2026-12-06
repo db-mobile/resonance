@@ -27,6 +27,18 @@ pub fn cert_paths(
     }
 }
 
+/// The ring-backed rustls crypto provider, the only one this project links.
+///
+/// rustls 0.23.48 deprecates it because ring has no post-quantum key
+/// exchange; the replacement is the aws-lc-rs provider, which the workspace
+/// deliberately keeps out of the build (see the reqwest note in the root
+/// `Cargo.toml`). The deprecation is acknowledged here, in one place, until
+/// that trade-off is revisited.
+#[allow(deprecated)]
+fn ring_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 /// Installs ring as the process-wide rustls crypto provider, once.
 ///
 /// reqwest's `rustls-no-provider` feature (chosen so the aws-lc-rs provider
@@ -36,7 +48,7 @@ pub fn cert_paths(
 pub fn ensure_crypto_provider() {
     static INSTALL: std::sync::Once = std::sync::Once::new();
     INSTALL.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = ring_provider().install_default();
     });
 }
 
@@ -165,7 +177,7 @@ pub fn parse_identity(
 pub fn build_danger_tls_config(
     identity: Option<IdentityPems>,
 ) -> Result<rustls::ClientConfig, String> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(ring_provider());
     let builder = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|e| format!("TLS protocol configuration error: {}", e))?
@@ -212,7 +224,7 @@ pub fn build_verifying_tls_config(
         }
     }
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(ring_provider());
     let builder = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|e| format!("TLS protocol configuration error: {}", e))?
@@ -502,7 +514,7 @@ mod tests {
         .unwrap()
         .unwrap();
 
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(ring_provider());
         let config = rustls::ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
             .unwrap()

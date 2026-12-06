@@ -1,4 +1,3 @@
-.button,
 .btn,
 .inspection-panel button {
   display: inline-flex;
@@ -16,83 +15,96 @@
   transition: background-color var(--transition-fast);
 }
 
-.button:hover,
 .btn:hover,
 .inspection-panel button:hover {
   background-color: color-mix(in srgb, currentColor 15%, var(--shade-color));
 }
 
-.button:active,
 .btn:active,
 .inspection-panel button:active {
   background-color: color-mix(in srgb, currentColor 25%, var(--shade-color));
 }
 
-.button.suggested-action,
 .btn-primary {
   background-color: var(--accent-action-bg-color);
   color: var(--accent-fg-color);
 }
 
-.button.suggested-action:hover,
 .btn-primary:hover {
   background-color: color-mix(in srgb, var(--accent-action-bg-color) 90%, #000000);
 }
 
-.button.suggested-action:active,
 .btn-primary:active {
   background-color: color-mix(in srgb, var(--accent-action-bg-color) 80%, #000000);
 }
 
-.button.destructive-action,
 .btn-danger {
   background-color: var(--destructive-bg-color);
   color: var(--destructive-fg-color);
 }
 
-.button.destructive-action:hover,
 .btn-danger:hover {
   background-color: color-mix(in srgb, var(--destructive-bg-color) 90%, #000000);
 }
 
-.button.destructive-action:active,
 .btn-danger:active {
   background-color: color-mix(in srgb, var(--destructive-bg-color) 80%, #000000);
 }
 
-:root[data-accent="yellow"] :is(.button.suggested-action, .btn-primary):hover {
+:root[data-accent="yellow"] .btn-primary:hover {
   background-color: color-mix(in srgb, var(--accent-action-bg-color) 90%, #ffffff);
 }
 
-:root[data-accent="yellow"] :is(.button.suggested-action, .btn-primary):active {
+:root[data-accent="yellow"] .btn-primary:active {
   background-color: color-mix(in srgb, var(--accent-action-bg-color) 80%, #ffffff);
 }
 
-.btn-secondary {
-  background-color: var(--shade-color);
-}
-
-.button.flat {
+.btn-flat {
   background-color: transparent;
 }
 
-.button.flat:hover {
+.btn-flat:hover,
+.btn-outline:hover {
   background-color: var(--shade-color);
 }
 
-.button.flat:active,
-.button.flat.active {
+.btn-flat:active,
+.btn-flat.active {
   background-color: color-mix(in srgb, currentColor 15%, var(--shade-color));
 }
 
-.button.small,
+.btn-outline {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.btn-outline-primary {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 50%, transparent);
+  color: var(--accent-color);
+}
+
+.btn-outline-primary:hover {
+  background-color: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.btn-outline-danger {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive-color) 50%, transparent);
+  color: var(--destructive-color);
+}
+
+.btn-outline-danger:hover {
+  background-color: color-mix(in srgb, var(--destructive-color) 10%, transparent);
+}
+
 .btn-sm {
   min-height: var(--control-height-small);
   padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
 
-.button.image-button {
+.btn-square {
   padding: 0;
   width: var(--control-height);
   min-width: var(--control-height);
@@ -104,8 +116,7 @@
 .workspace-tab-close,
 .toast__close,
 .dialog-close-btn,
-.runner-endpoint-add-btn,
-.history-item-delete {
+.runner-endpoint-add-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -130,6 +141,11 @@
   opacity: 1;
 }
 
+.btn-icon.destructive:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--destructive-color) 15%, transparent);
+  color: var(--destructive-color);
+}
+
 .btn-xs {
   min-height: var(--control-height-embedded);
   padding: 0 var(--space-2);
@@ -140,7 +156,6 @@
   display: inline-flex;
 }
 
-.linked > .button,
 .linked > .btn,
 .linked > input,
 .linked > select {
@@ -161,13 +176,13 @@
   margin-left: -1px;
 }
 
-.button.image-button.small {
+.btn-square.btn-sm {
   width: var(--control-height-small);
   min-width: var(--control-height-small);
 }
 
 /* Keep action glyphs consistent without resizing disclosure indicators. */
-:where(.button, .btn, .btn-icon, .copy-btn, .dialog-close-btn,
+:where(.btn, .btn-icon, .copy-btn, .dialog-close-btn,
     .workspace-tab-close, .toast__close, .runner-endpoint-add-btn) > .icon {
   width: var(--icon-size);
   height: var(--icon-size);

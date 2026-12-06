@@ -210,7 +210,7 @@ export class CollectionRenderer {
 
         const section = el('div', 'pinned-section expanded');
 
-        const header = el('div', 'pinned-section-header');
+        const header = el('div', 'pinned-section-header hoverable');
 
         const toggle = el('span', 'pinned-section-toggle', '▶');
 
@@ -259,7 +259,7 @@ export class CollectionRenderer {
      * @returns {HTMLDivElement}
      */
     createCollectionHeader(collection) {
-        const headerDiv = el('div', 'collection-header u-flex u-items-center');
+        const headerDiv = el('div', 'collection-header hoverable u-flex u-items-center');
 
         const nameDiv = el('div', 'collection-name u-truncate', collection.name);
 
@@ -307,7 +307,7 @@ export class CollectionRenderer {
                 if (!handler) {
                     return;
                 }
-                const button = el('button', 'button flat small collection-load-error-action', translate(key, fallback));
+                const button = el('button', 'btn btn-flat btn-sm collection-load-error-action', translate(key, fallback));
                 button.type = 'button';
                 button.dataset.action = key.split('.').pop();
                 button.addEventListener('click', (event) => {
@@ -550,7 +550,7 @@ export class CollectionRenderer {
         folderDiv.dataset.folderId = folder.id;
         folderDiv.dataset.collectionId = collection.id;
 
-        const folderHeader = el('div', 'folder-header u-flex u-items-center');
+        const folderHeader = el('div', 'folder-header hoverable u-flex u-items-center');
 
         const folderName = el('div', 'folder-name u-truncate', folder.name);
 
@@ -593,7 +593,7 @@ export class CollectionRenderer {
      * @returns {HTMLDivElement}
      */
     createEndpointElement(endpoint, collection, eventHandlers, pinned = false) {
-        const endpointDiv = el('div', 'endpoint-item u-flex u-items-center');
+        const endpointDiv = el('div', 'endpoint-item hoverable u-flex u-items-center');
         endpointDiv.dataset.endpointId = endpoint.id;
         endpointDiv.dataset.collectionId = collection.id;
 

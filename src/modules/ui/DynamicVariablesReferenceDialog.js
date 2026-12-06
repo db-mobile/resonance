@@ -35,12 +35,12 @@ export class DynamicVariablesReferenceDialog extends BaseModal {
     show() {
         const dialog = this.mount({
             overlayClass: 'var-reference-overlay',
-            dialogClass: 'var-reference-dialog modal-dialog modal-dialog--var-reference',
+            dialogClass: 'var-reference-dialog modal-dialog modal-dialog--xl',
             templatePath: './src/templates/variables/dynamicVariablesReference.html',
-            templateId: 'tpl-dynamic-variables-reference'
+            templateId: 'tpl-dynamic-variables-reference',
+            header: { title: 'Dynamic variables', closeId: 'var-reference-close-btn' }
         });
 
         renderDynamicVariableRows(dialog.querySelector('.var-reference-grid'));
-        dialog.querySelector('#var-reference-close-btn').addEventListener('click', () => this.destroy());
     }
 }
