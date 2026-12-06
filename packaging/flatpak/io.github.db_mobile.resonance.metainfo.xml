@@ -117,6 +117,15 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="3.6.6" date="2026-12-06">
+      <description>
+        <p>Maintenance release</p>
+        <ul>
+          <li>Show the empty-state and summary texts of the script console and the mock server dialog, which were blank</li>
+          <li>Build menus, dialogs and buttons from one shared set of styles</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.6.5" date="2026-11-27">
       <description>
         <p>Maintenance release</p>

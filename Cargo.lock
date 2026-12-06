@@ -3277,9 +3277,9 @@ dependencies = [
 
 [[package]]
 name = "memchr"
-version = "2.8.3"
+version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "memoffset"
@@ -4812,7 +4812,7 @@ dependencies = [
 
 [[package]]
 name = "resonance"
-version = "3.6.5"
+version = "3.6.6"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -4869,7 +4869,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-cli"
-version = "3.6.5"
+version = "3.6.6"
 dependencies = [
  "axum",
  "clap",
@@ -4884,7 +4884,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-collections"
-version = "3.6.5"
+version = "3.6.6"
 dependencies = [
  "resonance-core",
  "serde",
@@ -4898,7 +4898,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-core"
-version = "3.6.5"
+version = "3.6.6"
 dependencies = [
  "axum",
  "base64 0.23.1",
