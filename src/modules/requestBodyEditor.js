@@ -4,7 +4,7 @@ import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { BaseCodeEditor } from './editors/BaseCodeEditor.js';
 import { variableSupport } from './editors/variableExtension.js';
 import { app } from './appContext.js';
-import { formatJsonBody } from './utils/formatJson.js';
+import { formatJsonBody } from './editors/formatJson.js';
 import { toast } from './ui/Toast.js';
 
 export class RequestBodyEditor extends BaseCodeEditor {

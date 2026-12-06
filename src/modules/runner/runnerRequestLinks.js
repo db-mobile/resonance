@@ -1,6 +1,6 @@
 /**
  * @fileoverview Re-links saved collection-runner requests whose collection or endpoint id no longer exists
- * @module utils/runnerRequestLinks
+ * @module runner/runnerRequestLinks
  */
 
 import { findRequest, flattenRequests } from '../collections/collectionTree.js';

@@ -4,22 +4,10 @@
  */
 
 import { SECRET_MASK } from '../variables/variableTokens.js';
+import { el } from '../htmlUtils.js';
 import { describeScope, scopeBadgeClass, translateLabel } from './variableLabels.js';
 
 const MAX_VALUE_LENGTH = 240;
-
-/**
- * @param {string} tag
- * @param {string} className
- * @param {string} [text]
- * @returns {HTMLElement}
- */
-function el(tag, className, text = '') {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.textContent = text;
-    return node;
-}
 
 /**
  * @param {Object} entry

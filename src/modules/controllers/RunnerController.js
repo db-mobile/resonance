@@ -13,10 +13,10 @@ import { updateStatusDisplay } from '../statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { updateSetting } from '../state/settingsCache.js';
 import { translate, translateCount } from '../utils/translate.js';
-import { resolveRequestLinks } from '../utils/runnerRequestLinks.js';
-import { parseDataFile } from '../utils/dataFile.js';
-import { isAbsolutePath, toCollectionRelativePath } from '../utils/dataFilePath.js';
-import { summarizeRun, reportFileName } from '../utils/runnerReport.js';
+import { resolveRequestLinks } from '../runner/runnerRequestLinks.js';
+import { parseDataFile } from '../runner/dataFile.js';
+import { isAbsolutePath, toCollectionRelativePath } from '../runner/dataFilePath.js';
+import { summarizeRun, reportFileName } from '../runner/runnerReport.js';
 import { RunnerHistoryRepository } from '../storage/RunnerHistoryRepository.js';
 
 export class RunnerController {

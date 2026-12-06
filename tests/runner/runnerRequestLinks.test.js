@@ -1,4 +1,4 @@
-import { resolveRequestLinks } from '../../src/modules/utils/runnerRequestLinks.js';
+import { resolveRequestLinks } from '../../src/modules/runner/runnerRequestLinks.js';
 
 describe('resolveRequestLinks', () => {
     const collections = [{

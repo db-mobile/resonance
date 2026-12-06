@@ -1,4 +1,4 @@
-import { parseCsv, parseJsonRows, parseDataFile } from '../../src/modules/utils/dataFile.js';
+import { parseCsv, parseJsonRows, parseDataFile } from '../../src/modules/runner/dataFile.js';
 
 describe('parseCsv', () => {
     test('maps each row to the header columns', () => {

@@ -1,4 +1,4 @@
-import { summarizeRun, reportFileName, MAX_SUMMARY_REQUESTS } from '../../src/modules/utils/runnerReport.js';
+import { summarizeRun, reportFileName, MAX_SUMMARY_REQUESTS } from '../../src/modules/runner/runnerReport.js';
 
 const results = {
     runnerId: 'r1',

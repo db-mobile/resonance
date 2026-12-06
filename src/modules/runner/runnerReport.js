@@ -1,6 +1,6 @@
 /**
  * @fileoverview Collection-runner summaries and export filenames; no bodies, headers or logs
- * @module utils/runnerReport
+ * @module runner/runnerReport
  */
 
 export const MAX_SUMMARY_REQUESTS = 2000;

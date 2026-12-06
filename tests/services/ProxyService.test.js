@@ -63,33 +63,4 @@ describe('ProxyService', () => {
             expect(service.validateSettings({ bypassList: [], timeout: 0 })).toEqual([]);
         });
     });
-
-    describe('isValid*', () => {
-        test('isValidProxyType', () => {
-            expect(['http', 'https', 'socks4', 'socks5'].every(type => service.isValidProxyType(type))).toBe(true);
-            expect(service.isValidProxyType('ftp')).toBe(false);
-        });
-
-        test('isValidHost accepts hostnames and IPv4 with or without a scheme', () => {
-            expect(service.isValidHost('proxy.example.com')).toBe(true);
-            expect(service.isValidHost('http://10.0.0.1')).toBe(true);
-            expect(service.isValidHost('socks5://proxy')).toBe(true);
-            expect(service.isValidHost('')).toBe(false);
-            expect(service.isValidHost(null)).toBe(false);
-            expect(service.isValidHost('bad host')).toBe(false);
-        });
-
-        test('isValidPort and isValidTimeout bounds', () => {
-            expect(service.isValidPort(1)).toBe(true);
-            expect(service.isValidPort(65535)).toBe(true);
-            expect(service.isValidPort(0)).toBe(false);
-            expect(service.isValidPort(65536)).toBe(false);
-            expect(service.isValidPort('x')).toBe(false);
-            expect(service.isValidTimeout(0)).toBe(true);
-            expect(service.isValidTimeout(300000)).toBe(true);
-            expect(service.isValidTimeout(-1)).toBe(false);
-            expect(service.isValidTimeout(300001)).toBe(false);
-            expect(service.isValidTimeout('x')).toBe(false);
-        });
-    });
 });

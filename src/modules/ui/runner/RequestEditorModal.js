@@ -8,7 +8,7 @@ import { templateLoader } from '../../templateLoader.js';
 import { ScriptEditor } from '../../scriptEditor.bundle.js';
 import { JSONEditor } from '../../jsonEditor.bundle.js';
 import { BaseModal } from '../BaseModal.js';
-import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from '../../utils/requestOverrides.js';
+import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from './requestOverrides.js';
 import { translate } from '../../utils/translate.js';
 
 const TEMPLATE_PATH = './src/templates/runner/runnerPanel.html';

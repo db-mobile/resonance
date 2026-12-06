@@ -2,7 +2,7 @@ import {
     endpointDefaults,
     effectiveOverrides,
     stripUnchangedOverrides
-} from '../../src/modules/utils/requestOverrides.js';
+} from '../../src/modules/ui/runner/requestOverrides.js';
 
 describe('requestOverrides', () => {
     const defaults = endpointDefaults({

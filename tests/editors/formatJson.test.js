@@ -1,4 +1,4 @@
-import { formatJsonBody } from '../../src/modules/utils/formatJson.js';
+import { formatJsonBody } from '../../src/modules/editors/formatJson.js';
 
 describe('formatJsonBody', () => {
     test('matches JSON.stringify for plain JSON', () => {

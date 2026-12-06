@@ -1,4 +1,4 @@
-import { isAbsolutePath, toCollectionRelativePath } from '../../src/modules/utils/dataFilePath.js';
+import { isAbsolutePath, toCollectionRelativePath } from '../../src/modules/runner/dataFilePath.js';
 
 describe('dataFilePath', () => {
     test('a file inside the collection becomes a portable relative path', () => {

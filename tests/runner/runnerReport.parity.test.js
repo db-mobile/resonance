@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { summarizeRun } from '../../src/modules/utils/runnerReport.js';
+import { summarizeRun } from '../../src/modules/runner/runnerReport.js';
 
 const fixture = (name) => fs.readFileSync(path.join(process.cwd(), 'tests/fixtures/report', name), 'utf8');
 

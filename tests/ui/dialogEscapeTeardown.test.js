@@ -8,7 +8,7 @@ describe('dialog Escape teardown runs on every close path', () => {
     });
 
     test('SettingsModal.hide releases the Escape registration', () => {
-        const modal = new SettingsModal({});
+        const modal = new SettingsModal({ themeManager: {} });
         const overlay = document.createElement('div');
         document.body.appendChild(overlay);
 
@@ -25,7 +25,7 @@ describe('dialog Escape teardown runs on every close path', () => {
     });
 
     test('SettingsModal.hide is safe to call twice', () => {
-        const modal = new SettingsModal({});
+        const modal = new SettingsModal({ themeManager: {} });
         const overlay = document.createElement('div');
         document.body.appendChild(overlay);
 

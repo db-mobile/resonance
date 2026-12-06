@@ -4,7 +4,7 @@
  */
 
 import { ChangeEmitter } from './ChangeEmitter.js';
-import { isValidProxyType, isValidPort, isValidTimeout } from '../utils/proxyValidation.js';
+import { isValidProxyType, isValidPort, isValidTimeout, isValidHost } from '../utils/proxyValidation.js';
 
 export class ProxyService {
     /**
@@ -63,19 +63,19 @@ export class ProxyService {
             return errors;
         }
 
-        if (settings.type && !this.isValidProxyType(settings.type)) {
+        if (settings.type && !isValidProxyType(settings.type)) {
             errors.push('Invalid proxy type. Must be: http, https, socks4, or socks5');
         }
 
         if (settings.enabled && !settings.useSystemProxy && settings.host) {
             if (typeof settings.host !== 'string') {
                 errors.push('Invalid proxy host format');
-            } else if (settings.host.trim() !== '' && !this.isValidHost(settings.host)) {
+            } else if (settings.host.trim() !== '' && !isValidHost(settings.host)) {
                 errors.push('Invalid proxy host format');
             }
         }
 
-        if (settings.port !== undefined && !this.isValidPort(settings.port)) {
+        if (settings.port !== undefined && !isValidPort(settings.port)) {
             errors.push('Invalid port number. Must be between 1 and 65535');
         }
 
@@ -89,37 +89,10 @@ export class ProxyService {
             errors.push('Bypass list must be an array');
         }
 
-        if (settings.timeout !== undefined && !this.isValidTimeout(settings.timeout)) {
+        if (settings.timeout !== undefined && !isValidTimeout(settings.timeout)) {
             errors.push('Invalid timeout. Must be between 0 and 300000ms (5 minutes)');
         }
 
         return errors;
     }
-
-    isValidProxyType(type) {
-        return isValidProxyType(type);
-    }
-
-    isValidHost(host) {
-        if (!host || typeof host !== 'string') {return false;}
-
-        const trimmed = host.trim();
-        if (trimmed.length === 0) {return false;}
-
-        const cleanHost = trimmed.replace(/^(https?|socks[45]?):\/\//, '');
-
-        const ipv4Pattern = /^(\d{1,3}\.){3}\d{1,3}$/;
-        const hostnamePattern = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-
-        return ipv4Pattern.test(cleanHost) || hostnamePattern.test(cleanHost);
-    }
-
-    isValidPort(port) {
-        return isValidPort(port);
-    }
-
-    isValidTimeout(timeout) {
-        return isValidTimeout(timeout);
-    }
-
 }

@@ -21,7 +21,25 @@ function formatUpdateError(error) {
 }
 
 export class SettingsModal extends BaseModal {
-    constructor(themeManager, i18nManager = null, httpVersionManager = null, timeoutManager = null, proxyController = null, certificateController = null, layoutManager = null) {
+    /**
+     * @param {Object} deps
+     * @param {Object} deps.themeManager
+     * @param {Object|null} [deps.i18nManager]
+     * @param {Object|null} [deps.httpVersionManager]
+     * @param {Object|null} [deps.timeoutManager]
+     * @param {Object|null} [deps.proxyController]
+     * @param {Object|null} [deps.certificateController]
+     * @param {Object|null} [deps.layoutManager]
+     */
+    constructor({
+        themeManager,
+        i18nManager = null,
+        httpVersionManager = null,
+        timeoutManager = null,
+        proxyController = null,
+        certificateController = null,
+        layoutManager = null
+    } = {}) {
         super();
         this.themeManager = themeManager;
         this.layoutManager = layoutManager;

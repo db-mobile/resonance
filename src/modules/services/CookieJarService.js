@@ -3,7 +3,7 @@
  * @module services/CookieJarService
  */
 
-import { cookieEnvironmentId, cookieId } from '../utils/cookieId.js';
+import { cookieEnvironmentId, cookieId } from './cookieId.js';
 
 export class CookieJarService {
     constructor(cookieRepository) {

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Cookie jar key helpers shared by the cookie service and repository
- * @module utils/cookieId
+ * @module services/cookieId
  */
 
 /**

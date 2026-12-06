@@ -21,6 +21,7 @@ src/
     ├── schema/         # OpenAPI schema handling
     ├── registry/       # FeatureRegistry booting co-located *.feature.js descriptors
     ├── state/          # Encapsulated app state modules
+    ├── runner/         # Runner-only helpers (report summary, request links, data files)
     ├── ipcBridge.js    # Tauri IPC compatibility layer
     ├── protocols/              # protocolRegistry: descriptors, ui data and the send/cancel/isLive handler table
     ├── apiHandler.js           # HTTP/GraphQL snapshot capture and core result presentation
@@ -253,3 +254,9 @@ avoids early scaling errors and [growth on each restart from GTK decorations](ht
    (order matters: a feature may `ctx.get(...)` only what earlier features `provides`; see the registration list in `renderer.js`)
 4. Add Tauri commands in `src-tauri/src/commands/` if backend functionality is needed
 5. Register commands in `src-tauri/src/main.rs`
+
+### Module conventions
+
+- A class that takes more than two dependencies receives them as one options object (`new SettingsModal({ themeManager, proxyController })`), so call sites name what they pass and optional dependencies can be omitted.
+- Helpers used by a single feature live beside that feature (`runner/`, `ui/runner/`, `editors/`); `utils/` holds only helpers shared across features.
+- Repositories that keep one validated document under a store key build on `storage/storeDocument.js`.

@@ -19,15 +19,15 @@ export const settingsFeature = {
         const httpVersionManager = new HttpVersionManager();
         const timeoutManager = new TimeoutManager();
 
-        const modal = new SettingsModal(
+        const modal = new SettingsModal({
             themeManager,
-            i18n,
+            i18nManager: i18n,
             httpVersionManager,
             timeoutManager,
-            ctx.get('proxyController'),
-            ctx.get('certificateController'),
+            proxyController: ctx.get('proxyController'),
+            certificateController: ctx.get('certificateController'),
             layoutManager
-        );
+        });
 
         return { themeManager, layoutManager, httpVersionManager, timeoutManager, modal };
     },

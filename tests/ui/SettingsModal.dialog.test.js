@@ -51,7 +51,7 @@ describe('SettingsModal dialog behaviour', () => {
     });
 
     test('the dialog is labelled by its title and marked modal', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager });
         await modal.show();
 
         const dialog = document.querySelector('.settings-dialog');
@@ -66,7 +66,7 @@ describe('SettingsModal dialog behaviour', () => {
         document.body.appendChild(opener);
         opener.focus();
 
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager });
         await modal.show();
         expect(document.activeElement).not.toBe(opener);
 
@@ -78,7 +78,7 @@ describe('SettingsModal dialog behaviour', () => {
     });
 
     test('Escape closes only the top-most dialog', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager });
         await modal.show();
         const top = jest.fn();
         const release = pushEscapeHandler(top);
@@ -97,7 +97,7 @@ describe('SettingsModal dialog behaviour', () => {
     });
 
     test('a click on the overlay closes the dialog', async () => {
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager });
         await modal.show();
 
         document.querySelector('.settings-modal-overlay').click();
@@ -116,7 +116,7 @@ describe('SettingsModal dialog behaviour', () => {
             updateSettings: jest.fn().mockResolvedValue(),
             testConnection: jest.fn(() => new Promise(resolve => { finishTest = resolve; }))
         };
-        modal = new SettingsModal(themeManager, null, null, null, proxyController);
+        modal = new SettingsModal({ themeManager, proxyController });
         await modal.show();
         const button = document.querySelector('.proxy-test-btn');
 
@@ -134,7 +134,7 @@ describe('SettingsModal dialog behaviour', () => {
             getSettings: jest.fn().mockResolvedValue({}),
             updateSettings: jest.fn().mockRejectedValue(new Error('disk full'))
         };
-        modal = new SettingsModal(themeManager, null, null, null, proxyController);
+        modal = new SettingsModal({ themeManager, proxyController });
         await modal.show();
 
         await modal.saveProxySettings(modal.dialog);
@@ -144,7 +144,7 @@ describe('SettingsModal dialog behaviour', () => {
 
     test('a failed setting save is reported', async () => {
         updateSetting.mockRejectedValue(new Error('denied'));
-        modal = new SettingsModal(themeManager);
+        modal = new SettingsModal({ themeManager });
         await modal.show();
 
         document.querySelector('input[name="verifySsl"]').dispatchEvent(new Event('change'));
@@ -165,7 +165,7 @@ describe('SettingsModal dialog behaviour', () => {
         });
 
         test('removing a certificate asks for confirmation first', async () => {
-            modal = new SettingsModal(themeManager, null, null, null, null, certificateController);
+            modal = new SettingsModal({ themeManager, certificateController });
             await modal.show();
 
             document.querySelector('[data-role="cert-remove"]').click();
@@ -189,7 +189,7 @@ describe('SettingsModal dialog behaviour', () => {
 
         test('a failed certificate save is reported', async () => {
             certificateController.saveItems.mockRejectedValue(new Error('locked'));
-            modal = new SettingsModal(themeManager, null, null, null, null, certificateController);
+            modal = new SettingsModal({ themeManager, certificateController });
             await modal.show();
 
             await modal._saveCerts();

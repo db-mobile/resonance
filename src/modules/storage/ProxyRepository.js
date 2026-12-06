@@ -3,7 +3,8 @@
  * @module storage/ProxyRepository
  */
 
-import { isValidProxyType, isValidPort, isValidTimeout } from '../utils/proxyValidation.js';
+import { isValidProxyType, isValidPort, isValidTimeout, stripProxyScheme } from '../utils/proxyValidation.js';
+import { isPlainDocument, loadStoreDocument, saveStoreDocument } from './storeDocument.js';
 
 export class ProxyRepository {
     /** @param {Object} backendAPI */
@@ -13,55 +14,39 @@ export class ProxyRepository {
     }
 
     /** @returns {Promise<Object>} */
-    async getProxySettings() {
-        try {
-            const data = await this.backendAPI.store.get(this.PROXY_KEY);
-
-            if (!data || typeof data !== 'object') {
-                return await this.saveProxySettings(this._getDefaultProxySettings());
-            }
-
-            const validatedData = {
-                ...this._getDefaultProxySettings(),
-                ...data
-            };
-
-            if (!validatedData.auth || typeof validatedData.auth !== 'object') {
-                validatedData.auth = this._getDefaultProxySettings().auth;
-            } else {
-                validatedData.auth = {
-                    ...this._getDefaultProxySettings().auth,
-                    ...validatedData.auth
-                };
-            }
-
-            if (!Array.isArray(validatedData.bypassList)) {
-                validatedData.bypassList = [];
-            }
-
-            return validatedData;
-        } catch (error) {
-            throw new Error(`Failed to load proxy settings: ${error.message}`, { cause: error });
-        }
+    getProxySettings() {
+        return loadStoreDocument(this.backendAPI, this.PROXY_KEY, {
+            label: 'proxy settings',
+            onMissing: () => this.saveProxySettings(this._getDefaultProxySettings()),
+            sanitize: (data) => this._mergeWithDefaults(data)
+        });
     }
 
     /**
      * @param {Object} settings
      * @returns {Promise<Object>}
      */
-    async saveProxySettings(settings) {
-        try {
-            if (!settings || typeof settings !== 'object') {
-                throw new Error('Invalid proxy settings format');
-            }
+    saveProxySettings(settings) {
+        return saveStoreDocument(settings, {
+            label: 'proxy settings',
+            invalidMessage: 'Invalid proxy settings format',
+            sanitize: (data) => this._validateSettings(data),
+            write: (validated) => this.backendAPI.proxySettings.set(validated)
+        });
+    }
 
-            const validatedSettings = this._validateSettings(settings);
-
-            await this.backendAPI.proxySettings.set(validatedSettings);
-            return validatedSettings;
-        } catch (error) {
-            throw new Error(`Failed to save proxy settings: ${error.message}`, { cause: error });
+    /**
+     * @param {Object} data
+     * @returns {Object}
+     */
+    _mergeWithDefaults(data) {
+        const defaults = this._getDefaultProxySettings();
+        const merged = { ...defaults, ...data };
+        merged.auth = isPlainDocument(merged.auth) ? { ...defaults.auth, ...merged.auth } : defaults.auth;
+        if (!Array.isArray(merged.bypassList)) {
+            merged.bypassList = [];
         }
+        return merged;
     }
 
     /**
@@ -75,7 +60,7 @@ export class ProxyRepository {
             enabled: typeof settings.enabled === 'boolean' ? settings.enabled : defaults.enabled,
             useSystemProxy: typeof settings.useSystemProxy === 'boolean' ? settings.useSystemProxy : defaults.useSystemProxy,
             type: isValidProxyType(settings.type) ? settings.type : defaults.type,
-            host: this._sanitizeHost(settings.host),
+            host: typeof settings.host === 'string' ? stripProxyScheme(settings.host).trim() : '',
             port: isValidPort(settings.port)
                 ? Number.parseInt(settings.port, 10)
                 : defaults.port,
@@ -97,15 +82,6 @@ export class ProxyRepository {
                 ? Number.parseInt(settings.timeout, 10)
                 : defaults.timeout
         };
-    }
-
-    /**
-     * @param {string} host
-     * @returns {string}
-     */
-    _sanitizeHost(host) {
-        if (typeof host !== 'string') {return '';}
-        return host.replace(/^(https?|socks[45]?):\/\//, '').trim();
     }
 
     /** @returns {Object} */

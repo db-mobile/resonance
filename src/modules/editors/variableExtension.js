@@ -5,14 +5,13 @@
 
 import { Decoration, ViewPlugin, MatchDecorator, hoverTooltip } from '@codemirror/view';
 import { StateEffect, EditorState } from '@codemirror/state';
-import { TOKEN_PATTERN, tokenize, filterEntries } from '../variables/variableTokens.js';
+import { TOKEN_PATTERN, tokenize, filterEntries, statusClass } from '../variables/variableTokens.js';
 import { VARIABLES_CHANGED_EVENT } from '../variables/VariableContext.js';
 import { renderVariableTooltip } from '../ui/VariableTooltip.js';
 import { describeScope, describeValue } from '../ui/variableLabels.js';
 
 export const refreshVariablesEffect = StateEffect.define();
 
-const STATUS_CLASSES = new Set(['resolved', 'unresolved', 'dynamic', 'path-param', 'unknown']);
 const COMPLETION_PREFIX = /\{\{\s*\$?[A-Za-z0-9_.-]*/;
 const CLOSING_PATTERN = /^\s*\}\}/;
 
@@ -24,14 +23,6 @@ const CLOSING_PATTERN = /^\s*\}\}/;
 function lookupWith(getContext, name) {
     const context = getContext?.();
     return context?.lookup?.(name) ?? { status: 'unknown', name, scope: null, value: null, secret: false, envName: null };
-}
-
-/**
- * @param {Object} entry
- * @returns {string}
- */
-function statusClass(entry) {
-    return STATUS_CLASSES.has(entry?.status) ? entry.status : 'unresolved';
 }
 
 /**

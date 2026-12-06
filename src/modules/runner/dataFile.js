@@ -1,9 +1,9 @@
 /**
  * @fileoverview Collection-runner data files: CSV (RFC 4180, header row) or a JSON array of objects, one row per iteration
- * @module utils/dataFile
+ * @module runner/dataFile
  */
 
-import { translate } from './translate.js';
+import { translate } from '../utils/translate.js';
 
 /**
  * @param {string} text

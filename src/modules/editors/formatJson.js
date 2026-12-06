@@ -1,6 +1,6 @@
 /**
  * @fileoverview Whitespace-only JSON pretty-printer that tolerates {{var}} placeholders.
- * @module modules/utils/formatJson
+ * @module editors/formatJson
  */
 
 const INDENT = '  ';

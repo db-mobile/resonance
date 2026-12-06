@@ -3,6 +3,16 @@
  * @module storage/CertificateRepository
  */
 
+import { isPlainDocument, loadStoreDocument, saveStoreDocument } from './storeDocument.js';
+
+/**
+ * @param {*} data
+ * @returns {boolean}
+ */
+function hasItems(data) {
+    return isPlainDocument(data) && Array.isArray(data.items);
+}
+
 export class CertificateRepository {
     /** @param {Object} backendAPI */
     constructor(backendAPI) {
@@ -11,47 +21,43 @@ export class CertificateRepository {
     }
 
     /** @returns {Promise<{items: Array<Object>}>} */
-    async getCertificates() {
-        try {
-            const data = await this.backendAPI.store.get(this.CERT_KEY);
-
-            if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
+    getCertificates() {
+        return loadStoreDocument(this.backendAPI, this.CERT_KEY, {
+            label: 'client certificates',
+            isValid: hasItems,
+            onMissing: async () => {
                 const defaultData = this._getDefault();
                 await this.backendAPI.store.set(this.CERT_KEY, defaultData);
                 return defaultData;
-            }
-
-            return {
-                items: data.items
-                    .map(entry => this._sanitizeEntry(entry))
-                    .filter(entry => entry !== null)
-            };
-        } catch (error) {
-            throw new Error(`Failed to load client certificates: ${error.message}`, { cause: error });
-        }
+            },
+            sanitize: (data) => this._sanitize(data)
+        });
     }
 
     /**
      * @param {{items: Array<Object>}} settings
      * @returns {Promise<{items: Array<Object>}>}
      */
-    async saveCertificates(settings) {
-        try {
-            if (!settings || typeof settings !== 'object' || !Array.isArray(settings.items)) {
-                throw new Error('Invalid client certificate format');
-            }
+    saveCertificates(settings) {
+        return saveStoreDocument(settings, {
+            label: 'client certificates',
+            invalidMessage: 'Invalid client certificate format',
+            isValid: hasItems,
+            sanitize: (data) => this._sanitize(data),
+            write: (validated) => this.backendAPI.store.set(this.CERT_KEY, validated)
+        });
+    }
 
-            const validated = {
-                items: settings.items
-                    .map(entry => this._sanitizeEntry(entry))
-                    .filter(entry => entry !== null)
-            };
-
-            await this.backendAPI.store.set(this.CERT_KEY, validated);
-            return validated;
-        } catch (error) {
-            throw new Error(`Failed to save client certificates: ${error.message}`, { cause: error });
-        }
+    /**
+     * @param {{items: Array<Object>}} data
+     * @returns {{items: Array<Object>}}
+     */
+    _sanitize(data) {
+        return {
+            items: data.items
+                .map(entry => this._sanitizeEntry(entry))
+                .filter(entry => entry !== null)
+        };
     }
 
     /**

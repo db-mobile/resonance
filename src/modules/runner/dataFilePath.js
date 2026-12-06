@@ -1,6 +1,6 @@
 /**
  * @fileoverview Collection-relative data file references for committed runners
- * @module utils/dataFilePath
+ * @module runner/dataFilePath
  */
 
 /**
