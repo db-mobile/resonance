@@ -14,7 +14,7 @@ import { markTabModified } from '../state/tabModified.js';
 import { scheduleEndpointSave } from '../request/endpointSave.js';
 import { setRequestBodyContent } from '../request/requestBodyHelper.js';
 import { getWebSocketBodyContent } from '../websocket/websocketHandler.js';
-import { sendWebSocketText } from '../request/apiHandler.js';
+import { sendWebSocketText } from '../websocket/websocketSend.js';
 
 /**
  * @param {string} defaultName

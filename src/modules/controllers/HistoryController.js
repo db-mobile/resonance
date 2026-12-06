@@ -3,15 +3,17 @@
  * @module controllers/HistoryController
  */
 
-import { app } from '../core/appContext.js';
-import { HistoryService } from '../services/HistoryService.js';
-import { HistoryRenderer } from '../ui/HistoryRenderer.js';
-
 export class HistoryController {
-    /** @param {Object} backendAPI */
-    constructor(backendAPI) {
-        this.service = new HistoryService(backendAPI);
-        this.renderer = new HistoryRenderer(backendAPI, this.handleHistorySelect.bind(this));
+    /**
+     * @param {Object} deps
+     * @param {Object} deps.service
+     * @param {Object} deps.renderer
+     * @param {(historyEntry: Object) => (Promise<void>|void)} deps.openEntry
+     */
+    constructor({ service, renderer, openEntry }) {
+        this.service = service;
+        this.renderer = renderer;
+        this.openEntry = openEntry;
     }
 
     /** @returns {Promise<void>} */
@@ -41,11 +43,7 @@ export class HistoryController {
      */
     async handleHistorySelect(historyEntry) {
         try {
-            if (!app.workspaceTabController) {
-                return;
-            }
-
-            await app.workspaceTabController.loadHistoryEntry(historyEntry);
+            await this.openEntry(historyEntry);
         } catch {}
     }
 }

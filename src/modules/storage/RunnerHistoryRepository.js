@@ -7,21 +7,7 @@ import { clone } from '../utils/clone.js';
 
 export const MAX_RUNS_PER_RUNNER = 20;
 
-/** @type {RunnerHistoryRepository|null} */
-let sharedRepository = null;
-
 export class RunnerHistoryRepository {
-    /**
-     * @param {Object} backendAPI
-     * @returns {RunnerHistoryRepository}
-     */
-    static shared(backendAPI) {
-        if (!sharedRepository || sharedRepository.backendAPI !== backendAPI) {
-            sharedRepository = new RunnerHistoryRepository(backendAPI);
-        }
-        return sharedRepository;
-    }
-
     /** @param {Object} backendAPI */
     constructor(backendAPI) {
         this.backendAPI = backendAPI;

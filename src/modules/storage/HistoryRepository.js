@@ -89,21 +89,7 @@ export function fitHistoryToBudget(entries, budget, sizeOf = serializedSize) {
     return entries;
 }
 
-/** @type {HistoryRepository|null} */
-let sharedRepository = null;
-
 export class HistoryRepository {
-    /**
-     * @param {Object} backendAPI
-     * @returns {HistoryRepository}
-     */
-    static shared(backendAPI) {
-        if (!sharedRepository || sharedRepository.backendAPI !== backendAPI) {
-            sharedRepository = new HistoryRepository(backendAPI);
-        }
-        return sharedRepository;
-    }
-
     /** @param {Object} backendAPI */
     constructor(backendAPI) {
         this.backendAPI = backendAPI;

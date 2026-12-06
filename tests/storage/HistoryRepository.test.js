@@ -392,10 +392,5 @@ describe('HistoryRepository size bounds', () => {
 
             expect((await repository.getAll()).map(entry => entry.id)).toEqual(['h1']);
         });
-
-        test('shared() returns one repository per backend', () => {
-            expect(HistoryRepository.shared(mockBackendAPI)).toBe(HistoryRepository.shared(mockBackendAPI));
-            expect(HistoryRepository.shared({})).not.toBe(HistoryRepository.shared(mockBackendAPI));
-        });
     });
 });

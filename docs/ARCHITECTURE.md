@@ -28,7 +28,8 @@ src/
     ├── response/       # Response pane: responseView (shared by every protocol handler), ResponseContainerManager,
     │                   #   inspection, saving, cookies, performance metrics, statusDisplay
     ├── protocols/      # protocolRegistry: descriptors, ui data and the send/cancel/isLive handler table
-    ├── streaming/      # StreamSession shared by the streaming protocols, plus the SSE handler
+    │                   #   (handlers are registered by features/protocols.feature.js)
+    ├── streaming/      # StreamSession and the streamingSend skeleton shared by the streaming protocols, plus SSE
     ├── graphql/        # Body manager, explorer, introspection, subscriptions (graphql-transport-ws)
     ├── grpc/           # gRPC unary/streaming handlers and history
     ├── mqtt/           # MQTT handler and form fields
@@ -41,7 +42,8 @@ src/
     ├── schema/         # OpenAPI schema handling
     ├── editors/        # CodeMirror editors (bundle entry points), editorLoader, theme, variable extension
     ├── settings/       # Theme, layout, HTTP version and timeout managers
-    └── shell/          # App chrome: keyboard shortcuts, request/response tabs, resizer, WorkspaceTabStateManager
+    └── shell/          # App chrome: app shortcut table, primary menu, history sidebar toggle, request/response
+                        #   tabs, resizer, WorkspaceTabStateManager
 
 crates/resonance-core/
 ├── Cargo.toml         # Independent library; no Tauri, GUI or keychain dependencies
@@ -195,7 +197,8 @@ there on read, never outside.
 in-memory runner (`storage/runnerDoc.js`), re-attaching `collectionId` and
 `endpointId` so execution capture is unchanged. Desktop-local state stays in
 the store: `runnerLastRuns` (last-run timestamps), `runnerRunHistory` and the
-`lastRunnerId` setting. `runner.feature.js` wires the shared repositories and
+`lastRunnerId` setting. `runner.feature.js` builds the repositories (one instance
+each, handed to every runner tab as `runnerDeps`) and
 `RunnerBookkeeping`, which clears local state when a collection is deleted. The runner tab binds to the
 collection of its first queued request; the palette then offers only that
 collection and the saved-runner dropdown groups runners by collection.
@@ -263,5 +266,7 @@ avoids early scaling errors and [growth on each restart from GTK decorations](ht
 
 - A class that takes more than two dependencies receives them as one options object (`new SettingsModal({ themeManager, proxyController })`), so call sites name what they pass and optional dependencies can be omitted.
 - No module sits directly in `src/modules/`; each belongs to a layer or domain folder. A file whose primary export is a class is PascalCase, otherwise camelCase.
+- Descriptors are the only place that constructs a feature's repositories, services, renderers and controllers, and they wire the header buttons that open the feature in `init`. Classes receive collaborators; they do not build them or reach for a shared static instance.
+- A protocol exports its handler object (`websocketProtocolHandler`, `sseProtocolHandler`, …); nothing registers itself at import time.
 - Helpers used by a single feature live beside that feature (`runner/`, `ui/runner/`, `editors/`); `utils/` holds only helpers shared across features.
 - Repositories that keep one validated document under a store key build on `storage/storeDocument.js`.

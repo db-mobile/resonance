@@ -9,16 +9,15 @@ import { urlInput, methodSelect } from '../core/domElements.js';
 import { toast } from '../ui/Toast.js';
 import { updateStatusDisplay, updateResponseTime, updateResponseSize } from '../response/statusDisplay.js';
 import { parseKeyValuePairs, parseKeyValueRows } from './keyValueManager.js';
-import { methodCarriesBody, requestSendsBody } from '../utils/bodyMethods.js';
+import { requestSendsBody } from '../utils/bodyMethods.js';
 import { inFlightRequestFor, trackInFlight } from '../state/inFlightRequests.js';
 import {
     getRequestPipeline,
-    warnUnresolvedVariables,
     variableProcessingError,
     resolveRequestPipeline
 } from './requestServices.js';
 import { scheduleEndpointSave } from './endpointSave.js';
-import { setRequestInProgress, withRequestInProgress } from './sendControls.js';
+import { setRequestInProgress } from './sendControls.js';
 
 import { CodeSnippetDialog } from '../ui/CodeSnippetDialog.js';
 import {
@@ -32,20 +31,13 @@ import {
 import { responseCookies } from '../response/cookieParser.js';
 import { getRequestBodyContent, captureSnippetBody } from './requestBodyHelper.js';
 import { isGraphQLMode, getCurrentMode, RequestMode } from './requestModeManager.js';
-import { getProtocol, getProtocolHandler, registerProtocolHandler } from '../protocols/protocolRegistry.js';
-import { handleGrpcSend, handleGrpcCancel } from '../grpc/grpcHandler.js';
-import { handleWebSocketConnect, handleWebSocketCancel, handleWebSocketSend, isWebSocketLive, getWebSocketState, isWebSocketSending, getWebSocketBodyContent } from '../websocket/websocketHandler.js';
-import { handleSseCancel, handleSseConnect, isSseLive } from '../streaming/sseHandler.js';
-import { handleMqttCancel, handleMqttSend } from '../mqtt/mqttHandler.js';
-import { readMqttForm } from '../mqtt/mqttFields.js';
-import { readWebSocketForm } from '../websocket/websocketFields.js';
+import { getProtocolHandler } from '../protocols/protocolRegistry.js';
 import {
     handleGraphQLSubscriptionStart,
     handleGraphQLSubscriptionCancel,
     isSubscriptionActive
 } from '../graphql/graphqlSubscriptionHandler.js';
 import { selectActiveOperationType } from '../graphql/graphqlTransportWs.js';
-import { isGrpcStreamLive } from '../grpc/grpcStreamHandler.js';
 import { getActiveTabId, isTabCurrentlyActive, showStatusIfActive } from '../streaming/streamSession.js';
 import { clearResponsePanes, displayResponsePanes, displayErrorResponsePanes } from '../response/responseDisplayHelper.js';
 import { setResponseMeta, suggestedFileName } from '../response/responseSaver.js';
@@ -76,15 +68,6 @@ function displayGraphQLErrorsBadge(result, tabId = null) {
     renderGraphQLErrorsBadge(errors, tabId);
 }
 
-
-/**
- * @param {function(): Promise<*>} cancel
- * @returns {Promise<void>}
- */
-async function cancelStreaming(cancel) {
-    await cancel();
-    setRequestInProgress(false);
-}
 
 /** @returns {Promise<void>} */
 const manualExecutions = new Map();
@@ -172,194 +155,6 @@ async function handleGraphQLSubscriptionRequest() {
     } catch (error) {
         updateStatusDisplay(variableProcessingError(error), null);
     }
-}
-
-/**
- * @param {Object<string, string>} headers
- * @param {string} name
- * @param {string} value
- */
-function setDefaultHeader(headers, name, value) {
-    const existing = Object.keys(headers).find(
-        (key) => key.toLowerCase() === name.toLowerCase()
-    );
-    if (!existing) {
-        headers[name] = value;
-    }
-}
-
-/**
- * @param {string} method
- * @param {Object<string, string>} headers
- * @param {Object} variables
- * @param {Object} processor
- * @returns {string|null}
- */
-function buildSseBody(method, headers, variables, processor) {
-    if (!methodCarriesBody(method)) {
-        return null;
-    }
-
-    const bodyMode = document.getElementById('body-mode-select')?.value || 'json';
-
-    if (bodyMode === 'text') {
-        const raw = app.requestBodyTextEditor ? app.requestBodyTextEditor.getContent() : '';
-        if (!raw.trim()) {
-            return null;
-        }
-        setDefaultHeader(headers, 'Content-Type', 'text/plain');
-        return processor.processTemplate(raw, variables);
-    }
-
-    const raw = getRequestBodyContent().trim();
-    if (!raw) {
-        return null;
-    }
-
-    const resolved = processor.processTemplate(raw, variables);
-    try {
-        JSON.parse(resolved);
-    } catch (e) {
-        throw new Error(`Invalid Body JSON: ${e.message}`, { cause: e });
-    }
-    setDefaultHeader(headers, 'Content-Type', 'application/json');
-    return resolved;
-}
-
-/**
- * @param {string} protocolId
- * @returns {string}
- */
-function readSendUrl(protocolId) {
-    const mirrorId = getProtocol(protocolId).urlInputId;
-    const mirror = mirrorId ? document.getElementById(mirrorId) : null;
-
-    return mirror?.value?.trim()
-        || urlInput?.value?.trim()
-        || urlInput?.getAttribute('value')
-        || '';
-}
-
-/**
- * @param {string} protocolId
- * @param {boolean} useAuth
- * @returns {Promise<Object>}
- */
-function prepareStreamingSend(protocolId, useAuth) {
-    return resolveRequestPipeline({
-        url: readSendUrl(protocolId),
-        headers: useAuth ? parseKeyValuePairs(document.getElementById('headers-list')) : {},
-        queryParams: useAuth ? parseKeyValuePairs(document.getElementById('query-params-list')) : {},
-        useAuth
-    });
-}
-
-/** @returns {Object} */
-function readMqttOptions() {
-    return {
-        ...readMqttForm({ trim: true }),
-        payload: getRequestBodyContent() || ''
-    };
-}
-
-/** @type {Object<string, {useAuth: boolean, send: function(Object): Promise<*>}>} */
-/**
- * @typedef {Object} StreamingSend
- * @property {boolean} useAuth
- * @property {(prepared: Object) => *} [buildPayload]
- * @property {(prepared: Object, payload: *) => Promise<*>} send
- */
-
-/** Toggle only the connection; the composer is deliberately excluded. */
-export async function handleWebSocketConnectionAction() {
-    const tab = getActiveTabId();
-    const request = {
-        url: readSendUrl(RequestMode.WEBSOCKET),
-        headers: parseKeyValuePairs(document.getElementById('headers-list')),
-        queryParams: parseKeyValuePairs(document.getElementById('query-params-list')),
-        endpoint: getCurrentEndpoint() ? { ...getCurrentEndpoint() } : null,
-        authConfig: clone(app.authManager?.getAuthConfig?.())
-    };
-    const { protocols } = readWebSocketForm();
-    const tabId = await tab;
-    if (getWebSocketState(tabId) !== 'closed') { return handleWebSocketCancel(tabId); }
-    scheduleEndpointSave();
-    return handleWebSocketConnect({
-        tabId, url: request.url, protocols,
-        prepare: async () => {
-            const prepared = await resolveRequestPipeline({ ...request, useAuth: true });
-            if (!prepared.ok) { throw new Error(prepared.error); }
-            const resolved = protocols.map((protocol) => prepared.processor.processTemplate(protocol, prepared.variables));
-            return { ...prepared, protocols: resolved };
-        }
-    });
-}
-
-/** Send any text on the active tab's open socket with `{{variables}}` resolved; the composer is never read. */
-export async function sendWebSocketText(message) {
-    const tab = getActiveTabId();
-    const endpoint = getCurrentEndpoint() ? { ...getCurrentEndpoint() } : null;
-    const tabId = await tab;
-    return handleWebSocketSend(message, tabId, async (body) => {
-        const { variables, processor } = await getRequestPipeline().requestBuilder.resolveVariables(endpoint, {});
-        const processed = processor.processTemplate(body, variables);
-        warnUnresolvedVariables(processor, { body: processed });
-        return processed;
-    });
-}
-
-async function sendWebSocketMessage() {
-    scheduleEndpointSave();
-    return sendWebSocketText(getWebSocketBodyContent() || '');
-}
-
-/** @type {StreamingSend} */
-const SSE_STREAM = Object.freeze({
-    useAuth: true,
-    buildPayload: ({ headers, variables, processor }) => {
-        const method = methodSelect?.value || 'GET';
-        return { method, body: buildSseBody(method, headers, variables, processor) };
-    },
-    send: ({ url, headers }, payload) => handleSseConnect(url, headers, payload)
-});
-
-/** @type {StreamingSend} */
-const MQTT_STREAM = Object.freeze({
-    useAuth: false,
-    buildPayload: ({ variables, processor }) => {
-        const options = processor.processObject(readMqttOptions(), variables);
-        warnUnresolvedVariables(processor, { body: options });
-        return options;
-    },
-    send: ({ url }, options) => handleMqttSend(url, options)
-});
-
-/**
- * @param {string} protocolId
- * @param {{useAuth: boolean, buildPayload?: function(Object): *, send: function(Object, *): Promise<*>}} config
- * @returns {Promise<void>}
- */
-async function runStreamingSend(protocolId, { useAuth, buildPayload, send }) {
-    scheduleEndpointSave();
-
-    const prepared = await prepareStreamingSend(protocolId, useAuth);
-    if (!prepared.ok) {
-        updateStatusDisplay(prepared.error, null);
-        return;
-    }
-
-    let payload = null;
-    if (buildPayload) {
-        try {
-            payload = buildPayload(prepared);
-        } catch (error) {
-            toast.error(error.message);
-            updateStatusDisplay(error.message, null);
-            return;
-        }
-    }
-
-    await withRequestInProgress(() => send(prepared, payload));
 }
 
 /**
@@ -678,34 +473,15 @@ export async function handleGenerateCurl() {
     codeSnippetDialog.show(requestConfig);
 }
 
-registerProtocolHandler(RequestMode.HTTP, {
+/** @type {import('../protocols/protocolRegistry.js').ProtocolHandler} */
+export const httpProtocolHandler = Object.freeze({
     send: sendHttpRequest,
     cancel: cancelHttpRequest,
     isLive: () => false
 });
-registerProtocolHandler(RequestMode.WEBSOCKET, {
-    send: sendWebSocketMessage,
-    cancel: handleWebSocketCancel,
-    isLive: isWebSocketLive,
-    connectionState: getWebSocketState,
-    isSending: isWebSocketSending
-});
-registerProtocolHandler(RequestMode.SSE, {
-    send: () => runStreamingSend(RequestMode.SSE, SSE_STREAM),
-    cancel: () => cancelStreaming(handleSseCancel),
-    isLive: isSseLive
-});
-registerProtocolHandler(RequestMode.MQTT, {
-    send: () => runStreamingSend(RequestMode.MQTT, MQTT_STREAM),
-    cancel: () => cancelStreaming(handleMqttCancel),
-    isLive: () => false
-});
-registerProtocolHandler(RequestMode.GRPC, {
-    send: handleGrpcSend,
-    cancel: handleGrpcCancel,
-    isLive: isGrpcStreamLive
-});
-registerProtocolHandler(RequestMode.GRAPHQL, {
+
+/** @type {import('../protocols/protocolRegistry.js').ProtocolHandler} */
+export const graphqlProtocolHandler = Object.freeze({
     send: sendGraphQLRequest,
     cancel: cancelHttpRequest,
     isLive: isSubscriptionActive

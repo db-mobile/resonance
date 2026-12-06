@@ -128,10 +128,11 @@ export class WorkspaceTabController {
      * @param {WorkspaceTabBar} tabBar
      * @param {WorkspaceTabStateManager} stateManager
      * @param {ResponseContainerManager} responseContainerManager
-     * @param {{requestPipeline?: Object, collectionRequests?: Object}} [deps]
+     * @param {{requestPipeline?: Object, collectionRequests?: Object, runnerDeps?: Object}} [deps]
      */
-    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null } = {}) {
+    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null, runnerDeps = null } = {}) {
         this.service = service;
+        this.runnerDeps = runnerDeps;
         this.requestPipeline = requestPipeline;
         this.collectionRequests = collectionRequests;
         this.tabBar = tabBar;
@@ -332,12 +333,12 @@ export class WorkspaceTabController {
             }
         }
 
-        const runnerController = new RunnerController(
-            window.backendAPI,
-            () => this.collectionRequests.getCollections(),
-            (listener) => this.collectionRequests.onCollectionsLoaded(listener),
-            { requestPipeline: this.requestPipeline }
-        );
+        const runnerController = new RunnerController({
+            ...this.runnerDeps,
+            getCollections: () => this.collectionRequests.getCollections(),
+            subscribeToCollections: (listener) => this.collectionRequests.onCollectionsLoaded(listener),
+            requestPipeline: this.requestPipeline
+        });
 
         await runnerController.initialize(runnerContainer, preset);
         this.runnerControllers.set(tabId, runnerController);

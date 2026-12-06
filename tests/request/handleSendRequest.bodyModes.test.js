@@ -37,6 +37,8 @@ async function loadApiHandler() {
     });
 
     const apiHandler = await import('../../src/modules/request/apiHandler.js');
+
+    (await import('../../src/modules/features/protocols.feature.js')).registerProtocolHandlers();
     const { app } = await import('../../src/modules/core/appContext.js');
     const { AuthManager } = await import('../../src/modules/auth/AuthManager.js');
     const authManager = new AuthManager({ typeSelect: null, fieldsContainer: null });

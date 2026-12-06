@@ -5,13 +5,6 @@ import { HistoryRenderer } from '../../src/modules/ui/HistoryRenderer.js';
 jest.mock('../../src/modules/ui/ConfirmDialog.js', () => ({
     ConfirmDialog: jest.fn().mockImplementation(() => ({ show: jest.fn() }))
 }));
-jest.mock('../../src/modules/services/HistoryService.js', () => ({
-    HistoryService: jest.fn().mockImplementation(() => ({
-        repository: {},
-        searchHistory: jest.fn(),
-        getAllHistory: jest.fn()
-    }))
-}));
 
 const entry = (url) => ({ id: url, request: { rawUrl: url, method: 'GET' } });
 
@@ -54,7 +47,10 @@ describe('HistoryRenderer out-of-order searches', () => {
             <input id="history-search-input">
             <button id="clear-all-history-btn"></button>
         `;
-        const renderer = new HistoryRenderer({}, jest.fn());
+        const renderer = new HistoryRenderer({
+            service: { searchHistory: jest.fn(), getAllHistory: jest.fn() },
+            onHistorySelect: jest.fn()
+        });
         renderer.renderHistoryList = jest.fn();
 
         let resolveFirst;

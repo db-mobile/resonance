@@ -11,12 +11,14 @@ import { RunnerBookkeeping } from '../services/RunnerBookkeeping.js';
 export const runnerFeature = {
     name: 'runner',
     create(ctx) {
-        const repository = RunnerRepository.shared(ctx.backendAPI);
-        const historyRepository = RunnerHistoryRepository.shared(ctx.backendAPI);
+        const repository = new RunnerRepository(ctx.backendAPI);
+        const historyRepository = new RunnerHistoryRepository(ctx.backendAPI);
         const bookkeeping = new RunnerBookkeeping({ repository, historyRepository });
-        return { repository, historyRepository, bookkeeping };
+        const runnerDeps = { backendAPI: ctx.backendAPI, repository, historyRepository, statusDisplay: ctx.statusDisplay };
+        return { repository, historyRepository, bookkeeping, runnerDeps };
     },
     globals: { runnerBookkeeping: 'bookkeeping' },
+    provides: { runnerDeps: 'runnerDeps' },
     init({ repository }, ctx) {
         const collectionController = ctx.get('collectionController');
         collectionController?.onCollectionsLoaded(() => repository.invalidate());

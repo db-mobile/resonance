@@ -29,4 +29,7 @@ export const cookieFeature = {
     },
     globals: { cookieController: 'controller' },
     provides: { cookieController: 'controller' },
+    init({ controller }) {
+        document.getElementById('cookie-jar-btn')?.addEventListener('click', () => controller.openCookieManager());
+    },
 };

@@ -27,6 +27,33 @@ import { CollectionController } from '../controllers/CollectionController.js';
 import { RequestFormReader } from '../request/RequestFormReader.js';
 import { app } from '../core/appContext.js';
 
+/**
+ * @param {Object} controller
+ * @returns {Array<Object>}
+ */
+function importMenuItems(controller) {
+    return [
+        {
+            label: 'Collection or Environment File',
+            translationKey: 'import.collection',
+            icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 3v6h6"></path>',
+            onClick: () => controller.importCollectionFile()
+        },
+        {
+            label: 'cURL Command',
+            translationKey: 'import.curl',
+            icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>',
+            onClick: () => controller.handleImportCurl(null)
+        },
+        {
+            label: 'Existing Folder',
+            translationKey: 'import.open_existing',
+            icon: '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>',
+            onClick: () => controller.handleOpenExisting()
+        }
+    ];
+}
+
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
 export const collectionFeature = {
     name: 'collection',
@@ -108,4 +135,11 @@ export const collectionFeature = {
     },
     globals: { collectionController: 'controller', collectionService: 'service' },
     provides: { collectionRepository: 'repository', collectionController: 'controller', collectionVariableService: 'variableService' },
+    init({ controller }) {
+        const importMenu = new ContextMenu();
+        document.getElementById('import-collection-btn')?.addEventListener('click', (event) => {
+            event.preventDefault();
+            importMenu.show(event, importMenuItems(controller));
+        });
+    },
 };

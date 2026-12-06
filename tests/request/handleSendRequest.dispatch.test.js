@@ -83,6 +83,10 @@ async function loadApiHandler({ resolveVariablesError = null, variables = null }
     }
 
     const apiHandler = await import('../../src/modules/request/apiHandler.js');
+
+    (await import('../../src/modules/features/protocols.feature.js')).registerProtocolHandlers();
+
+    const websocketSend = await import('../../src/modules/websocket/websocketSend.js');
     const { setRequestMode } = await import('../../src/modules/request/requestModeManager.js');
     const { AuthManager } = await import('../../src/modules/auth/AuthManager.js');
     const authManager = new AuthManager({ typeSelect: null, fieldsContainer: null });
@@ -105,7 +109,7 @@ async function loadApiHandler({ resolveVariablesError = null, variables = null }
 
     setCurrentEndpoint(null);
 
-    return { ...apiHandler, setRequestMode, authManager };
+    return { ...apiHandler, ...websocketSend, setRequestMode, authManager };
 }
 
 function urlOf(mock) {

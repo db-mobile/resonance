@@ -4,7 +4,6 @@
  */
 
 import {
-    HistoryRepository,
     MAX_HISTORY_REQUEST_SIZE,
     MAX_HISTORY_RESPONSE_SIZE
 } from '../storage/HistoryRepository.js';
@@ -33,9 +32,9 @@ function truncationFields(capped) {
 }
 
 export class HistoryService {
-    /** @param {Object} backendAPI */
-    constructor(backendAPI) {
-        this.repository = HistoryRepository.shared(backendAPI);
+    /** @param {import('../storage/HistoryRepository.js').HistoryRepository} repository */
+    constructor(repository) {
+        this.repository = repository;
     }
 
     /** @returns {string} */

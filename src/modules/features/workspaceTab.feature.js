@@ -35,7 +35,11 @@ export const workspaceTabFeature = {
             tabBar,
             stateManager,
             responseContainerManager,
-            { requestPipeline: ctx.get('requestPipeline'), collectionRequests: ctx.get('collectionController') ?? null }
+            {
+                requestPipeline: ctx.get('requestPipeline'),
+                collectionRequests: ctx.get('collectionController') ?? null,
+                runnerDeps: ctx.get('runnerDeps') ?? null
+            }
         );
 
         return { previewRepository, responseContainerManager, repository, service, tabBar, stateManager, controller };
@@ -43,5 +47,8 @@ export const workspaceTabFeature = {
     globals: {
         workspaceTabController: 'controller',
         responseContainerManager: 'responseContainerManager',
+    },
+    init({ controller }) {
+        document.getElementById('runner-btn')?.addEventListener('click', () => controller.createRunnerTab());
     },
 };

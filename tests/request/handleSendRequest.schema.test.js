@@ -44,6 +44,8 @@ async function loadApiHandler() {
     });
 
     const { handleSendRequest } = await import('../../src/modules/request/apiHandler.js');
+
+    (await import('../../src/modules/features/protocols.feature.js')).registerProtocolHandlers();
     const { app } = await import('../../src/modules/core/appContext.js');
     const { AuthManager } = await import('../../src/modules/auth/AuthManager.js');
     const { initTabListeners } = await import('../../src/modules/shell/tabManager.js');

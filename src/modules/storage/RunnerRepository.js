@@ -6,23 +6,9 @@
 import { clone } from '../utils/clone.js';
 import { fromRunnerDoc, toRunnerDoc } from './runnerDoc.js';
 
-/** @type {RunnerRepository|null} */
-let sharedRepository = null;
-
 export const LAST_RUNS_KEY = 'runnerLastRuns';
 
 export class RunnerRepository {
-    /**
-     * @param {Object} backendAPI
-     * @returns {RunnerRepository}
-     */
-    static shared(backendAPI) {
-        if (!sharedRepository || sharedRepository.backendAPI !== backendAPI) {
-            sharedRepository = new RunnerRepository(backendAPI);
-        }
-        return sharedRepository;
-    }
-
     /** @param {Object} backendAPI */
     constructor(backendAPI) {
         this.backendAPI = backendAPI;

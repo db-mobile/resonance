@@ -32,4 +32,17 @@ export const settingsFeature = {
         return { themeManager, layoutManager, httpVersionManager, timeoutManager, modal };
     },
     globals: { settingsModal: 'modal' },
+    init({ modal, layoutManager }) {
+        document.getElementById('settings-btn')?.addEventListener('click', () => modal.show());
+
+        const layoutToggleBtn = document.getElementById('layout-toggle-btn');
+        if (layoutToggleBtn) {
+            const syncLayoutToggle = (layout) => {
+                layoutToggleBtn.setAttribute('aria-checked', String(layout === 'side-by-side'));
+            };
+            syncLayoutToggle(layoutManager.getLayout());
+            layoutManager.addChangeListener(syncLayoutToggle);
+            layoutToggleBtn.addEventListener('click', () => layoutManager.toggle());
+        }
+    },
 };
