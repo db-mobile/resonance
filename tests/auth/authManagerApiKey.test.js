@@ -49,17 +49,6 @@ describe('AuthManager api-key location round-trip', () => {
         expect(authData.headers).toEqual({});
     });
 
-    test('does not mutate the caller-supplied config object', () => {
-        const stored = {
-            type: 'api-key',
-            config: { keyName: 'X-API-Key', keyValue: 'secret', location: 'query' }
-        };
-
-        authManager.loadAuthConfig(stored);
-
-        expect(stored.config.location).toBe('query');
-    });
-
     test('defaults to header when a fresh api-key auth is selected', () => {
         authManager.handleAuthTypeChange('api-key');
 

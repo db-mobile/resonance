@@ -3,9 +3,20 @@ import { CollectionService } from '../../src/modules/services/CollectionService.
 describe('CollectionService.generateEndpointId', () => {
     let service;
 
+    const COLLIDING_ID = `req_1000_${(0.5).toString(36).substring(2, 9)}`;
+
     beforeEach(() => {
         service = new CollectionService({}, {}, { update: jest.fn() });
     });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    function forceFirstIdToCollide() {
+        jest.spyOn(Date, 'now').mockReturnValue(1000);
+        jest.spyOn(Math, 'random').mockReturnValueOnce(0.5).mockReturnValue(0.25);
+    }
 
     test('does not reuse the id of a deleted request', () => {
         const before = { id: 'c1', endpoints: [{ id: 'req_a' }, { id: 'req_b' }], folders: [] };
@@ -21,10 +32,11 @@ describe('CollectionService.generateEndpointId', () => {
         const collection = {
             id: 'c1',
             endpoints: [],
-            folders: [{ id: 'f1', endpoints: [{ id: 'req_folder' }] }]
+            folders: [{ id: 'f1', endpoints: [{ id: COLLIDING_ID }] }]
         };
+        forceFirstIdToCollide();
 
-        expect(service.generateEndpointId(collection)).not.toBe('req_folder');
+        expect(service.generateEndpointId(collection)).not.toBe(COLLIDING_ID);
     });
 
     test('counts requests in a nested folder', () => {
@@ -35,12 +47,13 @@ describe('CollectionService.generateEndpointId', () => {
                 {
                     id: 'f1',
                     endpoints: [],
-                    folders: [{ id: 'f2', endpoints: [{ id: 'req_nested' }] }]
+                    folders: [{ id: 'f2', endpoints: [{ id: COLLIDING_ID }] }]
                 }
             ]
         };
+        forceFirstIdToCollide();
 
-        expect(service.generateEndpointId(collection)).not.toBe('req_nested');
+        expect(service.generateEndpointId(collection)).not.toBe(COLLIDING_ID);
     });
 
     test('successive ids within one collection are distinct', () => {

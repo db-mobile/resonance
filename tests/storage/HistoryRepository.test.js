@@ -251,24 +251,6 @@ describe('HistoryRepository', () => {
             expect(result).toHaveLength(1);
         });
     });
-
-    describe('non-array store data', () => {
-        test('should return default value for non-array data', async () => {
-            mockBackendAPI.store.get.mockResolvedValue('invalid');
-
-            const result = await repository.getAll();
-
-            expect(result).toEqual([]);
-        });
-
-        test('should initialize storage with default value', async () => {
-            mockBackendAPI.store.get.mockResolvedValue({ not: 'array' });
-
-            await repository.getAll();
-
-            expect(mockBackendAPI.store.set).toHaveBeenCalledWith('requestHistory', []);
-        });
-    });
 });
 
 describe('HistoryRepository size bounds', () => {

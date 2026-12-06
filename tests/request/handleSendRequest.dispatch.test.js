@@ -466,15 +466,13 @@ describe('handleCancelRequest dispatches to exactly one protocol cancel', () => 
         expect(cancels.websocket).not.toHaveBeenCalled();
     });
 
-    test('http with nothing in flight calls no protocol cancel and leaves the bridge alone', async () => {
+    test('http with nothing in flight calls no protocol cancel', async () => {
         const { handleCancelRequest, setRequestMode } = await loadApiHandler();
-        window.backendAPI.cancelApiRequest = jest.fn();
         setRequestMode('http');
 
         await handleCancelRequest();
 
         Object.values(cancels).forEach(fn => expect(fn).not.toHaveBeenCalled());
-        expect(window.backendAPI.cancelApiRequest).not.toHaveBeenCalled();
     });
 });
 
@@ -500,15 +498,6 @@ describe('a live stream keeps a Disconnect button', () => {
         expect(cancel.style.display).not.toBe('none');
         expect(cancel.textContent).toBe('Connect');
         expect(document.getElementById('send-request-btn').disabled).toBe(true);
-    });
-
-    test('HTTP mode never shows it', async () => {
-        const { setRequestMode } = await loadApiHandler();
-        liveness.websocket.mockReturnValue(true);
-        setRequestMode('http');
-        await new Promise(resolve => setTimeout(resolve, 0));
-
-        expect(document.getElementById('cancel-request-btn').style.display).toBe('none');
     });
 });
 

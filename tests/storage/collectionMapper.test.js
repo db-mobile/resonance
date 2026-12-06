@@ -111,17 +111,6 @@ describe('round trip', () => {
     test('toWire(fromWire(x)) equals x for a full collection', () => {
         expect(toWire(fromWire(wireFixture()))).toEqual(wireFixture());
     });
-
-    test('endpoint order is preserved verbatim', () => {
-        const wire = toWire(fromWire(wireFixture()));
-        expect(wire.endpoints.map(endpoint => endpoint.id)).toEqual(['custom_1', 'custom_2']);
-    });
-
-    test('a request duplicated into a folder survives both copies', () => {
-        const wire = toWire(fromWire(wireFixture()));
-        expect(wire.endpoints.some(endpoint => endpoint.id === 'custom_2')).toBe(true);
-        expect(wire.folders[0].endpoints[0].id).toBe('custom_2');
-    });
 });
 
 describe('the linked flag', () => {

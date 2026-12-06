@@ -104,6 +104,7 @@ describe('naming', () => {
         expect(defaultExampleName({ status: 201, statusText: 'Created' }, [])).toBe('201 Created');
         expect(defaultExampleName({ status: 200 }, [])).toBe('200');
         expect(defaultExampleName({ status: 0 }, [{}, {}])).toBe('0');
+        expect(defaultExampleName({ status: '', statusText: '' }, [{}, {}])).toBe('Example 3');
     });
 
     test('uniqueExampleName appends a counter until the name is free', () => {

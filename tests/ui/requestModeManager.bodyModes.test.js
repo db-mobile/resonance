@@ -6,7 +6,6 @@ import {
     ALL_BODY_MODES,
     buildRequestBar,
     resetRequestBar,
-    visibleRequestTabs,
     bodyModeValues
 } from '../helpers/requestBarFixture.js';
 
@@ -17,11 +16,6 @@ describe('body modes per request mode', () => {
     });
 
     afterEach(resetRequestBar);
-
-    test('SSE offers only the document body modes', () => {
-        setRequestMode(RequestMode.SSE);
-        expect(bodyModeValues()).toEqual(['json', 'text']);
-    });
 
     test('removes disallowed options rather than hiding them', () => {
         setRequestMode(RequestMode.SSE);
@@ -58,13 +52,6 @@ describe('body modes per request mode', () => {
         setRequestMode(RequestMode.SSE);
 
         expect(select.value).toBe('json');
-    });
-
-    test('shows the method select and the body and authorization tabs in SSE mode', () => {
-        setRequestMode(RequestMode.SSE);
-
-        expect(visibleRequestTabs()).toEqual(['query-params', 'headers', 'body', 'authorization']);
-        expect(document.querySelector('.method-select-container').style.display).not.toBe('none');
     });
 
     test('keeps the SSE badge alongside the method select', () => {

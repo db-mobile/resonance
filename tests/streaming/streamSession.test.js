@@ -27,7 +27,6 @@ describe('StreamSession transcript', () => {
 
         updateTab = jest.fn().mockResolvedValue({});
         tabController = {
-            isRestoringState: false,
             service: {
                 updateTab,
                 getActiveTabId: jest.fn().mockResolvedValue(TAB)
@@ -189,7 +188,6 @@ describe('StreamSession persistence', () => {
 
         updateTab = jest.fn().mockResolvedValue({});
         tabController = {
-            isRestoringState: false,
             service: { updateTab, getActiveTabId: jest.fn().mockResolvedValue(TAB) }
         };
         bindTabController(tabController);

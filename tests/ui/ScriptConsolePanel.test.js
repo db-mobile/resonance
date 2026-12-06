@@ -32,7 +32,7 @@ describe('ScriptConsolePanel', () => {
         expect(container.querySelector('.script-console-header')).not.toBeNull();
         expect(container.querySelector('.clear-console-btn')).not.toBeNull();
         expect(content().querySelector('.script-console-empty')).not.toBeNull();
-        expect(content().querySelector('.script-console-empty').textContent).toBe('');
+        expect(content().querySelector('.script-console-empty').textContent).toBe('No script output yet. Console logs and test results will appear here.');
     });
 
     test('show() renders errors before logs with level classes, icons and times', () => {
@@ -81,8 +81,8 @@ describe('ScriptConsolePanel', () => {
 
         const summary = content().querySelector('.script-console-summary');
         expect(summary).toBe(content().firstElementChild);
-        expect(summary.textContent).toBe('');
-        expect(summary.children).toHaveLength(0);
+        expect(summary.textContent).toBe('✓ All tests passed (2)');
+        expect(summary.querySelector('.script-console-summary-success')).not.toBeNull();
         const items = Array.from(content().querySelectorAll('.script-console-test-item'));
         expect(items).toHaveLength(2);
         expect(items[0].classList.contains('is-passed')).toBe(true);
@@ -100,8 +100,8 @@ describe('ScriptConsolePanel', () => {
         });
 
         const summary = content().querySelector('.script-console-summary');
-        expect(summary.textContent).toBe('');
-        expect(summary.children).toHaveLength(0);
+        expect(summary.querySelector('.script-console-summary-success').textContent).toBe('1 passed');
+        expect(summary.querySelector('.script-console-summary-fail').textContent).toBe('1 failed');
 
         const failedItem = content().querySelectorAll('.script-console-test-item')[1];
         expect(failedItem.classList.contains('is-failed')).toBe(true);
@@ -109,7 +109,7 @@ describe('ScriptConsolePanel', () => {
 
         const separators = Array.from(content().querySelectorAll('.script-console-separator'));
         expect(separators).toHaveLength(2);
-        expect(separators.map(s => s.textContent)).toEqual(['', '']);
+        expect(separators.map(s => s.textContent)).toEqual(['Console Output', 'Errors']);
         expect(separators[0].classList.contains('script-console-separator--error')).toBe(false);
         expect(separators[1].classList.contains('script-console-separator--error')).toBe(true);
         const ordered = Array.from(content().children).map(node => node.className.split(' ')[0]);
@@ -127,7 +127,7 @@ describe('ScriptConsolePanel', () => {
     test('showTestResults() with no tests says so and renders no list', () => {
         const { panel, content } = mount();
         panel.showTestResults({ testResults: [], logs: [], errors: [] });
-        expect(content().querySelector('.script-console-summary').textContent).toBe('');
+        expect(content().querySelector('.script-console-summary').textContent).toBe('No tests run');
         expect(content().querySelector('.script-console-test-list')).toBeNull();
         expect(content().children).toHaveLength(1);
     });

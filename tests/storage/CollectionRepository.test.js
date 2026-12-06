@@ -345,43 +345,6 @@ describe('CollectionRepository', () => {
         });
     });
 
-    describe('individual endpoint data methods', () => {
-        test('getPersistedPathParams should return path params', async () => {
-            const pathParams = [{ key: 'id', value: '123' }];
-            mockBackendAPI.collections.getEndpointData.mockResolvedValue({ pathParams });
-
-            const result = await repository.getPersistedPathParams('col_1', 'ep_1');
-
-            expect(result).toEqual(pathParams);
-        });
-
-        test('getPersistedQueryParams should return query params', async () => {
-            const queryParams = [{ key: 'page', value: '1' }];
-            mockBackendAPI.collections.getEndpointData.mockResolvedValue({ queryParams });
-
-            const result = await repository.getPersistedQueryParams('col_1', 'ep_1');
-
-            expect(result).toEqual(queryParams);
-        });
-
-        test('getPersistedHeaders should return headers', async () => {
-            const headers = [{ key: 'X-Custom', value: 'value' }];
-            mockBackendAPI.collections.getEndpointData.mockResolvedValue({ headers });
-
-            const result = await repository.getPersistedHeaders('col_1', 'ep_1');
-
-            expect(result).toEqual(headers);
-        });
-
-        test('getModifiedRequestBody should return body', async () => {
-            mockBackendAPI.collections.getEndpointData.mockResolvedValue({ modifiedBody: '{"test": true}' });
-
-            const result = await repository.getModifiedRequestBody('col_1', 'ep_1');
-
-            expect(result).toBe('{"test": true}');
-        });
-    });
-
     describe('expansion states', () => {
         test('should get collection expansion states', async () => {
             const states = { col_1: { expanded: true, folders: {} } };

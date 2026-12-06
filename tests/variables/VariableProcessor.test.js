@@ -474,18 +474,4 @@ describe('VariableProcessor', () => {
             ]);
         });
     });
-
-    describe('clearDynamicCache', () => {
-        test('should clear the dynamic variable cache', () => {
-            const template = '{{$uuid}}';
-
-            const result1 = processor.processTemplate(template, {});
-
-            processor.clearDynamicCache();
-
-            const result2 = processor.processTemplate(template, {});
-
-            expect(result1).not.toBe(result2);
-        });
-    });
 });

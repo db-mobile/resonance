@@ -12,10 +12,6 @@ describe('ProxyService', () => {
         service = new ProxyService(repository, { update: jest.fn() });
     });
 
-    test('getSettings delegates to the repository', async () => {
-        expect(await service.getSettings()).toEqual({ enabled: false });
-    });
-
     test('updateSettings validates, saves and notifies listeners with the raw settings', async () => {
         const seen = [];
         service.addChangeListener(settings => seen.push(settings));

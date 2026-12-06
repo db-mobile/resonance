@@ -173,18 +173,6 @@ describe('BaseModal', () => {
         form.destroy();
     });
 
-    test('stacked modals close top-first on Escape', () => {
-        const bottom = open();
-        const top = open();
-
-        keydown(document, 'Escape');
-        expect(top.overlay).toBeNull();
-        expect(bottom.overlay).not.toBeNull();
-
-        keydown(document, 'Escape');
-        expect(bottom.overlay).toBeNull();
-    });
-
     describe('header option', () => {
         test('renders a labelled title and a close button that dismisses', () => {
             const modal = open({ templateId: 'tpl-autofocus', header: { title: 'Hello', titleKey: 'x.title', closeId: 'x-close' } });

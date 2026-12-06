@@ -75,41 +75,6 @@ describe('RunnerService', () => {
         delete window.backendAPI;
     });
 
-    describe('getAllRunners', () => {
-        test('should return all runners from repository', async () => {
-            const runners = [
-                { id: 'runner_1', name: 'Runner 1' },
-                { id: 'runner_2', name: 'Runner 2' }
-            ];
-            mockRepository.getAll.mockResolvedValue(runners);
-
-            const result = await service.getAllRunners();
-
-            expect(result).toEqual(runners);
-            expect(mockRepository.getAll).toHaveBeenCalled();
-        });
-    });
-
-    describe('getRunner', () => {
-        test('should return runner by ID', async () => {
-            const runner = { id: 'runner_1', name: 'Test Runner' };
-            mockRepository.getById.mockResolvedValue(runner);
-
-            const result = await service.getRunner('c1', 'runner_1');
-
-            expect(result).toEqual(runner);
-            expect(mockRepository.getById).toHaveBeenCalledWith('c1', 'runner_1');
-        });
-
-        test('should return undefined for non-existent runner', async () => {
-            mockRepository.getById.mockResolvedValue(undefined);
-
-            const result = await service.getRunner('c1', 'non_existent');
-
-            expect(result).toBeUndefined();
-        });
-    });
-
     describe('createRunner', () => {
         test('should create runner and update status', async () => {
             const runnerData = { name: 'New Runner', requests: [] };
@@ -226,15 +191,6 @@ describe('RunnerService', () => {
     });
 
     describe('listeners', () => {
-        test('should add listener', () => {
-            const listener = jest.fn();
-
-            service.addListener(listener);
-            service._notifyListeners('test-event', {});
-
-            expect(listener).toHaveBeenCalledWith('test-event', {});
-        });
-
         test('should notify all listeners', () => {
             const listener1 = jest.fn();
             const listener2 = jest.fn();

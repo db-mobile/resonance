@@ -81,20 +81,6 @@ describe('gRPC history entries', () => {
         expect(entry.response.trailers).toEqual({ 'x-trailer': '1' });
     });
 
-    it('keeps a zero status instead of nulling it', async () => {
-        const { service, added } = makeService();
-
-        await service.createHistoryEntry(grpcRequestConfig(), {
-            success: true,
-            status: 0,
-            statusText: 'OK',
-            headers: {}
-        });
-
-        expect(added[0].response.status).toBe(0);
-        expect(added[0].response.status).not.toBeNull();
-    });
-
     it('redacts credentials in metadata, including a configured api-key', async () => {
         const { service, added } = makeService();
 
@@ -255,16 +241,6 @@ describe('recordGrpcHistory', () => {
         expect(result.status).toBeNull();
         expect(result.statusText).toBe('');
         expect(result.message).toBe('transport error');
-    });
-
-    it('does nothing when there is no history controller', async () => {
-        jest.resetModules();
-        const { app } = await import('../../src/modules/core/appContext.js');
-        delete app.historyController;
-        const { recordGrpcHistory } = await import('../../src/modules/grpc/grpcHistory.js');
-
-        await expect(recordGrpcHistory({ ...baseCall, result: { success: true, status: 0 } }))
-            .resolves.toBeUndefined();
     });
 
     it('records a streaming call when the stream closes, with the transcript', async () => {

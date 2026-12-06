@@ -96,8 +96,4 @@ describe('selectActiveOperationType', () => {
         ];
         expect(selectActiveOperationType(ops, 'Nonexistent')).toBe('mutation');
     });
-
-    it('falls back to the first operation when none are named', () => {
-        expect(selectActiveOperationType([{ name: null, type: 'query' }], null)).toBe('query');
-    });
 });

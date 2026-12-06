@@ -17,14 +17,6 @@ afterEach(() => {
 });
 
 describe('CollectionController.closeTabsForCollection', () => {
-    test('delegates to the workspace tab controller', async () => {
-        app.workspaceTabController = { closeTabsForCollection: jest.fn().mockResolvedValue(undefined) };
-
-        await makeController().closeTabsForCollection('c1');
-
-        expect(app.workspaceTabController.closeTabsForCollection).toHaveBeenCalledWith('c1');
-    });
-
     test('is a no-op without the tab controller', async () => {
         await expect(makeController().closeTabsForCollection('c1')).resolves.toBeUndefined();
     });

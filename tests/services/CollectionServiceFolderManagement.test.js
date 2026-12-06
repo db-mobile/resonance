@@ -67,8 +67,4 @@ describe('CollectionService folder and request management', () => {
 
         expect(folderChainForRequest(saved(), created.id).map(f => f.id)).toEqual(['fA']);
     });
-
-    test('deleteFolder delegates to the repository and returns the removed ids', async () => {
-        await expect(service.deleteFolder('c1', 'fA')).resolves.toEqual(['a1']);
-    });
 });

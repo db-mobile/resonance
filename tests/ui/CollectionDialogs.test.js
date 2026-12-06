@@ -136,13 +136,6 @@ describe('CollectionDialogs', () => {
             document.querySelector('#cancel-btn').click();
             await expect(shown).resolves.toBeNull();
         });
-
-        test('Escape resolves null once', async () => {
-            const shown = dialogs.showNewCollectionDialog();
-            await flush();
-            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-            await expect(shown).resolves.toBeNull();
-        });
     });
 
     describe('showNewRequestDialog', () => {

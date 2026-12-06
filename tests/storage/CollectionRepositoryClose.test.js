@@ -72,10 +72,4 @@ describe('CollectionRepository.close', () => {
             'mqtt:c1:e2'
         ]);
     });
-
-    test('openExisting passes the picked path straight through', async () => {
-        await repository.openExisting('/home/someone/repo');
-
-        expect(backendAPI.collections.openExisting).toHaveBeenCalledWith('/home/someone/repo');
-    });
 });

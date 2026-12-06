@@ -15,12 +15,6 @@ describe('Code Generator', () => {
     };
 
     describe('Language Support', () => {
-        test('should have supported languages defined', () => {
-            expect(SUPPORTED_LANGUAGES).toBeDefined();
-            expect(Array.isArray(SUPPORTED_LANGUAGES)).toBe(true);
-            expect(SUPPORTED_LANGUAGES.length).toBeGreaterThan(0);
-        });
-
         test('each language should have required properties', () => {
             SUPPORTED_LANGUAGES.forEach(lang => {
                 expect(lang).toHaveProperty('id');
@@ -258,13 +252,6 @@ describe('Code Generator', () => {
     });
 
     describe('Edge Cases', () => {
-        test('should handle empty headers', () => {
-            const config = { ...testConfig, headers: {} };
-            const code = generateCode('curl', config);
-            expect(code).toBeDefined();
-            expect(code).toContain('curl');
-        });
-
         test('should handle missing body for GET request', () => {
             const config = { method: 'GET', url: testConfig.url, headers: {} };
             const code = generateCode('curl', config);

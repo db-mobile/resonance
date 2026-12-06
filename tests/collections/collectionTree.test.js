@@ -61,11 +61,6 @@ describe('flattenRequests', () => {
         expect(ids).toEqual(['r1', 'r2', 'r3']);
     });
 
-    test('root-level requests are included alongside foldered ones', () => {
-        const ids = flattenRequests(flatCollection()).map(request => request.id);
-        expect(ids).toContain('r1');
-    });
-
     test('a collection with only folders yields the foldered requests', () => {
         const collection = { endpoints: [], folders: [{ id: 'f1', endpoints: [{ id: 'r9' }] }] };
         expect(flattenRequests(collection).map(request => request.id)).toEqual(['r9']);

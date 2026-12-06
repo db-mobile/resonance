@@ -53,7 +53,6 @@ async function loadApiHandler() {
     window.backendAPI = {
         store: { get: jest.fn().mockResolvedValue(null), set: jest.fn().mockResolvedValue(undefined) },
         settings: { get: jest.fn().mockResolvedValue({}) },
-        history: { add: jest.fn().mockResolvedValue(undefined) },
         sendApiRequest: jest.fn().mockResolvedValue({ success: true, status: 200, headers: {}, data: 'ok' })
     };
 

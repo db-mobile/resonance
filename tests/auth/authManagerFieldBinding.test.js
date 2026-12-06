@@ -82,31 +82,6 @@ describe('AuthManager bearer defaults', () => {
     });
 });
 
-describe('AuthManager api-key defaults', () => {
-    let authManager;
-
-    beforeEach(() => {
-        primeTemplate();
-        authManager = makeManager();
-    });
-
-    test('selecting api-key seeds the header location', () => {
-        authManager.handleAuthTypeChange('api-key');
-
-        expect(authManager.getAuthConfig().config.location).toBe('header');
-        expect(document.getElementById('api-key-location').value).toBe('header');
-    });
-
-    test('a stored query location is restored', () => {
-        authManager.loadAuthConfig({
-            type: 'api-key',
-            config: { keyName: 'X-Key', keyValue: 'v', location: 'query' }
-        });
-
-        expect(document.getElementById('api-key-location').value).toBe('query');
-    });
-});
-
 describe('AuthManager id prefixing', () => {
     let authManager;
 

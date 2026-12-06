@@ -193,15 +193,6 @@ describe('response restoration across protocols', () => {
         document.body.innerHTML = '';
     });
 
-    test('gRPC clears a response when the tab has none', async () => {
-        const { manager } = await loadHarness();
-
-        await manager.restoreTabState(tabFor('grpc'));
-
-        expect(manager._restoreResponse).not.toHaveBeenCalled();
-        expect(manager._clearResponse).toHaveBeenCalledWith('tab-1');
-    });
-
     test.each(PROTOCOLS)(
         '%s clears the response when the tab has none',
         async (protocol) => {

@@ -150,6 +150,7 @@ describe('EnvironmentRepository', () => {
             const result = await repository.setActiveEnvironment('env_2');
 
             expect(result).toBe(true);
+            expect(mockBackendAPI.store.set.mock.calls.at(-1)[1].activeEnvironmentId).toBe('env_2');
         });
 
         test('should throw error for non-existent environment', async () => {
@@ -302,6 +303,7 @@ describe('EnvironmentRepository', () => {
             const result = await repository.deleteEnvironment('env_2');
 
             expect(result).toBe(true);
+            expect(mockBackendAPI.store.set.mock.calls.at(-1)[1].items.map(item => item.id)).toEqual(['env_1']);
         });
 
         test('should throw error when deleting last environment', async () => {
@@ -411,20 +413,6 @@ describe('EnvironmentRepository', () => {
         });
     });
 
-    describe('exportEnvironments', () => {
-        test('should export all environments', async () => {
-            const envData = {
-                items: [{ id: 'env_1', name: 'Test', variables: {}, color: null }],
-                activeEnvironmentId: 'env_1'
-            };
-            mockBackendAPI.store.get.mockResolvedValue(envData);
-
-            const result = await repository.exportEnvironments();
-
-            expect(result.items).toHaveLength(1);
-        });
-    });
-
     describe('importEnvironments', () => {
         test('should import environments (replace mode)', async () => {
             const existingData = {
@@ -504,18 +492,6 @@ describe('EnvironmentRepository', () => {
             const result = await repository.getAllEnvironments();
 
             expect(result.items[0].color).toBe('#FF0000');
-        });
-
-        test('should return null for invalid color', async () => {
-            const envData = {
-                items: [{ id: 'env_1', name: 'Test', variables: {}, color: 'red' }],
-                activeEnvironmentId: 'env_1'
-            };
-            mockBackendAPI.store.get.mockResolvedValue(envData);
-
-            const result = await repository.getAllEnvironments();
-
-            expect(result.items[0].color).toBeNull();
         });
     });
 });

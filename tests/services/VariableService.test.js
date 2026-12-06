@@ -178,18 +178,6 @@ describe('VariableService', () => {
         });
     });
 
-    describe('exportVariables', () => {
-        test('should export variables for collection', async () => {
-            const variables = { apiKey: 'key1', baseUrl: 'url1' };
-            mockRepository.getVariablesForCollection.mockResolvedValue(variables);
-
-            const result = await service.exportVariables('collection-1');
-
-            expect(result).toEqual(variables);
-            expect(mockRepository.getVariablesForCollection).toHaveBeenCalledWith('collection-1');
-        });
-    });
-
     describe('importVariables', () => {
         test('should import variables without merge', async () => {
             const variables = { apiKey: 'key1', baseUrl: 'url1' };

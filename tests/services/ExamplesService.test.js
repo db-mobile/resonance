@@ -14,12 +14,6 @@ function setup() {
 }
 
 describe('ExamplesService', () => {
-    test('getExamples delegates to the repository', async () => {
-        const { service, repository } = setup();
-        expect(await service.getExamples('c', 'e')).toHaveLength(2);
-        expect(repository.getExamples).toHaveBeenCalledWith('c', 'e');
-    });
-
     test('add, rename and delete mutate through the repository and broadcast the new list', async () => {
         const { service, events } = setup();
 

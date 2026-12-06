@@ -48,7 +48,6 @@ async function loadApiHandler(sendResult) {
     window.backendAPI = {
         store: { get: jest.fn().mockResolvedValue(null), set: jest.fn().mockResolvedValue(undefined) },
         settings: { get: jest.fn().mockResolvedValue({}) },
-        history: { add: jest.fn().mockResolvedValue(undefined) },
         sendApiRequest: jest.fn().mockResolvedValue(sendResult)
     };
 
@@ -179,7 +178,6 @@ describe('cancelling targets the active tab\'s own request', () => {
         let resolveSend;
         const loaded = await loadApiHandler(null);
         window.backendAPI.sendApiRequest = jest.fn(() => new Promise(resolve => { resolveSend = resolve; }));
-        window.backendAPI.cancelApiRequest = jest.fn().mockResolvedValue({ success: true });
         const sending = loaded.handleSendRequest();
         for (let i = 0; i < 20 && window.backendAPI.sendApiRequest.mock.calls.length === 0; i++) {
             await new Promise(resolve => setTimeout(resolve, 0));
@@ -222,7 +220,6 @@ describe('cancelling a unary gRPC call', () => {
         const { trackInFlight } = await import('../../src/modules/state/inFlightRequests.js');
         setRequestMode('grpc');
         const untrack = trackInFlight('tab-1', 'grpc-req-1');
-        window.backendAPI.cancelApiRequest = jest.fn();
         window.backendAPI.grpc = { unaryCancel: jest.fn().mockResolvedValue(true) };
 
         await loaded.handleCancelRequest();

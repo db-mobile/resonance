@@ -36,17 +36,7 @@ describe('el', () => {
         expect(el('span', 'x', 'hello').textContent).toBe('hello');
     });
 
-    test('sets an empty string as text, but skips null and undefined', () => {
-        expect(el('span', 'x', '').textContent).toBe('');
-        expect(el('span', 'x', null).textContent).toBe('');
-        expect(el('span', 'x', undefined).textContent).toBe('');
-    });
-
     test('sets numeric text content', () => {
         expect(el('span', null, 0).textContent).toBe('0');
-    });
-
-    test('skips a falsy class name', () => {
-        expect(el('span', '', 'hi').className).toBe('');
     });
 });

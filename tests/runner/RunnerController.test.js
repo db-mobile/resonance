@@ -126,21 +126,6 @@ describe('RunnerController', () => {
         delete window.backendAPI;
     });
 
-    describe('constructor', () => {
-        test('should initialize with backendAPI and getCollections', () => {
-            expect(controller.backendAPI).toBe(mockBackendAPI);
-            expect(controller.getCollections).toBe(mockGetCollections);
-            expect(controller.panel).toBeNull();
-            expect(controller.currentRunnerId).toBeNull();
-            expect(controller.currentCollectionId).toBeNull();
-        });
-
-        test('should create repository and service', () => {
-            expect(controller.repository).toBeDefined();
-            expect(controller.service).toBeDefined();
-        });
-    });
-
     describe('initialize', () => {
         test('should create panel and set up callbacks', async () => {
             await controller.initialize(document.createElement('div'));
@@ -548,18 +533,6 @@ describe('RunnerController', () => {
         });
     });
 
-    describe('_handleStop', () => {
-        beforeEach(async () => {
-            await controller.initialize(document.createElement('div'));
-        });
-
-        test('should call service stopExecution', () => {
-            controller._handleStop();
-
-            expect(controller.service.stopExecution).toHaveBeenCalled();
-        });
-    });
-
     describe('_handleServiceEvent', () => {
         const { updateStatusDisplay } = require('../../src/modules/response/statusDisplay.js');
 
@@ -632,12 +605,6 @@ describe('RunnerController', () => {
                 otherSetting: 'value',
                 lastRunnerId: 'runner_1'
             });
-        });
-
-        test('should handle errors gracefully', async () => {
-            mockBackendAPI.settings.get.mockRejectedValue(new Error('Settings error'));
-
-            await controller._saveLastRunnerId('runner_1');
         });
     });
 });

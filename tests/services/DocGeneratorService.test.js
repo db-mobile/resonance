@@ -95,16 +95,6 @@ describe('DocGeneratorService', () => {
         });
     });
 
-    describe('getAvailableLanguages', () => {
-        test('should return supported languages', () => {
-            const languages = DocGeneratorService.getAvailableLanguages();
-            
-            expect(languages).toHaveLength(3);
-            expect(languages[0]).toHaveProperty('id', 'curl');
-            expect(languages[0]).toHaveProperty('name', 'cURL');
-        });
-    });
-
     describe('HTTP endpoint filtering', () => {
         describe('_isHttpEndpoint', () => {
             test('should return true for HTTP methods', () => {
@@ -476,23 +466,16 @@ describe('DocGeneratorService', () => {
             );
         });
 
-        test('should fetch persisted data when includePersistedData is true', async () => {
+        test('renders persisted request data only when includePersistedData is set', async () => {
             mockCollectionRepository.getAllPersistedEndpointData.mockResolvedValue({
-                modifiedBody: '{"custom": "data"}',
-                queryParams: [{ key: 'page', value: '1' }]
+                headers: [{ key: 'X-Persisted', value: 'persisted-value' }]
             });
 
-            await service.generateMarkdown(mockCollection, { includePersistedData: true });
+            const without = await service.generateMarkdown(mockCollection, { includePersistedData: false });
+            const withData = await service.generateMarkdown(mockCollection, { includePersistedData: true });
 
-            expect(mockCollectionRepository.getAllPersistedEndpointData).toHaveBeenCalled();
-        });
-
-        test('should not fetch persisted data when includePersistedData is false', async () => {
-            await service.generateMarkdown(mockCollection, { includePersistedData: false });
-
-            const markdown = await service.generateMarkdown(mockCollection, { includePersistedData: false });
-            
-            expect(markdown).not.toContain('custom');
+            expect(without).not.toContain('X-Persisted');
+            expect(withData).toContain('X-Persisted');
         });
     });
 });

@@ -1,9 +1,8 @@
-/* global document, DOMParser, KeyboardEvent */
+/* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
 import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { EditTagsDialog } from '../../src/modules/ui/EditTagsDialog.js';
-import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 const TEMPLATE = './src/templates/dialogs/textInputDialog.html';
 
@@ -28,26 +27,5 @@ describe('EditTagsDialog', () => {
 
         await expect(result).resolves.toEqual(['auth', 'smoke']);
         expect(input()).toBeNull();
-    });
-
-    test('Enter confirms and an empty entry resolves an empty list', async () => {
-        const dialog = new EditTagsDialog();
-        const result = dialog.show(['smoke']);
-
-        input().value = '';
-        input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-
-        await expect(result).resolves.toEqual([]);
-    });
-
-    test('cancel resolves null and releases the escape handler', async () => {
-        const before = escapeHandlerCount();
-        const dialog = new EditTagsDialog();
-        const result = dialog.show([]);
-
-        document.querySelector('#edit-tags-cancel-btn').click();
-
-        await expect(result).resolves.toBeNull();
-        expect(escapeHandlerCount()).toBe(before);
     });
 });

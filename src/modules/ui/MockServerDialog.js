@@ -172,19 +172,15 @@ export class MockServerDialog extends BaseModal {
                 'tpl-mock-server-empty-state'
             );
             const emptyEl = fragment.firstElementChild;
-            const contentEl = emptyEl.querySelector('[data-role="content"]');
-            if (contentEl) {
-                const raw = translate('mock_server.empty_collections', 'No collections available.<br>Import an OpenAPI or Postman collection first.');
-                contentEl.innerHTML = '';
-                String(raw)
-                    .split(/<br\s*\/?\s*>/i)
-                    .forEach((part, idx) => {
-                        if (idx > 0) {
-                            contentEl.appendChild(document.createElement('br'));
-                        }
-                        contentEl.appendChild(document.createTextNode(part));
-                    });
-            }
+            const raw = translate('mock_server.empty_collections', 'No collections available.<br>Import an OpenAPI or Postman collection first.');
+            String(raw)
+                .split(/<br\s*\/?\s*>/i)
+                .forEach((part, idx) => {
+                    if (idx > 0) {
+                        emptyEl.appendChild(document.createElement('br'));
+                    }
+                    emptyEl.appendChild(document.createTextNode(part));
+                });
             container.innerHTML = '';
             container.appendChild(emptyEl);
             return;
@@ -442,10 +438,7 @@ export class MockServerDialog extends BaseModal {
                     'tpl-mock-server-logs-empty'
                 );
                 const emptyEl = fragment.firstElementChild;
-                const contentEl = emptyEl.querySelector('[data-role="content"]');
-                if (contentEl) {
-                    contentEl.textContent = translate('mock_server.empty_logs', 'No requests logged yet.');
-                }
+                emptyEl.textContent = translate('mock_server.empty_logs', 'No requests logged yet.');
                 container.innerHTML = '';
                 container.appendChild(emptyEl);
                 return;

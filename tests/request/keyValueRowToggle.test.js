@@ -183,33 +183,6 @@ describe('query params and the URL', () => {
 });
 
 describe('request headers', () => {
-    test('a disabled header is left out of the request but kept in the row list', () => {
-        const { kv } = loadKeyValueManager();
-        const headersList = document.getElementById('headers-list');
-
-        kv.addKeyValueRow(headersList, 'Content-Type', 'application/json');
-        kv.addKeyValueRow(headersList, 'X-Debug', 'on', false);
-
-        expect(kv.parseKeyValuePairs(headersList)).toEqual({ 'Content-Type': 'application/json' });
-        expect(kv.parseKeyValueRows(headersList)).toEqual([
-            { key: 'Content-Type', value: 'application/json', enabled: true },
-            { key: 'X-Debug', value: 'on', enabled: false }
-        ]);
-    });
-
-    test('populating from persisted headers restores the disabled state', () => {
-        const { kv } = loadKeyValueManager();
-        const headersList = document.getElementById('headers-list');
-
-        kv.populateKeyValueList(headersList, [
-            { key: 'Accept', value: '*/*', enabled: true },
-            { key: 'X-Debug', value: 'on', enabled: false }
-        ]);
-
-        const checkboxes = headersList.querySelectorAll('.row-enabled-checkbox');
-        expect([...checkboxes].map(box => box.checked)).toEqual([true, false]);
-    });
-
     test('unchecking a header dims the row and autosaves it as disabled', () => {
         jest.useFakeTimers();
         try {

@@ -112,10 +112,6 @@ describe('CollectionRepository endpoint sidecar accessors', () => {
             ? repository[getter]('c1', 'e1')
             : repository.getAllPersistedEndpointData('c1', 'e1').then((data) => data[field]));
 
-        test('exposes the setter', () => {
-            expect(typeof repository[setter]).toBe('function');
-        });
-
         test('returns the stored value', async () => {
             backendAPI.collections.getEndpointData.mockResolvedValue({ [field]: stored });
 
