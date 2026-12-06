@@ -1,9 +1,12 @@
 import { ChangeEmitter } from '../services/ChangeEmitter.js';
+import { UiPreference } from '../storage/UiPreferencesRepository.js';
 
 const LAYOUTS = Object.freeze(['stacked', 'side-by-side']);
 
 export class LayoutManager {
-    constructor() {
+    /** @param {import('../storage/UiPreferencesRepository.js').UiPreferencesRepository} preferences */
+    constructor(preferences) {
+        this.preferences = preferences;
         this.currentLayout = 'stacked';
         this._events = new ChangeEmitter();
         this.ready = this.loadSavedLayout();
@@ -11,7 +14,7 @@ export class LayoutManager {
 
     async loadSavedLayout() {
         try {
-            const saved = await window.backendAPI.store.get('layout');
+            const saved = await this.preferences.get(UiPreference.LAYOUT);
             if (LAYOUTS.includes(saved)) {
                 this.currentLayout = saved;
             }
@@ -40,7 +43,7 @@ export class LayoutManager {
         this.currentLayout = layout;
         this._events.emit(layout);
         try {
-            await window.backendAPI.store.set('layout', layout);
+            await this.preferences.set(UiPreference.LAYOUT, layout);
         } catch {}
     }
 

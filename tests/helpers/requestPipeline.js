@@ -17,7 +17,7 @@ export async function installTestRequestPipeline(app, backendAPI) {
         statusDisplay: { update() {} },
         collectionRepository: new CollectionRepository(backendAPI, null),
         environmentRepository: new EnvironmentRepository(backendAPI, null),
-        mockServerService: new MockServerService(new MockServerRepository(backendAPI), null),
+        mockServerService: new MockServerService({ repository: new MockServerRepository(backendAPI), backendAPI }),
         certificates: {
             getForHost: (host) => app.certificateController?.getForHost(host) ?? null,
             getItems: () => app.certificateController?.getItems?.()

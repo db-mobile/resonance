@@ -16,7 +16,7 @@ export const cookieFeature = {
 
         const repository = new CookieRepository(ctx.backendAPI);
         const service = new CookieJarService(repository);
-        const dialog = new CookieManagerDialog(service, environmentService);
+        const dialog = new CookieManagerDialog({ cookieJarService: service, environmentService, backendAPI: ctx.backendAPI });
         const controller = new CookieController(service, dialog);
 
         environmentService.addChangeListener((event) => {

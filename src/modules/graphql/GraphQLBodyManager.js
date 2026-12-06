@@ -14,7 +14,6 @@ import { resetRequestBias, setRequestBias } from '../shell/resizer.js';
 import { getCurrentMode } from '../request/requestModeManager.js';
 import { getRequestBodyContent, setRequestBodyContent } from '../request/requestBodyHelper.js';
 
-const SCHEMA_STORE_KEY = 'graphqlSchemaCache';
 const SCHEMA_STORE_LIMIT = 50;
 
 /**
@@ -27,7 +26,12 @@ function isGraphQLUrlEvent(e) {
 }
 
 export class GraphQLBodyManager {
-    constructor() {
+    /**
+     * @param {Object} [deps]
+     * @param {import('../storage/GraphqlSchemaRepository.js').GraphqlSchemaRepository|null} [deps.schemaRepository]
+     */
+    constructor({ schemaRepository = null } = {}) {
+        this.schemaRepository = schemaRepository;
         this.graphqlEditor = null;
         this._initializingGql = null;
         this._pendingQuery = null;
@@ -354,8 +358,7 @@ export class GraphQLBodyManager {
         }
         this._schemaStorePromise = (async () => {
             try {
-                const store = await window.backendAPI?.store?.get(SCHEMA_STORE_KEY);
-                return store && typeof store === 'object' ? store : {};
+                return this.schemaRepository ? await this.schemaRepository.load() : {};
             } catch (_e) {
                 return {};
             }
@@ -368,7 +371,7 @@ export class GraphQLBodyManager {
      * @param {object} introspection
      */
     async _saveSchemaToStore(url, introspection) {
-        if (!url || !introspection || !window.backendAPI?.store) {
+        if (!url || !introspection || !this.schemaRepository) {
             return;
         }
         try {
@@ -380,7 +383,7 @@ export class GraphQLBodyManager {
             if (keys.length > SCHEMA_STORE_LIMIT) {
                 toSave = Object.fromEntries(keys.slice(keys.length - SCHEMA_STORE_LIMIT).map((k) => [k, store[k]]));
             }
-            await window.backendAPI.store.set(SCHEMA_STORE_KEY, toSave);
+            await this.schemaRepository.save(toSave);
             this._schemaStorePromise = Promise.resolve(toSave);
         } catch {}
     }

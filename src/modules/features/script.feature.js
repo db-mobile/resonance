@@ -16,7 +16,7 @@ export const scriptFeature = {
         const repository = new ScriptRepository(ctx.backendAPI);
         const service = new ScriptService(repository);
 
-        const inlineScriptManager = new InlineScriptManager();
+        const inlineScriptManager = new InlineScriptManager(ctx.backendAPI);
         inlineScriptManager.initialize();
 
         const consolePanel = new ScriptConsolePanel(null);

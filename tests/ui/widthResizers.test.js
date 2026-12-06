@@ -1,5 +1,6 @@
 /* global document, window, MouseEvent */
 import { initResizer } from '../../src/modules/shell/resizer.js';
+import { UiPreferencesRepository } from '../../src/modules/storage/UiPreferencesRepository.js';
 import { app } from '../../src/modules/core/appContext.js';
 
 const configs = [
@@ -47,7 +48,7 @@ describe.each(configs)('$key resizing', ({ key, handleId, selector, min, directi
 
     test('restores the existing saved width and storage key', async () => {
         window.backendAPI.store.get.mockImplementation(async (name) => name === key ? 420 : null);
-        initResizer();
+        initResizer({ preferences: new UiPreferencesRepository(window.backendAPI) });
         await Promise.resolve();
 
         expect(pane.style.flexBasis).toBe('420px');
@@ -56,13 +57,13 @@ describe.each(configs)('$key resizing', ({ key, handleId, selector, min, directi
 
     test.each([min - 1, 601])('ignores saved width %s outside the bounds', async (width) => {
         window.backendAPI.store.get.mockResolvedValue(width);
-        initResizer();
+        initResizer({ preferences: new UiPreferencesRepository(window.backendAPI) });
         await Promise.resolve();
         expect(pane.style.flexBasis).toBe('');
     });
 
     test('resizes in the correct direction and persists only after the debounce', () => {
-        initResizer();
+        initResizer({ preferences: new UiPreferencesRepository(window.backendAPI) });
         start();
         expect(handle.classList.contains('dragging')).toBe(true);
         expect(document.body.style.cursor).toBe('col-resize');
@@ -88,7 +89,7 @@ describe.each(configs)('$key resizing', ({ key, handleId, selector, min, directi
     });
 
     test('accepts exact bounds and rejects movements beyond either bound', () => {
-        initResizer();
+        initResizer({ preferences: new UiPreferencesRepository(window.backendAPI) });
         start();
         moveTo(min);
         expect(pane.style.flexBasis).toBe(`${min}px`);

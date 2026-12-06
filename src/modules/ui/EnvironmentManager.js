@@ -16,9 +16,10 @@ const SECRET_ROW_SELECTORS = Object.freeze({
 });
 
 export class EnvironmentManager extends BaseModal {
-    constructor(environmentService) {
+    constructor(environmentService, backendAPI = null) {
         super();
         this.service = environmentService;
+        this.backendAPI = backendAPI;
         this.currentEnvironmentId = null;
         this.resolve = null;
     }
@@ -559,8 +560,8 @@ export class EnvironmentManager extends BaseModal {
     }
 
     async saveJsonExport(filename, json) {
-        if (window.backendAPI?.environments?.saveJsonExport) {
-            await window.backendAPI.environments.saveJsonExport(filename, json);
+        if (this.backendAPI?.environments?.saveJsonExport) {
+            await this.backendAPI.environments.saveJsonExport(filename, json);
             return;
         }
 

@@ -77,7 +77,7 @@ export const collectionFeature = {
             collectionService: service,
             listCollections: () => repository.getAll()
         });
-        const curlImportDialog = new CurlImportDialog();
+        const curlImportDialog = new CurlImportDialog(ctx.backendAPI);
         const docGeneratorService = new DocGeneratorService(repository);
 
         // eslint-disable-next-line prefer-const
@@ -125,7 +125,7 @@ export const collectionFeature = {
             confirmDialog: new ConfirmDialog(),
             moveRequestDialog: new MoveRequestDialog(),
             editTagsDialog: new EditTagsDialog(),
-            variableManager: new VariableManager(),
+            variableManager: new VariableManager(ctx.backendAPI),
             collectionAuthDialog: new CollectionAuthDialog(),
             formReader,
             searchInput: document.getElementById('collections-search-input')

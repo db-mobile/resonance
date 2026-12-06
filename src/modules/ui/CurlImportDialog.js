@@ -10,8 +10,10 @@ import { translate } from '../utils/translate.js';
 
 /** @augments */
 export class CurlImportDialog extends BaseModal {
-    constructor() {
+    /** @param {Object|null} [backendAPI] */
+    constructor(backendAPI = null) {
         super();
+        this.backendAPI = backendAPI;
         /** @type {Function|null} */
         this.resolve = null;
         this.parsedRequest = null;
@@ -116,7 +118,7 @@ export class CurlImportDialog extends BaseModal {
 
         if (locationBtn && locationInput) {
             locationBtn.addEventListener('click', async () => {
-                const folderPath = await window.backendAPI.collections.pickDirectory().catch(() => null);
+                const folderPath = await this.backendAPI.collections.pickDirectory().catch(() => null);
                 if (folderPath) {
                     locationInput.value = folderPath;
                     locationInput.title = folderPath;

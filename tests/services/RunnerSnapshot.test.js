@@ -106,7 +106,7 @@ test('multiple collections and missing targets retain queue order and per-entry 
 test('an autosave failure retains the active editor scripts without changing persisted scripts', async () => {
     const { raw, service, runner, backend } = setup(1);
     global.window.backendAPI = { scripts: { save: jest.fn(async () => { throw new Error('disk full'); }) } };
-    const manager = new InlineScriptManager();
+    const manager = new InlineScriptManager(global.window.backendAPI);
     manager.currentCollectionId = 'c'; manager.currentEndpointId = 'e0';
     manager.preRequestEditor = { getContent: () => 'unsaved()' };
     manager.testScriptEditor = { getContent: () => '' };

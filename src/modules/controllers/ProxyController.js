@@ -4,9 +4,13 @@
  */
 
 export class ProxyController {
-    /** @param {ProxyService} proxyService */
-    constructor(proxyService) {
+    /**
+     * @param {ProxyService} proxyService
+     * @param {Object} backendAPI
+     */
+    constructor(proxyService, backendAPI) {
         this.service = proxyService;
+        this.backendAPI = backendAPI;
     }
 
     /** @returns {Promise<Object>} */
@@ -46,6 +50,6 @@ export class ProxyController {
             throw new Error(validationErrors.join('; '));
         }
 
-        return window.backendAPI.proxySettings.test();
+        return this.backendAPI.proxySettings.test();
     }
 }

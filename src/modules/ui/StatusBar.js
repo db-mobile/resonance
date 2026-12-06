@@ -11,8 +11,10 @@ export class StatusBar {
      * @param {Object} [deps.secretStore]
      * @param {Object} [deps.settingsModal]
      * @param {Object} [deps.httpVersionManager]
+     * @param {Object} [deps.backendAPI]
      */
-    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null } = {}) {
+    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null, backendAPI = null } = {}) {
+        this._backendAPI = backendAPI;
         this._httpVersionManager = httpVersionManager;
         this._mockServer = mockServer;
         this._proxyService = proxyService;
@@ -60,7 +62,7 @@ export class StatusBar {
 
     async _loadVersion() {
         try {
-            const version = await window.backendAPI?.app?.getVersion();
+            const version = await this._backendAPI?.app?.getVersion();
             if (version && this._versionEl) {
                 this._versionEl.textContent = `v${version}`;
             }

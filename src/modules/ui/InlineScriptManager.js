@@ -7,7 +7,9 @@ import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { debounce } from '../utils/debounce.js';
 
 export class InlineScriptManager {
-    constructor() {
+    /** @param {Object|null} [backendAPI] */
+    constructor(backendAPI = null) {
+        this.backendAPI = backendAPI;
         this.preRequestContainer = document.getElementById('pre-request-script-container');
         this.testScriptContainer = document.getElementById('test-script-container');
         this.preRequestEditor = null;
@@ -57,7 +59,7 @@ export class InlineScriptManager {
         this.currentEndpointId = endpointId;
 
         try {
-            const scripts = await window.backendAPI.scripts.get(collectionId, endpointId);
+            const scripts = await this.backendAPI.scripts.get(collectionId, endpointId);
 
             if (this.preRequestEditor) {
                 this.preRequestEditor.setContent(scripts.preRequestScript || '', { emitChange: false });
@@ -112,7 +114,7 @@ export class InlineScriptManager {
         };
 
         try {
-            await window.backendAPI.scripts.save(collectionId, endpointId, scripts);
+            await this.backendAPI.scripts.save(collectionId, endpointId, scripts);
         } catch {}
     }
 

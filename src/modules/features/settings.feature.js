@@ -3,6 +3,7 @@
  * @module features/settings.feature
  */
 
+import { UiPreferencesRepository } from '../storage/UiPreferencesRepository.js';
 import { ThemeManager } from '../settings/ThemeManager.js';
 import { LayoutManager } from '../settings/LayoutManager.js';
 import { HttpVersionManager } from '../settings/HttpVersionManager.js';
@@ -14,8 +15,9 @@ import { i18n } from '../../i18n/I18nManager.js';
 export const settingsFeature = {
     name: 'settings',
     create(ctx) {
-        const themeManager = new ThemeManager();
-        const layoutManager = new LayoutManager();
+        const preferences = new UiPreferencesRepository(ctx.backendAPI);
+        const themeManager = new ThemeManager(preferences);
+        const layoutManager = new LayoutManager(preferences);
         const httpVersionManager = new HttpVersionManager();
         const timeoutManager = new TimeoutManager();
 
@@ -26,10 +28,11 @@ export const settingsFeature = {
             timeoutManager,
             proxyController: ctx.get('proxyController'),
             certificateController: ctx.get('certificateController'),
-            layoutManager
+            layoutManager,
+            backendAPI: ctx.backendAPI
         });
 
-        return { themeManager, layoutManager, httpVersionManager, timeoutManager, modal };
+        return { preferences, themeManager, layoutManager, httpVersionManager, timeoutManager, modal };
     },
     globals: { settingsModal: 'modal' },
     init({ modal, layoutManager }) {

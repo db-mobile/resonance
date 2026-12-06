@@ -15,7 +15,7 @@ export const environmentFeature = {
     create(ctx) {
         const repository = new EnvironmentRepository(ctx.backendAPI, ctx.secretStore);
         const service = new EnvironmentService(repository, ctx.statusDisplay);
-        const manager = new EnvironmentManager(service);
+        const manager = new EnvironmentManager(service, ctx.backendAPI);
 
         // eslint-disable-next-line prefer-const
         let controller;

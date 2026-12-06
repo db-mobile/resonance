@@ -28,7 +28,7 @@ describe('MockServerService', () => {
             reloadSettings: jest.fn().mockResolvedValue(undefined)
         };
         window.backendAPI = { mockServer: mockServerApi };
-        service = new MockServerService(repository, statusDisplay);
+        service = new MockServerService({ repository, statusDisplay, backendAPI: window.backendAPI });
     });
 
     afterEach(() => {
@@ -233,7 +233,9 @@ describe('MockServerService', () => {
                 return { success: true };
             };
             mockServerApi.reloadSettings.mockImplementation((...args) => reload(...args));
-            service = new MockServerService(repository, statusDisplay, async () => collections);
+            service = new MockServerService({
+                repository, statusDisplay, backendAPI: window.backendAPI, getCollections: async () => collections
+            });
         });
 
         test('enabling an unloaded collection loads its routes before reporting success', async () => {

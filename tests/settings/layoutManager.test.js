@@ -1,5 +1,6 @@
 /* global window */
 import { LayoutManager } from '../../src/modules/settings/LayoutManager.js';
+import { UiPreferencesRepository } from '../../src/modules/storage/UiPreferencesRepository.js';
 
 describe('LayoutManager', () => {
     let store;
@@ -16,14 +17,14 @@ describe('LayoutManager', () => {
 
     test('defaults to stacked and ignores unknown stored values', async () => {
         store.layout = 'diagonal';
-        const manager = new LayoutManager();
+        const manager = new LayoutManager(new UiPreferencesRepository(window.backendAPI));
         await manager.ready;
         expect(manager.getLayout()).toBe('stacked');
     });
 
     test('loads the saved layout and notifies listeners on toggle', async () => {
         store.layout = 'side-by-side';
-        const manager = new LayoutManager();
+        const manager = new LayoutManager(new UiPreferencesRepository(window.backendAPI));
         await manager.ready;
         expect(manager.getLayout()).toBe('side-by-side');
 
@@ -36,7 +37,7 @@ describe('LayoutManager', () => {
     });
 
     test('setting the current layout again is a no-op', async () => {
-        const manager = new LayoutManager();
+        const manager = new LayoutManager(new UiPreferencesRepository(window.backendAPI));
         await manager.ready;
         const listener = jest.fn();
         manager.addChangeListener(listener);

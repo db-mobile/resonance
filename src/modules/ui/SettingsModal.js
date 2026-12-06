@@ -30,6 +30,7 @@ export class SettingsModal extends BaseModal {
      * @param {Object|null} [deps.proxyController]
      * @param {Object|null} [deps.certificateController]
      * @param {Object|null} [deps.layoutManager]
+     * @param {Object|null} [deps.backendAPI]
      */
     constructor({
         themeManager,
@@ -38,9 +39,11 @@ export class SettingsModal extends BaseModal {
         timeoutManager = null,
         proxyController = null,
         certificateController = null,
-        layoutManager = null
+        layoutManager = null,
+        backendAPI = null
     } = {}) {
         super();
+        this.backendAPI = backendAPI;
         this.themeManager = themeManager;
         this.layoutManager = layoutManager;
         this.i18nManager = i18nManager;
@@ -87,7 +90,7 @@ export class SettingsModal extends BaseModal {
         let currentHistoryLimit = 100;
         let currentCheckUpdatesOnLaunch = false;
         try {
-            const settings = await window.backendAPI.settings.get();
+            const settings = await this.backendAPI.settings.get();
             currentVerifySsl = settings.verifySsl !== false;
             currentFollowRedirects = settings.followRedirects !== false;
             currentHistoryLimit = settings.historyLimit || 100;
@@ -115,8 +118,8 @@ export class SettingsModal extends BaseModal {
         });
 
         const currentVersionSpan = dialog.querySelector('#settings-current-version');
-        if (currentVersionSpan && window.backendAPI?.app?.getVersion) {
-            window.backendAPI.app.getVersion().then(version => {
+        if (currentVersionSpan && this.backendAPI?.app?.getVersion) {
+            this.backendAPI.app.getVersion().then(version => {
                 currentVersionSpan.textContent = version;
             }).catch(() => {
                 currentVersionSpan.textContent = 'Unknown';
@@ -378,7 +381,7 @@ export class SettingsModal extends BaseModal {
         row.querySelectorAll('[data-role="cert-pick"]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 try {
-                    const pickedPath = await window.backendAPI.certificates.pickFile(btn.dataset.kind);
+                    const pickedPath = await this.backendAPI.certificates.pickFile(btn.dataset.kind);
                     if (pickedPath) {
                         pathInputs[btn.dataset.kind].value = pickedPath;
                         this._validateRow(row);
@@ -624,12 +627,12 @@ export class SettingsModal extends BaseModal {
             setStatus(translate('settings.checking_updates', 'Checking...'));
 
             try {
-                if (!window.backendAPI?.updater?.check) {
+                if (!this.backendAPI?.updater?.check) {
                     setStatus(translate('settings.updates_not_available', 'Updates not available in this build'), 'info');
                     return;
                 }
 
-                const update = await window.backendAPI.updater.check();
+                const update = await this.backendAPI.updater.check();
 
                 if (!update?.available) {
                     setStatus(translate('settings.up_to_date', 'You are up to date!'), 'success');
@@ -647,7 +650,7 @@ export class SettingsModal extends BaseModal {
                     installBtn.remove();
                     setStatus(translate('settings.downloading_update', 'Downloading...'));
                     try {
-                        await window.backendAPI.updater.downloadAndInstall(update);
+                        await this.backendAPI.updater.downloadAndInstall(update);
                         setStatus(translate('settings.update_installed', 'Update installed! Restart to apply.'), 'success');
                     } catch (err) {
                         setStatus(`Error: ${formatUpdateError(err)}`, 'error');
@@ -673,10 +676,10 @@ export class SettingsModal extends BaseModal {
      */
     async _applyInstallInfo(dialog, checkUpdatesBtn, checkUpdatesOnLaunchCheckbox) {
         try {
-            if (!window.backendAPI?.updater?.getInstallInfo) {
+            if (!this.backendAPI?.updater?.getInstallInfo) {
                 return;
             }
-            const installInfo = await window.backendAPI.updater.getInstallInfo();
+            const installInfo = await this.backendAPI.updater.getInstallInfo();
             if (installInfo.autoUpdateSupported) {
                 return;
             }

@@ -25,7 +25,7 @@ describe('SettingsModal translation', () => {
         i18n.translations = de;
         i18n.currentLanguage = 'de';
         const themeManager = { getCurrentTheme: () => 'system', getAvailableAccents: () => [], getAccent: () => 'blue' };
-        const modal = new SettingsModal({ themeManager, i18nManager: i18n });
+        const modal = new SettingsModal({ themeManager, i18nManager: i18n, backendAPI: window.backendAPI });
 
         const overlay = await modal.createModal();
 

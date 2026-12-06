@@ -13,10 +13,17 @@ import { updateSetting } from '../state/settingsCache.js';
 import { translate } from '../utils/translate.js';
 
 export class CookieManagerDialog extends BaseModal {
-    constructor(cookieJarService, environmentService) {
+    /**
+     * @param {Object} deps
+     * @param {Object} deps.cookieJarService
+     * @param {Object} deps.environmentService
+     * @param {Object} deps.backendAPI
+     */
+    constructor({ cookieJarService, environmentService, backendAPI }) {
         super();
         this.service = cookieJarService;
         this.environmentService = environmentService;
+        this.backendAPI = backendAPI;
         this.resolve = null;
         this.releaseEscape = null;
         this._allCookies = [];
@@ -163,7 +170,7 @@ export class CookieManagerDialog extends BaseModal {
         const toggle = content.querySelector('#cookie-manager-enabled-toggle');
         if (!toggle) { return; }
         try {
-            const settings = await window.backendAPI.settings.get();
+            const settings = await this.backendAPI.settings.get();
             toggle.checked = settings.cookieJarEnabled !== false;
         } catch (_e) {
             toggle.checked = true;
@@ -390,7 +397,7 @@ export class CookieManagerDialog extends BaseModal {
             2
         );
         const safeName = (this._environmentName || this._environmentId).replace(/[^a-zA-Z0-9]/g, '_');
-        const result = await window.backendAPI.environments.saveJsonExport(`cookies_${safeName}.json`, content);
+        const result = await this.backendAPI.environments.saveJsonExport(`cookies_${safeName}.json`, content);
         if (result?.success) {
             toast.success(translate('cookies.export_success', 'Cookies exported'));
         }
@@ -399,7 +406,7 @@ export class CookieManagerDialog extends BaseModal {
     async _importCookies() {
         let doc;
         try {
-            doc = await window.backendAPI.cookies.importCookieFile();
+            doc = await this.backendAPI.cookies.importCookieFile();
         } catch (error) {
             toast.error(typeof error === 'string' ? error : error.message);
             return;

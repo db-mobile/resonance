@@ -8,11 +8,15 @@ import { ChangeEmitter } from './ChangeEmitter.js';
 
 export class MockServerService {
     /**
-     * @param {MockServerRepository} repository
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} deps
+     * @param {MockServerRepository} deps.repository
+     * @param {IStatusDisplay|null} [deps.statusDisplay]
+     * @param {Object} deps.backendAPI
+     * @param {function(): Promise<Array<Object>>} [deps.getCollections]
      */
-    constructor(repository, statusDisplay, getCollections = async () => []) {
+    constructor({ repository, statusDisplay = null, backendAPI, getCollections = async () => [] }) {
         this.repository = repository;
+        this.backendAPI = backendAPI;
         this.getCollections = getCollections;
         this._mutationChain = Promise.resolve();
         this.statusDisplay = statusDisplay;
@@ -53,7 +57,7 @@ export class MockServerService {
                 throw error;
             }
 
-            const result = await window.backendAPI.mockServer.start(settings, enabledCollections);
+            const result = await this.backendAPI.mockServer.start(settings, enabledCollections);
 
             if (result.success) {
                 this.statusDisplay.update(`Mock server started on port ${result.port}`, null);
@@ -77,7 +81,7 @@ export class MockServerService {
 
     async _stopServer() {
         try {
-            const result = await window.backendAPI.mockServer.stop();
+            const result = await this.backendAPI.mockServer.stop();
 
             if (result.success) {
                 this.statusDisplay.update('Mock server stopped', null);
@@ -97,7 +101,7 @@ export class MockServerService {
     /** @returns {Promise<Object>} */
     async getStatus() {
         try {
-            return await window.backendAPI.mockServer.status();
+            return await this.backendAPI.mockServer.status();
         } catch (error) {
             return {
                 running: false,
@@ -138,7 +142,7 @@ export class MockServerService {
      */
     async getRequestLogs(limit = 20) {
         try {
-            return await window.backendAPI.mockServer.logs(limit);
+            return await this.backendAPI.mockServer.logs(limit);
         } catch (error) {
             return [];
         }
@@ -146,7 +150,7 @@ export class MockServerService {
 
     /** @returns {Promise<Object>} */
     async clearRequestLogs() {
-        return window.backendAPI.mockServer.clearLogs();
+        return this.backendAPI.mockServer.clearLogs();
     }
 
     /** @returns {Promise<Object>} */
@@ -277,7 +281,7 @@ export class MockServerService {
     toggleCollectionEnabled(collectionId) {
         return this._serialize(() => withErrorReporting(this.statusDisplay, 'Error toggling collection', async () => {
             const previous = await this.repository.getSettings();
-            const status = await window.backendAPI.mockServer.status();
+            const status = await this.backendAPI.mockServer.status();
             const collections = status.running ? await this.getCollections() : [];
             const settings = await this.repository.toggleCollectionEnabled(collectionId);
             if (status.running) {
@@ -287,7 +291,7 @@ export class MockServerService {
                     if (settings.enabledCollections.some(id => !availableIds.has(id))) {
                         throw new Error('An enabled collection is no longer available');
                     }
-                    const result = await window.backendAPI.mockServer.reloadSettings(settings, enabled);
+                    const result = await this.backendAPI.mockServer.reloadSettings(settings, enabled);
                     if (!result.success) { throw new Error(result.message || 'Could not reload mock routes'); }
                 } catch (error) {
                     await this.repository.saveSettings(previous);
@@ -358,7 +362,7 @@ export class MockServerService {
         try {
             const status = await this.getStatus();
             if (status.running) {
-                await window.backendAPI.mockServer.reloadSettings(await this.repository.getSettings());
+                await this.backendAPI.mockServer.reloadSettings(await this.repository.getSettings());
             }
         } catch {
         }

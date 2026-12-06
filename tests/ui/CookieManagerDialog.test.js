@@ -48,8 +48,12 @@ describe('CookieManagerDialog add/edit', () => {
             )
         );
         service = new CookieJarService(new CookieRepository(window.backendAPI));
-        dialog = new CookieManagerDialog(service, {
-            getAllEnvironments: jest.fn(async () => [{ id: 'env-dev', name: 'Dev', color: null }])
+        dialog = new CookieManagerDialog({
+            cookieJarService: service,
+            environmentService: {
+                getAllEnvironments: jest.fn(async () => [{ id: 'env-dev', name: 'Dev', color: null }])
+            },
+            backendAPI: window.backendAPI
         });
     });
 

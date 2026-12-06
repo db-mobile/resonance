@@ -114,7 +114,7 @@ const workspaceTabService = workspaceTab.service;
 const workspaceTabStateManager = workspaceTab.stateManager;
 const settingsModal = featureRegistry.get('settings').modal;
 const collectionController = featureRegistry.get('collection').controller;
-const { layoutManager } = featureRegistry.get('settings');
+const { layoutManager, preferences: uiPreferences } = featureRegistry.get('settings');
 
 /**
  * @param {Function} callback
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initKeyValueListeners();
     collectionController.initializeBodyTracking(bodyInput);
-    initResizer(layoutManager);
+    initResizer({ preferences: uiPreferences, layoutManager });
     initAppShortcuts({ workspaceTabController, collectionController, environmentController, settingsModal, layoutManager });
     initPrimaryMenu();
 
@@ -258,7 +258,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             proxyService: featureRegistry.get('proxy').service,
             secretStore,
             settingsModal,
-            httpVersionManager: featureRegistry.get('settings').httpVersionManager
+            httpVersionManager: featureRegistry.get('settings').httpVersionManager,
+            backendAPI: window.backendAPI
         });
         statusBar.initialize();
         app.statusBar = statusBar;

@@ -54,7 +54,7 @@ describe('RunnerService', () => {
             statusDisplay: mockStatusDisplay,
             collectionRepository: new CollectionRepository(mockBackendAPI, null),
             environmentRepository: new EnvironmentRepository(mockBackendAPI, null),
-            mockServerService: new MockServerService(new MockServerRepository(mockBackendAPI), null),
+            mockServerService: new MockServerService({ repository: new MockServerRepository(mockBackendAPI), backendAPI: mockBackendAPI }),
             certificates: new CertificateService(new CertificateRepository(mockBackendAPI))
         });
         service = new RunnerService(mockRepository, mockBackendAPI, mockStatusDisplay, { pipeline });

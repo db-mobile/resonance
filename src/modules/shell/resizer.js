@@ -1,5 +1,6 @@
 import { app } from '../core/appContext.js';
 import { debounce } from '../utils/debounce.js';
+import { UiPreference } from '../storage/UiPreferencesRepository.js';
 import { startDragSession } from '../ui/dragSession.js';
 
 const SPLIT_LAYOUTS = Object.freeze({
@@ -49,16 +50,20 @@ export function resetRequestBias() {
 }
 
 class Resizer {
-    /** @param {import('../settings/LayoutManager.js').LayoutManager|null} layoutManager */
-    constructor(layoutManager = null) {
+    /**
+     * @param {import('../settings/LayoutManager.js').LayoutManager|null} layoutManager
+     * @param {import('../storage/UiPreferencesRepository.js').UiPreferencesRepository} preferences
+     */
+    constructor(layoutManager, preferences) {
         this.layoutManager = layoutManager;
+        this.preferences = preferences;
         this.startPos = 0;
         this.startRequestSize = 0;
         this.startResponseSize = 0;
         this.effective = null;
         this.ratios = {};
         this._debouncedSave = debounce((ratios) => {
-            window.backendAPI.store.set('requestSplit', ratios).catch(() => {});
+            this.preferences.set(UiPreference.REQUEST_SPLIT, ratios).catch(() => {});
         }, 300);
         this.handleWindowResize = debounce(() => this._refitToWindow(), 100);
 
@@ -87,7 +92,7 @@ class Resizer {
 
     async _restoreRatios() {
         try {
-            const saved = await window.backendAPI.store.get('requestSplit');
+            const saved = await this.preferences.get(UiPreference.REQUEST_SPLIT);
             if (saved && typeof saved === 'object') {
                 for (const layout of Object.keys(SPLIT_LAYOUTS)) {
                     if (typeof saved[layout] === 'number' && saved[layout] > 0 && saved[layout] < 1) {
@@ -231,13 +236,13 @@ class Resizer {
 }
 
 /** Initialize one of the fixed-width panes; direction follows its anchored edge. */
-async function initWidthResizer({ handleId, paneSelector, storageKey, minWidth, direction, applyWidth, onEnd }) {
+async function initWidthResizer({ preferences, handleId, paneSelector, storageKey, minWidth, direction, applyWidth, onEnd }) {
     const handle = document.getElementById(handleId);
     const pane = document.querySelector(paneSelector);
     if (!handle || !pane) {return;}
 
     const save = debounce((width) => {
-        window.backendAPI.store.set(storageKey, width).catch(() => {});
+        preferences.set(storageKey, width).catch(() => {});
     }, 300);
 
     handle.addEventListener('mousedown', (event) => {
@@ -262,20 +267,26 @@ async function initWidthResizer({ handleId, paneSelector, storageKey, minWidth, 
     handle.addEventListener('selectstart', (event) => event.preventDefault());
 
     try {
-        const saved = await window.backendAPI.store.get(storageKey);
+        const saved = await preferences.get(storageKey);
         if (saved && saved >= minWidth && saved <= 600) {
             applyWidth(pane, saved);
         }
     } catch {}
 }
 
-/** @param {import('../settings/LayoutManager.js').LayoutManager|null} [layoutManager] */
-export function initResizer(layoutManager = null) {
-    new Resizer(layoutManager);
+/**
+ * @param {Object} deps
+ * @param {import('../storage/UiPreferencesRepository.js').UiPreferencesRepository} deps.preferences
+ * @param {import('../settings/LayoutManager.js').LayoutManager|null} [deps.layoutManager]
+ * @returns {void}
+ */
+export function initResizer({ preferences, layoutManager = null }) {
+    new Resizer(layoutManager, preferences);
     initWidthResizer({
+        preferences,
         handleId: 'horizontal-resizer-handle',
         paneSelector: '.collections-sidebar',
-        storageKey: 'sidebarWidth',
+        storageKey: UiPreference.SIDEBAR_WIDTH,
         minWidth: 200,
         direction: 1,
         applyWidth: (pane, width) => {
@@ -284,9 +295,10 @@ export function initResizer(layoutManager = null) {
         }
     });
     initWidthResizer({
+        preferences,
         handleId: 'graphql-explorer-resizer-handle',
         paneSelector: '#graphql-docs-rail',
-        storageKey: 'graphqlExplorerWidth',
+        storageKey: UiPreference.GRAPHQL_EXPLORER_WIDTH,
         minWidth: 240,
         direction: -1,
         applyWidth: (pane, width) => { pane.style.flex = `0 0 ${width}px`; },

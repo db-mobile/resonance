@@ -16,8 +16,10 @@ const SECRET_ROW_SELECTORS = Object.freeze({
 });
 
 export class VariableManager extends BaseModal {
-    constructor() {
+    /** @param {Object|null} [backendAPI] */
+    constructor(backendAPI = null) {
         super();
+        this.backendAPI = backendAPI;
         this.onSave = null;
         this.onCancel = null;
     }
@@ -271,9 +273,9 @@ export class VariableManager extends BaseModal {
 
         const json = JSON.stringify(variables, null, 2);
 
-        if (window.backendAPI?.environments?.saveJsonExport) {
+        if (this.backendAPI?.environments?.saveJsonExport) {
             try {
-                const result = await window.backendAPI.environments.saveJsonExport('collection-variables.json', json);
+                const result = await this.backendAPI.environments.saveJsonExport('collection-variables.json', json);
                 if (result?.cancelled) {
                     return;
                 }

@@ -1,5 +1,9 @@
+import { UiPreference } from '../storage/UiPreferencesRepository.js';
+
 export class ThemeManager {
-    constructor() {
+    /** @param {import('../storage/UiPreferencesRepository.js').UiPreferencesRepository} preferences */
+    constructor(preferences) {
+        this.preferences = preferences;
         this.currentTheme = 'system';
         this.currentAccent = 'green';
         this.currentThemeLink = null;
@@ -18,7 +22,7 @@ export class ThemeManager {
 
     async loadSavedTheme() {
         try {
-            let savedTheme = await window.backendAPI.store.get('theme');
+            let savedTheme = await this.preferences.get(UiPreference.THEME);
             if (savedTheme === 'blueprint' || savedTheme === 'black') {
                 savedTheme = 'dark';
                 await this.saveTheme('dark');
@@ -31,7 +35,7 @@ export class ThemeManager {
 
     async loadSavedAccent() {
         try {
-            const savedAccent = await window.backendAPI.store.get('accent');
+            const savedAccent = await this.preferences.get(UiPreference.ACCENT);
             this.currentAccent = savedAccent || 'green';
         } catch (error) {
             this.currentAccent = 'green';
@@ -40,13 +44,13 @@ export class ThemeManager {
 
     async saveTheme(theme) {
         try {
-            await window.backendAPI.store.set('theme', theme);
+            await this.preferences.set(UiPreference.THEME, theme);
         } catch {}
     }
 
     async saveAccent(accent) {
         try {
-            await window.backendAPI.store.set('accent', accent);
+            await this.preferences.set(UiPreference.ACCENT, accent);
         } catch {}
     }
 
