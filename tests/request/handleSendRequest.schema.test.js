@@ -1,6 +1,9 @@
 import { installExecutionMock } from '../helpers/coreExecution.js';
 /* global document, window */
 import { requestBarMarkup, requestFormMarkup } from '../helpers/requestBarMarkup.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 function deferred() {
     let resolve;
@@ -76,9 +79,10 @@ async function loadApiHandler() {
     await installTestRequestPipeline(app, window.backendAPI);
 
     const updateTab = jest.fn().mockResolvedValue(undefined);
-    app.workspaceTabController = {
+    tabController = {
         service: { getActiveTabId: jest.fn().mockResolvedValue('tab-1'), updateTab }
     };
+    bindTabController(tabController);
 
     const container = {
         tabId: 'tab-1',

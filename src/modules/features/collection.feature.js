@@ -25,7 +25,7 @@ import { CollectionDialogs } from '../ui/CollectionDialogs.js';
 import { CollectionAuthDialog } from '../ui/CollectionAuthDialog.js';
 import { CollectionController } from '../controllers/CollectionController.js';
 import { RequestFormReader } from '../request/RequestFormReader.js';
-import { app } from '../core/appContext.js';
+import { captureGrpcState } from '../grpc/grpcHandler.js';
 
 /**
  * @param {Object} controller
@@ -70,7 +70,7 @@ export const collectionFeature = {
         const formReader = new RequestFormReader({
             authManager: ctx.get('authManager') ?? null,
             graphqlBodyManager: ctx.get('graphqlBodyManager') ?? null,
-            captureGrpcState: () => (app.captureGrpcState ? app.captureGrpcState() : {})
+            captureGrpcState
         });
         const collectionDialogs = new CollectionDialogs({
             backendAPI: ctx.backendAPI,
@@ -90,7 +90,8 @@ export const collectionFeature = {
             repository,
             collectionService: service,
             schemaProcessor,
-            setActiveEndpoint: (collectionId, endpointId) => renderer.setActiveEndpoint(collectionId, endpointId)
+            setActiveEndpoint: (collectionId, endpointId) => renderer.setActiveEndpoint(collectionId, endpointId),
+            loadEndpoint: (endpointData) => ctx.get('workspaceTabController').loadEndpoint(endpointData)
         });
         const importExportService = new CollectionImportExportService({
             backendAPI: ctx.backendAPI,
@@ -100,14 +101,19 @@ export const collectionFeature = {
             statusDisplay: ctx.statusDisplay,
             collectionDialogs,
             curlImportDialog,
-            refreshCollections
+            refreshCollections,
+            importEnvironment: (environment) => ctx.get('environmentController')?.handleImportEnvironment(environment),
+            openEndpoint: (collection, endpoint) => controller.handleEndpointClick(collection, endpoint),
+            createTab: () => ctx.get('workspaceTabController')?.createNewTab()
         });
         const requestPersistenceService = new CollectionRequestPersistenceService({
             repository,
             collectionService: service,
             statusDisplay: ctx.statusDisplay,
             refreshCollections: () => refreshCollections(true),
-            formReader
+            formReader,
+            getActiveTab: () => ctx.get('workspaceTabController')?.getActiveTab(),
+            updateActiveTabRequest: (request) => ctx.get('workspaceTabController')?.updateActiveTabRequest(request)
         });
 
         controller = new CollectionController({

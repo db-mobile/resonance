@@ -3,7 +3,6 @@
  * @module shell/appShortcuts
  */
 
-import { app } from '../core/appContext.js';
 import { sendRequestBtn, cancelRequestBtn, curlBtn, importCollectionBtn, urlInput } from '../core/domElements.js';
 import { handleSendRequest, handleCancelRequest, handleGenerateCurl } from '../request/apiHandler.js';
 import { keyboardShortcuts } from './keyboardShortcuts.js';
@@ -13,6 +12,7 @@ import { setHistoryVisible } from './historySidebar.js';
 let workspaceTabController = null;
 let collectionController = null;
 let environmentController = null;
+let cookieController = null;
 let settingsModal = null;
 let layoutManager = null;
 
@@ -80,8 +80,8 @@ const SHORTCUTS = [
     {
         key: 'KeyJ', ctrl: true, category: 'Navigation', description: 'Open cookie jar', hintTarget: 'cookie-jar-btn',
         handler: () => {
-            if (app.cookieController) {
-                app.cookieController.openCookieManager();
+            if (cookieController) {
+                cookieController.openCookieManager();
             }
         }
     },
@@ -211,7 +211,7 @@ function applyShortcutHints() {
  * @returns {void}
  */
 export function initAppShortcuts(deps) {
-    ({ workspaceTabController, collectionController, environmentController, settingsModal, layoutManager } = deps);
+    ({ workspaceTabController, collectionController, environmentController, cookieController, settingsModal, layoutManager } = deps);
     registerShortcuts();
     applyShortcutHints();
 }

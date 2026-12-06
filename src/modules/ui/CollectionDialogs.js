@@ -3,14 +3,13 @@
  * @module ui/CollectionDialogs
  */
 
-import { app } from '../core/appContext.js';
 import { templateLoader } from '../core/templateLoader.js';
 import { DocGeneratorService } from '../services/DocGeneratorService.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { BaseModal } from './BaseModal.js';
 import { normalizeKeyValueRows } from '../utils/keyValueRows.js';
 import { fileNameFromPath } from '../utils/fileName.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 import { normalizeMqttData } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
 
@@ -69,9 +68,7 @@ export class CollectionDialogs {
         const modal = new BaseModal();
         const dialog = modal.mount({ ...config, closeOnOverlayClick: false });
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(dialog);
-        }
+        translateUI(dialog);
 
         let settled = false;
 
@@ -517,9 +514,8 @@ export class CollectionDialogs {
             let selectedFilePath = '';
             let selectedStoragePath = defaultStoragePath;
 
-            const t = (key, fallback) => (app.i18n && app.i18n.t) ? app.i18n.t(key) : fallback;
-            titleElement.textContent = t('import_dialog.title_collection', 'Import File');
-            subtitleElement.textContent = t('import_dialog.subtitle_collection', 'Choose an OpenAPI/Swagger, Postman, Insomnia, or HAR file, or a Postman or Insomnia environment export — the format is detected automatically.');
+            titleElement.textContent = translate('import_dialog.title_collection', 'Import File');
+            subtitleElement.textContent = translate('import_dialog.subtitle_collection', 'Choose an OpenAPI/Swagger, Postman, Insomnia, or HAR file, or a Postman or Insomnia environment export — the format is detected automatically.');
 
             const setError = (message = '') => {
                 if (!message) {
@@ -533,17 +529,17 @@ export class CollectionDialogs {
 
             const setSourceFile = (path) => {
                 selectedFilePath = path;
-                sourceFileInput.textContent = path ? fileNameFromPath(path) : t('import_dialog.no_file_selected', 'No file selected');
+                sourceFileInput.textContent = path ? fileNameFromPath(path) : translate('import_dialog.no_file_selected', 'No file selected');
                 sourceFileInput.title = path || '';
-                sourceFileMeta.textContent = path || t('import_dialog.supported_formats', 'Supported formats depend on the import type.');
+                sourceFileMeta.textContent = path || translate('import_dialog.supported_formats', 'Supported formats depend on the import type.');
                 sourceFileCard.classList.toggle('is-selected', Boolean(path));
             };
 
             const setDestinationFolder = (path) => {
                 selectedStoragePath = path;
-                destinationFolderInput.textContent = path || t('import_dialog.default_storage', 'Default app storage');
+                destinationFolderInput.textContent = path || translate('import_dialog.default_storage', 'Default app storage');
                 destinationFolderInput.title = path || '';
-                destinationFolderMeta.textContent = t('import_dialog.destination_meta', 'Choose the parent folder for the imported collection.');
+                destinationFolderMeta.textContent = translate('import_dialog.destination_meta', 'Choose the parent folder for the imported collection.');
                 destinationCard.classList.toggle('is-selected', Boolean(path));
             };
 
@@ -579,7 +575,7 @@ export class CollectionDialogs {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 if (!selectedFilePath) {
-                    setError(t('import_dialog.error_no_file', 'Choose an import file before continuing.'));
+                    setError(translate('import_dialog.error_no_file', 'Choose an import file before continuing.'));
                     sourceFileBtn.focus();
                     return;
                 }

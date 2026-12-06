@@ -2,7 +2,7 @@ import { getCurrentEndpoint } from '../state/currentEndpoint.js';
 import { app } from '../core/appContext.js';
 import { pathParamsList, addPathParamBtn, headersList, addHeaderBtn, queryParamsList, addQueryParamBtn, urlInput } from '../core/domElements.js';
 import { debounce } from '../utils/debounce.js';
-import { markTabModified } from '../state/tabModified.js';
+import { markTabModified } from '../state/activeTab.js';
 import { notifyUrlUpdated } from '../ui/mirroredUrlSection.js';
 import { decorateInputsIn } from '../ui/inputDecorator.js';
 import { parseUrlQueryPairs } from '../utils/queryString.js';

@@ -34,7 +34,7 @@ export const settingsFeature = {
 
         return { preferences, themeManager, layoutManager, httpVersionManager, timeoutManager, modal };
     },
-    globals: { settingsModal: 'modal' },
+    provides: { settingsModal: 'modal', httpVersionManager: 'httpVersionManager' },
     init({ modal, layoutManager }) {
         document.getElementById('settings-btn')?.addEventListener('click', () => modal.show());
 

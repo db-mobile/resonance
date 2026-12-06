@@ -3,7 +3,6 @@
  * @module controllers/WorkspaceTabController
  */
 
-import { app } from '../core/appContext.js';
 import { getCurrentEndpoint, setCurrentEndpoint } from '../state/currentEndpoint.js';
 import { toast } from '../ui/Toast.js';
 import { flushPendingSaves, registerPendingSave } from '../state/pendingSaves.js';
@@ -128,10 +127,11 @@ export class WorkspaceTabController {
      * @param {WorkspaceTabBar} tabBar
      * @param {WorkspaceTabStateManager} stateManager
      * @param {ResponseContainerManager} responseContainerManager
-     * @param {{requestPipeline?: Object, collectionRequests?: Object, runnerDeps?: Object}} [deps]
+     * @param {{requestPipeline?: Object, collectionRequests?: Object, runnerDeps?: Object, scripts?: Object}} [deps]
      */
-    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null, runnerDeps = null } = {}) {
+    constructor(service, tabBar, stateManager, responseContainerManager, { requestPipeline = null, collectionRequests = null, runnerDeps = null, scripts = null } = {}) {
         this.service = service;
+        this.scripts = scripts;
         this.runnerDeps = runnerDeps;
         this.requestPipeline = requestPipeline;
         this.collectionRequests = collectionRequests;
@@ -161,7 +161,8 @@ export class WorkspaceTabController {
             responseContainerManager: this.responseContainerManager,
             tabBar: this.tabBar,
             updateUIForTabType: (tab) => this._updateUIForTabType(tab),
-            restoreTabStateSafely: (tab) => this._restoreTabStateSafely(tab)
+            restoreTabStateSafely: (tab) => this._restoreTabStateSafely(tab),
+            loadScripts: scripts ? (collectionId, endpointId) => scripts.loadScriptsForEndpoint(collectionId, endpointId) : null
         });
 
         this.tabBar.onTabSwitch = (tabId) => this.switchTab(tabId);
@@ -263,8 +264,8 @@ export class WorkspaceTabController {
 
             await this._restoreTabStateSafely(newTab);
 
-            if (app.scriptController) {
-                await app.scriptController.clearScripts();
+            if (this.scripts) {
+                await this.scripts.clearScripts();
             }
 
             return newTab;
@@ -451,16 +452,16 @@ export class WorkspaceTabController {
      * @returns {Promise<void>}
      */
     async _syncScriptsForTab(tab) {
-        if (!app.scriptController) {
+        if (!this.scripts) {
             return;
         }
         const { endpoint } = tab;
         if (!endpoint || !endpoint.collectionId || !endpoint.endpointId) {
-            await app.scriptController.clearScripts();
+            await this.scripts.clearScripts();
             return;
         }
-        if (!app.scriptController.isShowingScriptsFor(endpoint.collectionId, endpoint.endpointId)) {
-            await app.scriptController.loadScriptsForEndpoint(endpoint.collectionId, endpoint.endpointId);
+        if (!this.scripts.isShowingScriptsFor(endpoint.collectionId, endpoint.endpointId)) {
+            await this.scripts.loadScriptsForEndpoint(endpoint.collectionId, endpoint.endpointId);
         }
     }
 

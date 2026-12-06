@@ -1,5 +1,4 @@
 import { CollectionEndpointLoaderService } from '../../src/modules/services/CollectionEndpointLoaderService.js';
-import { app } from '../../src/modules/core/appContext.js';
 import { registerPendingSave } from '../../src/modules/state/pendingSaves.js';
 
 describe('CollectionEndpointLoaderService protocol handling', () => {
@@ -29,14 +28,14 @@ describe('CollectionEndpointLoaderService protocol handling', () => {
             getAllPersistedEndpointData: jest.fn().mockResolvedValue(storedData),
             getById: jest.fn().mockResolvedValue(null)
         };
+        loadEndpoint = jest.fn().mockResolvedValue(undefined);
         loader = new CollectionEndpointLoaderService({
             repository,
             collectionService: { generateRequestBody: jest.fn(() => '') },
             schemaProcessor: { setOpenApiSpec: jest.fn() },
-            setActiveEndpoint: jest.fn()
+            setActiveEndpoint: jest.fn(),
+            loadEndpoint
         });
-        loadEndpoint = jest.fn().mockResolvedValue(undefined);
-        app.workspaceTabController = { loadEndpoint };
     });
 
     async function loadedData(endpoint) {
@@ -179,9 +178,9 @@ describe('CollectionEndpointLoaderService OpenAPI spec resolution', () => {
             repository,
             collectionService: { generateRequestBody: jest.fn(() => '') },
             schemaProcessor,
-            setActiveEndpoint: jest.fn()
+            setActiveEndpoint: jest.fn(),
+            loadEndpoint: jest.fn().mockResolvedValue(undefined)
         });
-        app.workspaceTabController = { loadEndpoint: jest.fn().mockResolvedValue(undefined) };
     });
 
     test('uses the spec already on the collection without a lookup', async () => {
@@ -225,9 +224,9 @@ describe('CollectionEndpointLoaderService reads stored data only after pending s
             repository,
             collectionService: { generateRequestBody: jest.fn(() => '') },
             schemaProcessor: { setOpenApiSpec: jest.fn() },
-            setActiveEndpoint: jest.fn()
+            setActiveEndpoint: jest.fn(),
+            loadEndpoint: jest.fn().mockResolvedValue(undefined)
         });
-        app.workspaceTabController = { loadEndpoint: jest.fn().mockResolvedValue(undefined) };
 
         try {
             await loader.loadEndpointIntoWorkspaceTab({ id: 'c1', baseUrl: '' }, { id: 'e1', name: 'E', protocol: 'http' });

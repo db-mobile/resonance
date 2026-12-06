@@ -1,14 +1,13 @@
 import { clearResponseDisplayForTab } from '../response/responseView.js';
-import { app } from '../core/appContext.js';
 import { resolveTlsOptions } from '../core/tlsOptions.js';
 import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import {
     StreamSession,
     createBackendEventListener,
-    getActiveTabId,
     transcriptResponseMeta
 } from './streamSession.js';
+import { getActiveTabId, updateTab } from '../state/activeTab.js';
 import { isLiveEntry, isStaleEvent } from './streamState.js';
 
 const session = new StreamSession({
@@ -185,7 +184,7 @@ export async function clearSseTranscript(tabId) {
         await session.clearTranscript(tabId);
     } else {
         clearResponseDisplayForTab(tabId);
-        await app.workspaceTabController?.service.updateTab(tabId, { response: null });
+        await updateTab(tabId, { response: null });
     }
 }
 

@@ -3,7 +3,6 @@
  * @module services/CollectionEndpointLoaderService
  */
 
-import { app } from '../core/appContext.js';
 import { flushPendingSaves } from '../state/pendingSaves.js';
 import {
     getProtocol,
@@ -18,12 +17,14 @@ export class CollectionEndpointLoaderService {
      * @param {CollectionService} options.collectionService
      * @param {SchemaProcessor} options.schemaProcessor
      * @param {Function} options.setActiveEndpoint
+     * @param {(endpointData: Object) => Promise<*>} options.loadEndpoint
      */
-    constructor({ repository, collectionService, schemaProcessor, setActiveEndpoint }) {
+    constructor({ repository, collectionService, schemaProcessor, setActiveEndpoint, loadEndpoint }) {
         this.repository = repository;
         this.collectionService = collectionService;
         this.schemaProcessor = schemaProcessor;
         this.setActiveEndpoint = setActiveEndpoint;
+        this.loadEndpoint = loadEndpoint;
     }
 
     async handleEndpointClick(collection, endpoint) {
@@ -84,6 +85,6 @@ export class CollectionEndpointLoaderService {
             grpcData: allowed.grpcData
         };
 
-        await app.workspaceTabController.loadEndpoint(endpointData);
+        await this.loadEndpoint(endpointData);
     }
 }

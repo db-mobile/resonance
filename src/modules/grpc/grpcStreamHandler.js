@@ -1,7 +1,8 @@
 import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
 import { recordGrpcHistory } from './grpcHistory.js';
 import { toast } from '../ui/Toast.js';
-import { StreamSession, createBackendEventListener, getActiveTabId } from '../streaming/streamSession.js';
+import { StreamSession, createBackendEventListener } from '../streaming/streamSession.js';
+import { getActiveTabId } from '../state/activeTab.js';
 import { isLiveEntry } from '../streaming/streamState.js';
 
 const session = new StreamSession({ protocol: 'gRPC' });

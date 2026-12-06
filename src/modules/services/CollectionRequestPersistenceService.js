@@ -3,7 +3,6 @@
  * @module services/CollectionRequestPersistenceService
  */
 
-import { app } from '../core/appContext.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { findRequest, updateRequest } from '../collections/collectionTree.js';
 
@@ -15,13 +14,17 @@ export class CollectionRequestPersistenceService {
      * @param {Object} deps.statusDisplay
      * @param {Function} deps.refreshCollections
      * @param {import('../request/RequestFormReader.js').RequestFormReader} deps.formReader
+     * @param {() => Promise<Object|null|undefined>} [deps.getActiveTab]
+     * @param {(request: Object) => Promise<*>} [deps.updateActiveTabRequest]
      */
-    constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader }) {
+    constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader, getActiveTab = null, updateActiveTabRequest = null }) {
         this.repository = repository;
         this.collectionService = collectionService;
         this.statusDisplay = statusDisplay;
         this.refreshCollections = refreshCollections;
         this.formReader = formReader;
+        this.getActiveTab = getActiveTab;
+        this.updateActiveTabRequest = updateActiveTabRequest;
     }
 
     /**
@@ -229,10 +232,10 @@ export class CollectionRequestPersistenceService {
      * @returns {Promise<void>}
      */
     async syncActiveWorkspaceTab(form, { pathParams, queryParams, headers, authConfig }) {
-        if (!app.workspaceTabController) {
+        if (!this.getActiveTab) {
             return;
         }
-        const activeTab = await app.workspaceTabController.getActiveTab();
+        const activeTab = await this.getActiveTab();
         if (!activeTab || !activeTab.request) {
             return;
         }
@@ -270,7 +273,7 @@ export class CollectionRequestPersistenceService {
             return;
         }
 
-        await app.workspaceTabController.updateActiveTabRequest(updatedRequest);
+        await this.updateActiveTabRequest(updatedRequest);
     }
 
     /**

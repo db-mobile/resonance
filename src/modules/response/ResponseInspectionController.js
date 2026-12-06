@@ -1,4 +1,4 @@
-import { app } from '../core/appContext.js';
+import { updateTab } from '../state/activeTab.js';
 import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { textToBase64 } from '../utils/encoding.js';
 import { translate } from '../utils/translate.js';
@@ -28,7 +28,7 @@ export class ResponseInspectionController {
     constructor(container, { inspect, persist } = {}) {
         this.container = container;
         this.inspect = inspect || (request => window.backendAPI.responses.inspect(request));
-        this.persist = persist || (state => app.workspaceTabController?.service.updateTab(container.tabId, { responseInspection: state }));
+        this.persist = persist || (state => updateTab(container.tabId, { responseInspection: state }));
         this.state = { view: 'code', json: emptyFormat(), xml: emptyFormat() };
         this.source = null;
         this.unavailable = 'unavailable';

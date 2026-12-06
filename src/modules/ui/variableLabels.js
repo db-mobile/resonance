@@ -3,7 +3,7 @@
  * @module ui/variableLabels
  */
 
-import { app } from '../core/appContext.js';
+import { translate } from '../utils/translate.js';
 import { scopeLabel, maskValue } from '../variables/variableTokens.js';
 
 const SCOPE_BADGE = {
@@ -19,8 +19,7 @@ const SCOPE_BADGE = {
  * @returns {string}
  */
 export function translateLabel(key, fallback) {
-    const translated = app.i18n?.t?.(key);
-    return typeof translated === 'string' && translated !== key ? translated : fallback;
+    return translate(key, fallback);
 }
 
 /**

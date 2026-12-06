@@ -1,5 +1,5 @@
 
-import { app } from '../core/appContext.js';
+import { translateUI } from '../utils/translate.js';
 import { templateLoader } from '../core/templateLoader.js';
 import { BaseModal } from '../ui/BaseModal.js';
 
@@ -184,9 +184,7 @@ class KeyboardShortcutsManager {
             this._renderHelpContent(contentEl);
         }
 
-        if (app.i18n) {
-            app.i18n.updateUI(modal.overlay);
-        }
+        translateUI(modal.overlay);
 
     }
 

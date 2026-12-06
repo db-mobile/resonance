@@ -3,11 +3,10 @@
  * @module ui/CollectionRenderer
  */
 
-import { app } from '../core/appContext.js';
 import { templateLoader } from '../core/templateLoader.js';
 import { flattenRequests, rootRequests, topLevelFolders, endpointKey } from '../collections/collectionTree.js';
 import { el } from '../core/htmlUtils.js';
-import { translate, translateCount } from '../utils/translate.js';
+import { translate, translateCount, translateUI } from '../utils/translate.js';
 import { fileNameFromPath } from '../utils/fileName.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { normalizeTags } from '../utils/requestTags.js';
@@ -92,9 +91,7 @@ export class CollectionRenderer {
             } else {
                 this.renderEmptyState(eventHandlers.onEmptyStateActions ?? {});
             }
-            if (app.i18n && app.i18n.updateUI) {
-                app.i18n.updateUI(this.container);
-            }
+            translateUI(this.container);
             this._attachEmptySpaceContextMenu(eventHandlers, false);
             return;
         }
@@ -131,9 +128,7 @@ export class CollectionRenderer {
             this.setActiveEndpoint(this.activeEndpoint.collectionId, this.activeEndpoint.endpointId);
         }
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(this.container);
-        }
+        translateUI(this.container);
     }
 
     /**

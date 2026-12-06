@@ -4,7 +4,6 @@
  */
 
 import { invalidateInFlight } from '../state/inFlightRequests.js';
-import { app } from '../core/appContext.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { normalizeKeyValueRows } from '../utils/keyValueRows.js';
 import { buildEndpointUrl } from '../collections/endpointUrl.js';
@@ -40,6 +39,7 @@ export class WorkspaceTabEndpointLoaderService {
      * @param {WorkspaceTabBar} options.tabBar
      * @param {Function} options.updateUIForTabType
      * @param {Function} options.restoreTabStateSafely
+     * @param {(collectionId: string, endpointId: string) => Promise<*>} [options.loadScripts]
      */
     constructor({
         service,
@@ -47,7 +47,8 @@ export class WorkspaceTabEndpointLoaderService {
         responseContainerManager,
         tabBar,
         updateUIForTabType,
-        restoreTabStateSafely
+        restoreTabStateSafely,
+        loadScripts = null
     }) {
         this.service = service;
         this.stateManager = stateManager;
@@ -55,6 +56,7 @@ export class WorkspaceTabEndpointLoaderService {
         this.tabBar = tabBar;
         this.updateUIForTabType = updateUIForTabType;
         this.restoreTabStateSafely = restoreTabStateSafely;
+        this.loadScripts = loadScripts;
     }
 
     async loadEndpoint(endpoint, targetTabId) {
@@ -563,8 +565,8 @@ export class WorkspaceTabEndpointLoaderService {
     }
 
     async loadScriptsForEndpoint(endpoint) {
-        if (app.scriptController && endpoint.collectionId && endpoint.id) {
-            await app.scriptController.loadScriptsForEndpoint(endpoint.collectionId, endpoint.id);
+        if (this.loadScripts && endpoint.collectionId && endpoint.id) {
+            await this.loadScripts(endpoint.collectionId, endpoint.id);
         }
     }
 }

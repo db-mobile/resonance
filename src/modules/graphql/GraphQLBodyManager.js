@@ -7,12 +7,12 @@ import { app } from '../core/appContext.js';
 import { loadEditor } from '../editors/editorLoader.js';
 import { toast } from '../ui/Toast.js';
 import { debounce } from '../utils/debounce.js';
-import { markTabModified } from '../state/tabModified.js';
+import { markTabModified } from '../state/activeTab.js';
 import { fetchGraphQLIntrospection, buildSchemaFromIntrospection } from './graphqlIntrospection.js';
 import { GraphQLExplorer } from './GraphQLExplorer.js';
 import { resetRequestBias, setRequestBias } from '../shell/resizer.js';
 import { getCurrentMode } from '../request/requestModeManager.js';
-import { getRequestBodyContent, setRequestBodyContent } from '../request/requestBodyHelper.js';
+import { getRequestBodyContent, getRequestBodyText, setRequestBodyContent } from '../request/requestBodyHelper.js';
 
 const SCHEMA_STORE_LIMIT = 50;
 
@@ -78,7 +78,7 @@ export class GraphQLBodyManager {
                 const mode = e.target.value;
                 if (getCurrentMode() === 'websocket' && mode !== this.currentMode) {
                     const content = this.currentMode === 'text'
-                        ? (app.requestBodyTextEditor?.getContent() || '')
+                        ? getRequestBodyText()
                         : getRequestBodyContent();
                     if (mode === 'text') { app.requestBodyTextEditor?.setContent(content); }
                     else if (mode === 'json') { setRequestBodyContent(content); }

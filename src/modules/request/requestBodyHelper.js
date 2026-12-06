@@ -15,6 +15,11 @@ export function getRequestBodyContent() {
     return bodyInput ? bodyInput.value : '';
 }
 
+/** @returns {string} */
+export function getRequestBodyText() {
+    return app.requestBodyTextEditor?.getContent?.() || '';
+}
+
 /**
  * @param {{bodyMode: string, formBodyManager: Object|null, requestBodyTextEditor: Object|null, jsonContent: string, processor: Object, variables: Object}} options
  * @returns {{body: (string|Object|Array|undefined), bodyType: (string|undefined), error: (string|undefined)}}
@@ -94,7 +99,7 @@ export function captureFormBody(bodyMode) {
     if (bodyMode === 'text') {
         return {
             mode: 'text',
-            content: app.requestBodyTextEditor ? app.requestBodyTextEditor.getContent() : ''
+            content: getRequestBodyText()
         };
     }
     return null;

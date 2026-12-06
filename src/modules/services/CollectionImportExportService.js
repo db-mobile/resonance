@@ -3,7 +3,6 @@
  * @module services/CollectionImportExportService
  */
 
-import { app } from '../core/appContext.js';
 import { toast } from '../ui/Toast.js';
 import { findRequest, flattenRequests } from '../collections/collectionTree.js';
 import { translate } from '../utils/translate.js';
@@ -50,6 +49,9 @@ export class CollectionImportExportService {
      * @param {CollectionDialogs} options.collectionDialogs
      * @param {CurlImportDialog} options.curlImportDialog
      * @param {Function} options.refreshCollections
+     * @param {(environment: Object) => Promise<Object|undefined>} [options.importEnvironment]
+     * @param {(collection: Object, endpoint: Object) => Promise<*>} [options.openEndpoint]
+     * @param {() => Promise<*>} [options.createTab]
      */
     constructor({
         backendAPI,
@@ -59,7 +61,10 @@ export class CollectionImportExportService {
         statusDisplay,
         collectionDialogs,
         curlImportDialog,
-        refreshCollections
+        refreshCollections,
+        importEnvironment = null,
+        openEndpoint = null,
+        createTab = null
     }) {
         this.backendAPI = backendAPI;
         this.repository = repository;
@@ -69,6 +74,9 @@ export class CollectionImportExportService {
         this.collectionDialogs = collectionDialogs;
         this.curlImportDialog = curlImportDialog;
         this.refreshCollections = refreshCollections;
+        this.importEnvironment = importEnvironment;
+        this.openEndpoint = openEndpoint;
+        this.createTab = createTab;
     }
 
     /**
@@ -157,7 +165,7 @@ export class CollectionImportExportService {
             if (!collection) {
                 const names = [];
                 for (const environment of environments) {
-                    const created = await app.environmentController?.handleImportEnvironment(environment);
+                    const created = await this.importEnvironment?.(environment);
                     names.push(created?.name ?? environment.name);
                 }
                 toast.success(names.length === 1
@@ -169,7 +177,7 @@ export class CollectionImportExportService {
             await this.saveResponseSchemasFromImport(collection);
             await this.storeImportedCollectionAuth(collection);
             for (const environment of environments) {
-                await app.environmentController?.handleImportEnvironment(environment);
+                await this.importEnvironment?.(environment);
             }
 
             const suffixes = [];
@@ -263,7 +271,7 @@ export class CollectionImportExportService {
 
 
     async openImportedEndpoint(collectionId, endpointId) {
-        if (!app.collectionController) {
+        if (!this.openEndpoint) {
             return;
         }
 
@@ -277,14 +285,14 @@ export class CollectionImportExportService {
             return;
         }
 
-        if (app.workspaceTabController) {
+        if (this.createTab) {
             try {
-                await app.workspaceTabController.createNewTab();
+                await this.createTab();
             } catch {
             }
         }
 
-        await app.collectionController.handleEndpointClick(collection, endpoint);
+        await this.openEndpoint(collection, endpoint);
     }
 
     async saveResponseSchemasFromImport(collection) {

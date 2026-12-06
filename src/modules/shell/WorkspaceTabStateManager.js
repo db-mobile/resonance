@@ -57,6 +57,8 @@ export class WorkspaceTabStateManager {
         this.dom = domElements;
         this.graphqlBodyManager = domElements.graphqlBodyManager || null;
         this.authManager = domElements.authManager || null;
+        this.captureGrpcState = domElements.captureGrpcState || null;
+        this.applyGrpcState = domElements.applyGrpcState || null;
     }
 
     /** @returns {{type: string, config: Object}} */
@@ -99,7 +101,7 @@ export class WorkspaceTabStateManager {
         return {
             request: {
                 protocol: 'grpc',
-                grpc: app.captureGrpcState ? app.captureGrpcState() : {}
+                grpc: this.captureGrpcState ? this.captureGrpcState() : {}
             },
             endpoint: this._endpointRef({ protocol: 'grpc' })
         };
@@ -389,8 +391,8 @@ export class WorkspaceTabStateManager {
             setTimeout(ensureGrpcTabActive, 0);
         }
 
-        if (app.applyGrpcState) {
-            app.applyGrpcState(tab.request.grpc || {});
+        if (this.applyGrpcState) {
+            this.applyGrpcState(tab.request.grpc || {});
         }
 
         this._applyTabEndpoint(tab, tab.endpoint);

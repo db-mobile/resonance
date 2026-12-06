@@ -15,13 +15,15 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn() }
 }));
 
-import { app } from '../../src/modules/core/appContext.js';
 import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
 import {
     handleGraphQLSubscriptionStart, handleGraphQLSubscriptionCancel,
     clearGraphQLSubscriptionState, isSubscriptionActive
 } from '../../src/modules/graphql/graphqlSubscriptionHandler.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 const options = { url: 'wss://example.test/graphql', query: 'subscription { updated }' };
 let pending;
@@ -44,12 +46,13 @@ describe('GraphQL subscription command continuations', () => {
         pending = [];
         jest.useFakeTimers();
         jest.clearAllMocks();
-        app.workspaceTabController = {
+        tabController = {
             service: {
                 getActiveTabId: jest.fn().mockResolvedValue('tab-1'),
                 updateTab: jest.fn().mockResolvedValue(undefined)
             }
         };
+        bindTabController(tabController);
         window.__TAURI_INTERNALS__ = {
             invoke: jest.fn().mockResolvedValue(undefined),
             transformCallback: handler => handler
@@ -68,7 +71,8 @@ describe('GraphQL subscription command continuations', () => {
         jest.useRealTimers();
         delete window.backendAPI;
         delete window.__TAURI_INTERNALS__;
-        app.workspaceTabController = null;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('a rejected pending send after Stop keeps the stopped state and transcript', async () => {

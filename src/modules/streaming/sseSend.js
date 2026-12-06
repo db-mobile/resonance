@@ -3,10 +3,9 @@
  * @module streaming/sseSend
  */
 
-import { app } from '../core/appContext.js';
 import { methodSelect } from '../core/domElements.js';
 import { methodCarriesBody } from '../utils/bodyMethods.js';
-import { getRequestBodyContent } from '../request/requestBodyHelper.js';
+import { getRequestBodyContent, getRequestBodyText } from '../request/requestBodyHelper.js';
 import { RequestMode } from '../protocols/protocolRegistry.js';
 import { handleSseCancel, handleSseConnect, isSseLive } from './sseHandler.js';
 import { cancelStreaming, runStreamingSend } from './streamingSend.js';
@@ -40,7 +39,7 @@ function buildSseBody(method, headers, variables, processor) {
     const bodyMode = document.getElementById('body-mode-select')?.value || 'json';
 
     if (bodyMode === 'text') {
-        const raw = app.requestBodyTextEditor ? app.requestBodyTextEditor.getContent() : '';
+        const raw = getRequestBodyText();
         if (!raw.trim()) {
             return null;
         }

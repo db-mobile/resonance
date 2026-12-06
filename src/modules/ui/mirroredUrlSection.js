@@ -1,4 +1,4 @@
-import { markTabModified } from '../state/tabModified.js';
+import { markTabModified } from '../state/activeTab.js';
 import { decorateInput } from './inputDecorator.js';
 
 export const URL_UPDATED_EVENT = 'url-updated';

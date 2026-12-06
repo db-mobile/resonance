@@ -16,5 +16,5 @@ export const proxyFeature = {
         const controller = new ProxyController(service, ctx.backendAPI);
         return { repository, service, controller };
     },
-    provides: { proxyController: 'controller' },
+    provides: { proxyController: 'controller', proxyService: 'service' },
 };

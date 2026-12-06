@@ -1,27 +1,8 @@
-import { app } from '../core/appContext.js';
+import { getVisibleTabId, hasTabs, isTabCurrentlyActive, updateTab } from '../state/activeTab.js';
 import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
 import { updateResponseSize, updateResponseTime, updateStatusDisplay } from '../response/statusDisplay.js';
 import { debounce } from '../utils/debounce.js';
 import { notifyStreamStateChanged, registerStreamSource } from './streamState.js';
-
-/** @returns {Promise<string|null>} */
-export async function getActiveTabId() {
-    return app.workspaceTabController
-        ? app.workspaceTabController.service.getActiveTabId()
-        : null;
-}
-
-/**
- * @param {string} tabId
- * @returns {Promise<boolean>}
- */
-export async function isTabCurrentlyActive(tabId) {
-    if (!tabId || !app.workspaceTabController) {
-        return true;
-    }
-    const activeTabId = await app.workspaceTabController.service.getActiveTabId();
-    return activeTabId === tabId;
-}
 
 /**
  * @param {string|null} tabId
@@ -202,7 +183,7 @@ export class StreamSession {
      * @returns {void}
      */
     _scheduleRender(tabId) {
-        const activeTabId = app.responseContainerManager?.activeTabId;
+        const activeTabId = getVisibleTabId();
         if (activeTabId && activeTabId !== tabId) {
             return;
         }
@@ -296,7 +277,7 @@ export class StreamSession {
     }
 
     async _persist(tabId) {
-        if (!this._buildResponseMeta || !app.workspaceTabController || !tabId) {
+        if (!this._buildResponseMeta || !hasTabs() || !tabId) {
             return;
         }
         const entry = this.get(tabId);
@@ -311,6 +292,6 @@ export class StreamSession {
         if (!response) {
             return;
         }
-        await app.workspaceTabController.service.updateTab(tabId, { response });
+        await updateTab(tabId, { response });
     }
 }

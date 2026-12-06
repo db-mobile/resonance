@@ -25,4 +25,5 @@ export const scriptFeature = {
         return { repository, service, inlineScriptManager, consolePanel, controller };
     },
     globals: { inlineScriptManager: 'inlineScriptManager', scriptController: 'controller' },
+    provides: { scriptController: 'controller' },
 };

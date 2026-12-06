@@ -9,9 +9,9 @@ import { toast } from '../ui/Toast.js';
 import {
     StreamSession,
     createBackendEventListener,
-    getActiveTabId,
     transcriptResponseMeta
 } from '../streaming/streamSession.js';
+import { getActiveTabId } from '../state/activeTab.js';
 import { isStaleEvent } from '../streaming/streamState.js';
 import {
     normalizeWsUrl,

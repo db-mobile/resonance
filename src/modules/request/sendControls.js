@@ -8,7 +8,7 @@ import { app } from '../core/appContext.js';
 import { translate } from '../utils/translate.js';
 import { getCurrentMode } from './requestModeManager.js';
 import { getProtocol, getProtocolHandler } from '../protocols/protocolRegistry.js';
-import { getActiveTabId } from '../streaming/streamSession.js';
+import { getActiveTabId } from '../state/activeTab.js';
 import { STREAM_STATE_EVENT } from '../streaming/streamState.js';
 
 let requestInProgress = false;

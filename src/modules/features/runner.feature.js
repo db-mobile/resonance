@@ -14,7 +14,13 @@ export const runnerFeature = {
         const repository = new RunnerRepository(ctx.backendAPI);
         const historyRepository = new RunnerHistoryRepository(ctx.backendAPI);
         const bookkeeping = new RunnerBookkeeping({ repository, historyRepository });
-        const runnerDeps = { backendAPI: ctx.backendAPI, repository, historyRepository, statusDisplay: ctx.statusDisplay };
+        const runnerDeps = {
+            backendAPI: ctx.backendAPI,
+            repository,
+            historyRepository,
+            statusDisplay: ctx.statusDisplay,
+            addHistoryEntry: (...entry) => ctx.get('historyController')?.addHistoryEntry(...entry)
+        };
         return { repository, historyRepository, bookkeeping, runnerDeps };
     },
     globals: { runnerBookkeeping: 'bookkeeping' },

@@ -4,7 +4,7 @@
  */
 
 import { normalizeFormRows, isMeaningfulRow } from '../utils/formDataRows.js';
-import { markTabModified } from '../state/tabModified.js';
+import { markTabModified } from '../state/activeTab.js';
 import { createEnabledCheckbox, createRemoveRowButton, createTextInput } from './keyValueManager.js';
 import { decorateInputsIn } from '../ui/inputDecorator.js';
 

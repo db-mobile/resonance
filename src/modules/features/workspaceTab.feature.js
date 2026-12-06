@@ -11,6 +11,8 @@ import { WorkspaceTabBar } from '../ui/WorkspaceTabBar.js';
 import { WorkspaceTabStateManager } from '../shell/WorkspaceTabStateManager.js';
 import { WorkspaceTabController } from '../controllers/WorkspaceTabController.js';
 import * as domElements from '../core/domElements.js';
+import { applyGrpcState, captureGrpcState } from '../grpc/grpcHandler.js';
+import { bindActiveTab } from '../state/activeTab.js';
 
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
 export const workspaceTabFeature = {
@@ -28,6 +30,8 @@ export const workspaceTabFeature = {
             ...domElements,
             graphqlBodyManager: ctx.get('graphqlBodyManager'),
             authManager: ctx.get('authManager') ?? null,
+            captureGrpcState,
+            applyGrpcState,
         });
 
         const controller = new WorkspaceTabController(
@@ -38,9 +42,23 @@ export const workspaceTabFeature = {
             {
                 requestPipeline: ctx.get('requestPipeline'),
                 collectionRequests: ctx.get('collectionController') ?? null,
-                runnerDeps: ctx.get('runnerDeps') ?? null
+                runnerDeps: ctx.get('runnerDeps') ?? null,
+                scripts: ctx.get('scriptController') ?? null
             }
         );
+
+        bindActiveTab({
+            getActiveTabId: () => service.getActiveTabId(),
+            getVisibleTabId: () => responseContainerManager.activeTabId,
+            getAllTabs: () => service.getAllTabs(),
+            updateTab: (tabId, patch) => service.updateTab(tabId, patch),
+            markTabClean: (tabId) => tabBar.updateTab(tabId, { isModified: false }),
+            markTabModified: () => {
+                if (!controller.isRestoringState) {
+                    controller.markCurrentTabModified();
+                }
+            }
+        });
 
         return { previewRepository, responseContainerManager, repository, service, tabBar, stateManager, controller };
     },
@@ -48,6 +66,7 @@ export const workspaceTabFeature = {
         workspaceTabController: 'controller',
         responseContainerManager: 'responseContainerManager',
     },
+    provides: { workspaceTabController: 'controller' },
     init({ controller }) {
         document.getElementById('runner-btn')?.addEventListener('click', () => controller.createRunnerTab());
     },

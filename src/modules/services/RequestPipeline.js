@@ -34,6 +34,8 @@ export class RequestPipeline {
      * @param {Object} deps.mockServerService
      * @param {{getForHost: function(string): (Object|null), getItems?: function(): Promise<*>}|null} [deps.certificates]
      * @param {function({environmentId: (string|null), collectionId: (string|null)}): void|null} [deps.onVariablesChanged]
+     * @param {Object|null} [deps.cookies]
+     * @param {Object|null} [deps.scripts]
      */
     constructor(deps = {}) {
         for (const name of REQUIRED_DEPS) {
@@ -49,6 +51,8 @@ export class RequestPipeline {
         this.mockServerService = deps.mockServerService;
         this.certificates = deps.certificates || null;
         this.onVariablesChanged = deps.onVariablesChanged || null;
+        this.cookies = deps.cookies || null;
+        this.scripts = deps.scripts || null;
     }
 
     /**

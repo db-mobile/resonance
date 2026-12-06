@@ -23,7 +23,7 @@ export const mockServerFeature = {
         const dialog = new MockServerDialog(controller);
         return { repository, service, controller, dialog };
     },
-    provides: { mockServerService: 'service' },
+    provides: { mockServerService: 'service', mockServerDialog: 'dialog' },
     init({ dialog }) {
         document.getElementById('mock-server-btn')?.addEventListener('click', () => dialog.show());
     },

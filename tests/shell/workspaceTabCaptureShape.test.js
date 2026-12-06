@@ -41,12 +41,12 @@ async function loadHarness() {
         switchMode: jest.fn(),
         isGraphQLMode: () => false
     };
-    app.captureGrpcState = jest.fn(() => ({ target: 'localhost:50051' }));
+    const captureGrpcState = jest.fn(() => ({ target: 'localhost:50051' }));
     app.graphqlBodyManager = graphqlBodyManager;
 
-    const manager = new WorkspaceTabStateManager({ ...domElements, graphqlBodyManager, authManager: authManagerStub });
+    const manager = new WorkspaceTabStateManager({ ...domElements, graphqlBodyManager, authManager: authManagerStub, captureGrpcState });
 
-    return { manager, setRequestMode, RequestMode, setCurrentEndpoint, app };
+    return { manager, setRequestMode, RequestMode, setCurrentEndpoint, app, captureGrpcState };
 }
 
 const EXPECTED_REQUEST_KEYS = {
@@ -173,12 +173,12 @@ describe('captureCurrentState shape per protocol', () => {
     });
 
     test('gRPC captures the protocol state and skips the response tab', async () => {
-        const { manager, setRequestMode, app } = await loadHarness();
+        const { manager, setRequestMode, captureGrpcState } = await loadHarness();
         setRequestMode('grpc');
 
         const state = await manager.captureCurrentState();
 
-        expect(app.captureGrpcState).toHaveBeenCalled();
+        expect(captureGrpcState).toHaveBeenCalled();
         expect(state.request.grpc).toEqual({ target: 'localhost:50051' });
         expect(state).not.toHaveProperty('activeResponseTab');
     });

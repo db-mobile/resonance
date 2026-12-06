@@ -36,7 +36,7 @@ export const examplesFeature = {
         });
         return { service, controller };
     },
-    globals: { examplesService: 'service', examplesController: 'controller' },
+    globals: { examplesService: 'service' },
     provides: { examplesService: 'service' },
     init({ controller }) {
         controller.initialize();

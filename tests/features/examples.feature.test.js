@@ -18,7 +18,7 @@ describe('examples feature', () => {
 
         expect(instances.service).toBeInstanceOf(ExamplesService);
         expect(instances.controller).toBeInstanceOf(ExamplesController);
-        expect(examplesFeature.globals).toEqual({ examplesService: 'service', examplesController: 'controller' });
+        expect(examplesFeature.globals).toEqual({ examplesService: 'service' });
         expect(examplesFeature.provides).toEqual({ examplesService: 'service' });
     });
 

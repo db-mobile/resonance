@@ -2,7 +2,6 @@
  * @fileoverview Application context — the single, explicit home for app-wide singletons that
  * @module core/appContext
  * @typedef {Object} AppContext
- * @property {*} [cookieController]
  * @property {*} [certificateController]
  * @property {*} [environmentController]
  * @property {*} [scriptController]
@@ -16,8 +15,6 @@
  * @property {*} [collectionService]
  * @property {*} [variableContext]
  * @property {*} [examplesService]
- * @property {*} [examplesController]
- * @property {*} [secretStore]
  * @property {*} [graphqlBodyManager]
  * @property {*} [formBodyManager]
  * @property {*} [requestBodyEditor]
@@ -25,9 +22,7 @@
  * @property {*} [grpcBodyEditor]
  * @property {*} [statusBar]
  * @property {*} [authManager]
- * @property {*} [i18n]
- * @property {Function} [captureGrpcState]
- * @property {Function} [applyGrpcState]
+ * @property {*} [websocketPresets]
  */
 
 /** @type {AppContext} */

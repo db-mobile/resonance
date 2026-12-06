@@ -3,10 +3,9 @@
  * @module ui/CurlImportDialog
  */
 
-import { app } from '../core/appContext.js';
 import { CurlParser } from '../request/CurlParser.js';
 import { BaseModal } from './BaseModal.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 
 /** @augments */
 export class CurlImportDialog extends BaseModal {
@@ -45,9 +44,7 @@ export class CurlImportDialog extends BaseModal {
             header: { title: 'Import cURL', titleKey: 'curl_import.title', closeId: 'curl-import-close-btn' }
         });
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(dialog);
-        }
+        translateUI(dialog);
 
         this.populateCollections(dialog, collections, options.targetCollectionId);
         this.setupEventListeners(dialog);

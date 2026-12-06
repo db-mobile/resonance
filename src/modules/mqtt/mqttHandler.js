@@ -7,10 +7,9 @@ import { i18n } from '../../i18n/I18nManager.js';
 import {
     StreamSession,
     createBackendEventListener,
-    getActiveTabId,
-    isTabCurrentlyActive,
     transcriptResponseMeta
 } from '../streaming/streamSession.js';
+import { getActiveTabId, isTabCurrentlyActive } from '../state/activeTab.js';
 
 const session = new StreamSession({
     protocol: 'MQTT',

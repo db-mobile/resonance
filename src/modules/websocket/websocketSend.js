@@ -10,7 +10,7 @@ import { parseKeyValuePairs } from '../request/keyValueManager.js';
 import { getRequestPipeline, resolveRequestPipeline, warnUnresolvedVariables } from '../request/requestServices.js';
 import { scheduleEndpointSave } from '../request/endpointSave.js';
 import { RequestMode } from '../protocols/protocolRegistry.js';
-import { getActiveTabId } from '../streaming/streamSession.js';
+import { getActiveTabId } from '../state/activeTab.js';
 import { readSendUrl } from '../streaming/streamingSend.js';
 import {
     handleWebSocketConnect, handleWebSocketCancel, handleWebSocketSend, isWebSocketLive,

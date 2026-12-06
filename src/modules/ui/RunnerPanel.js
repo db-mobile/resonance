@@ -3,14 +3,13 @@
  * @module ui/RunnerPanel
  */
 
-import { app } from '../core/appContext.js';
 import { templateLoader } from '../core/templateLoader.js';
 import { RunnerResultsPanel } from './runner/RunnerResultsPanel.js';
 import { RequestEditorModal } from './runner/RequestEditorModal.js';
 import { CollectionPalette } from './runner/CollectionPalette.js';
 import { RequestQueue } from './runner/RequestQueue.js';
 import { RunnerSelectorMenu } from './runner/RunnerSelectorMenu.js';
-import { translate, translateCount } from '../utils/translate.js';
+import { translate, translateCount, translateUI } from '../utils/translate.js';
 import { parseTagInput, formatTagInput } from '../utils/requestTags.js';
 import { startDragSession } from './dragSession.js';
 import { pushEscapeHandler } from './modalEscape.js';
@@ -110,9 +109,7 @@ export class RunnerPanel {
             console.error('[RunnerPanel] Error rendering:', error);
         }
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(this.container);
-        }
+        translateUI(this.container);
     }
 
     /** @param {Array<Object>} collections */

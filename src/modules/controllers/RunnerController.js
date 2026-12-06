@@ -26,6 +26,7 @@ export class RunnerController {
      * @param {Function} deps.getCollections
      * @param {Function} [deps.subscribeToCollections]
      * @param {Object} [deps.requestPipeline]
+     * @param {Function} [deps.addHistoryEntry]
      */
     constructor({
         backendAPI,
@@ -34,7 +35,8 @@ export class RunnerController {
         statusDisplay,
         getCollections,
         subscribeToCollections = null,
-        requestPipeline = null
+        requestPipeline = null,
+        addHistoryEntry = null
     }) {
         this.backendAPI = backendAPI;
         this.getCollections = getCollections;
@@ -43,7 +45,7 @@ export class RunnerController {
 
         this.repository = repository;
         this.historyRepository = historyRepository;
-        this.service = new RunnerService(this.repository, backendAPI, statusDisplay, { pipeline: requestPipeline });
+        this.service = new RunnerService(this.repository, backendAPI, statusDisplay, { pipeline: requestPipeline, addHistoryEntry });
 
         this.panel = null;
         this._currentRunnerId = null;

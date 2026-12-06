@@ -10,7 +10,7 @@ import { RenameDialog } from '../ui/RenameDialog.js';
 import { toast } from '../ui/Toast.js';
 import { translate } from '../utils/translate.js';
 import { activateTab } from '../shell/tabManager.js';
-import { markTabModified } from '../state/tabModified.js';
+import { markTabModified } from '../state/activeTab.js';
 import { scheduleEndpointSave } from '../request/endpointSave.js';
 import { setRequestBodyContent } from '../request/requestBodyHelper.js';
 import { getWebSocketBodyContent } from '../websocket/websocketHandler.js';

@@ -38,7 +38,8 @@ import {
     isSubscriptionActive
 } from '../graphql/graphqlSubscriptionHandler.js';
 import { selectActiveOperationType } from '../graphql/graphqlTransportWs.js';
-import { getActiveTabId, isTabCurrentlyActive, showStatusIfActive } from '../streaming/streamSession.js';
+import { showStatusIfActive } from '../streaming/streamSession.js';
+import { getActiveTabId, hasTabs, isTabCurrentlyActive, markTabClean, updateTab } from '../state/activeTab.js';
 import { clearResponsePanes, displayResponsePanes, displayErrorResponsePanes } from '../response/responseDisplayHelper.js';
 import { setResponseMeta, suggestedFileName } from '../response/responseSaver.js';
 
@@ -373,8 +374,8 @@ async function handleReceivedResponse(result, { requestConfig, requestTabId, url
     const cookies = responseCookies(result);
     if (!isCurrentResponse()) { return; }
 
-    if (app.workspaceTabController && requestTabId) {
-        app.workspaceTabController.service.updateTab(requestTabId, {
+    if (hasTabs() && requestTabId) {
+        updateTab(requestTabId, {
             response: {
                 data: result.data,
                 isJson: result.isJson,
@@ -397,9 +398,7 @@ async function handleReceivedResponse(result, { requestConfig, requestTabId, url
                 responseContainer.renderedResponse = updated?.response || null;
             }
         }).catch(() => { });
-        if (app.workspaceTabController.tabBar?.updateTab) {
-            app.workspaceTabController.tabBar.updateTab(requestTabId, { isModified: false });
-        }
+        markTabClean(requestTabId);
     }
 
     await recordRequestOutcome(requestConfig, result, { ...result, cookies }, historySensitive, scriptContext);

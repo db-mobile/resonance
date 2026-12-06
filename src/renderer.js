@@ -3,10 +3,9 @@
  * @module renderer
  */
 
-import { app } from './modules/core/appContext.js';
 import './modules/core/ipcBridge.js';
 
-import { sendRequestBtn, cancelRequestBtn, curlBtn, urlInput, methodSelect, bodyInput, bodyEditorContainer, bodyTextEditorContainer, grpcBodyInput, grpcBodyEditorContainer } from './modules/core/domElements.js';
+import { sendRequestBtn, cancelRequestBtn, curlBtn, urlInput, methodSelect, bodyInput } from './modules/core/domElements.js';
 
 import { initKeyValueListeners, addKeyValueRow, updateQueryParamsFromUrl } from './modules/request/keyValueManager.js';
 import { initTabListeners, activateTab } from './modules/shell/tabManager.js';
@@ -14,8 +13,8 @@ import { initializeScriptSubTabs } from './modules/shell/scriptSubTabs.js';
 import { updateStatusDisplay } from './modules/response/statusDisplay.js';
 import { handleSendRequest, handleCancelRequest, handleGenerateCurl } from './modules/request/apiHandler.js';
 import { handleWebSocketConnectionAction } from './modules/websocket/websocketSend.js';
-import { markTabModified } from './modules/state/tabModified.js';
-import { applyGrpcState, captureGrpcState, initGrpcUI } from './modules/grpc/grpcHandler.js';
+import { markTabModified } from './modules/state/activeTab.js';
+import { initGrpcUI } from './modules/grpc/grpcHandler.js';
 import { initRequestModeManager } from './modules/request/requestModeManager.js';
 import { initWebSocketHandler } from './modules/websocket/websocketHandler.js';
 import { initGraphQLSubscriptionHandler } from './modules/graphql/graphqlSubscriptionHandler.js';
@@ -25,7 +24,6 @@ import { initGrpcStreamHandler } from './modules/grpc/grpcStreamHandler.js';
 import { initResizer } from './modules/shell/resizer.js';
 import { i18n } from './i18n/I18nManager.js';
 import { SecretStore } from './modules/storage/SecretStore.js';
-import { StatusBar } from './modules/ui/StatusBar.js';
 import { FeatureRegistry } from './modules/registry/FeatureRegistry.js';
 import { proxyFeature } from './modules/features/proxy.feature.js';
 import { certificateFeature } from './modules/features/certificate.feature.js';
@@ -47,13 +45,15 @@ import { formBodyFeature } from './modules/features/formBody.feature.js';
 import { websocketFeature } from './modules/features/websocket.feature.js';
 import { protocolsFeature } from './modules/features/protocols.feature.js';
 import { settingsFeature } from './modules/features/settings.feature.js';
+import { editorsFeature } from './modules/features/editors.feature.js';
+import { statusBarFeature } from './modules/features/statusBar.feature.js';
 import { StatusDisplayAdapter } from './modules/interfaces/IStatusDisplay.js';
 import { warmEditors } from './modules/editors/editorLoader.js';
-import { createLazyEditor, seedEditor } from './modules/editors/lazyEditor.js';
 import { initAppShortcuts } from './modules/shell/appShortcuts.js';
 import { initPrimaryMenu } from './modules/shell/primaryMenu.js';
 import { UrlAutocomplete } from './modules/ui/UrlAutocomplete.js';
 import { toast } from './modules/ui/Toast.js';
+import { setTranslator, translate } from './modules/utils/translate.js';
 
 const statusDisplayAdapter = new StatusDisplayAdapter(updateStatusDisplay);
 
@@ -62,7 +62,6 @@ const secretStore = new SecretStore(window.backendAPI, {
         'No OS keychain available — secrets are stored locally without encryption at rest.'
     )
 });
-app.secretStore = secretStore;
 
 const featureRegistry = new FeatureRegistry({
     backendAPI: window.backendAPI,
@@ -79,6 +78,7 @@ const featureRegistry = new FeatureRegistry({
     },
 });
 featureRegistry
+    .register(editorsFeature)
     .register(graphqlBodyFeature)
     .register(protocolsFeature)
     .register(formBodyFeature)
@@ -99,6 +99,7 @@ featureRegistry
     .register(historyFeature)
     .register(runnerFeature)
     .register(workspaceTabFeature)
+    .register(statusBarFeature)
     .boot();
 
 const environment = featureRegistry.get('environment');
@@ -106,7 +107,6 @@ const environmentController = environment.controller;
 const environmentService = environment.service;
 const environmentSelector = environment.selector;
 const cookieController = featureRegistry.get('cookie').controller;
-const mockServer = featureRegistry.get('mockServer');
 const historyController = featureRegistry.get('history').controller;
 const workspaceTab = featureRegistry.get('workspaceTab');
 const workspaceTabController = workspaceTab.controller;
@@ -143,13 +143,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     initGrpcUI();
     initRequestModeManager();
 
-    app.captureGrpcState = captureGrpcState;
-    app.applyGrpcState = applyGrpcState;
-
     environmentSelector.initialize('environment-selector-container');
 
     await Promise.all([
-        i18n.init().then(() => { app.i18n = i18n; }),
+        i18n.init().then(() => setTranslator(i18n)),
         environmentController.initialize(),
         environmentService.getActiveEnvironment().then(activeEnv => {
             if (activeEnv) {
@@ -158,53 +155,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }).catch(() => { })
     ]);
 
-    let isInitializingEditor = false;
-    let isInitializingGrpcEditor = false;
-
-    let requestBodyEditor = null;
-    if (bodyEditorContainer) {
-        requestBodyEditor = createLazyEditor(bodyEditorContainer, {}, (content) => {
-            if (bodyInput) {
-                bodyInput.value = content;
-            }
-            if (!isInitializingEditor) {
-                markTabModified();
-            }
-        });
-        app.requestBodyEditor = requestBodyEditor;
-    }
-
-    if (bodyTextEditorContainer) {
-        app.requestBodyTextEditor = createLazyEditor(
-            bodyTextEditorContainer,
-            { language: 'plain' },
-            (_content) => {
-                markTabModified();
-            }
-        );
-    }
-
-    let grpcBodyEditor = null;
-    if (grpcBodyEditorContainer) {
-        grpcBodyEditor = createLazyEditor(grpcBodyEditorContainer, {}, (content) => {
-            if (grpcBodyInput) {
-                grpcBodyInput.value = content;
-            }
-            if (!isInitializingGrpcEditor) {
-                markTabModified();
-            }
-        });
-        app.grpcBodyEditor = grpcBodyEditor;
-    }
-
     await workspaceTabController.initialize();
 
-    seedEditor(requestBodyEditor, bodyInput, (flag) => {
-        isInitializingEditor = flag;
-    });
-    seedEditor(grpcBodyEditor, grpcBodyInput, (flag) => {
-        isInitializingGrpcEditor = flag;
-    });
+    featureRegistry.get('editors').seed();
 
     initTabListeners();
 
@@ -217,7 +170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initKeyValueListeners();
     collectionController.initializeBodyTracking(bodyInput);
     initResizer({ preferences: uiPreferences, layoutManager });
-    initAppShortcuts({ workspaceTabController, collectionController, environmentController, settingsModal, layoutManager });
+    initAppShortcuts({ workspaceTabController, collectionController, environmentController, cookieController, settingsModal, layoutManager });
     initPrimaryMenu();
 
     if (urlInput) {
@@ -253,16 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, 500);
 
     scheduleIdleTask(async () => {
-        const statusBar = new StatusBar({
-            mockServer,
-            proxyService: featureRegistry.get('proxy').service,
-            secretStore,
-            settingsModal,
-            httpVersionManager: featureRegistry.get('settings').httpVersionManager,
-            backendAPI: window.backendAPI
-        });
-        statusBar.initialize();
-        app.statusBar = statusBar;
+        featureRegistry.get('statusBar').statusBar.initialize();
 
         await historyController.init();
 
@@ -317,8 +261,7 @@ async function checkForUpdatesOnLaunch() {
 
         const update = await window.backendAPI.updater.check();
         if (update?.available) {
-            const message = app.i18n?.t('settings.update_available', { version: update.version }) || `Update available: v${update.version}`;
-            toast.info(message);
+            toast.info(translate('settings.update_available', 'Update available: v{{version}}', { version: update.version }));
         }
     } catch {}
 }

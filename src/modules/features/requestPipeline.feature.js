@@ -20,6 +20,8 @@ import { setRequestPipeline } from '../request/requestServices.js';
  * @param {Object} deps.mockServerService
  * @param {Object|null} [deps.certificates]
  * @param {Function|null} [deps.onVariablesChanged]
+ * @param {Object|null} [deps.cookies]
+ * @param {Object|null} [deps.scripts]
  * @returns {RequestPipeline}
  */
 export function createRequestPipeline({
@@ -30,7 +32,9 @@ export function createRequestPipeline({
     environmentRepository,
     mockServerService,
     certificates = null,
-    onVariablesChanged = null
+    onVariablesChanged = null,
+    cookies = null,
+    scripts = null
 }) {
     const variableRepository = new VariableRepository(backendAPI, secretStore);
     const variableService = new VariableService(variableRepository, new VariableProcessor(), statusDisplay, environmentRepository);
@@ -43,7 +47,9 @@ export function createRequestPipeline({
         requestBuilder,
         mockServerService,
         certificates,
-        onVariablesChanged
+        onVariablesChanged,
+        cookies,
+        scripts
     });
 }
 
@@ -59,7 +65,9 @@ export const requestPipelineFeature = {
             environmentRepository: ctx.get('environmentRepository'),
             mockServerService: ctx.get('mockServerService'),
             certificates: ctx.get('certificateController') ?? null,
-            onVariablesChanged: () => ctx.get('variableContext')?.refresh()
+            onVariablesChanged: () => ctx.get('variableContext')?.refresh(),
+            cookies: ctx.get('cookieController') ?? null,
+            scripts: ctx.get('scriptController') ?? null
         });
         return { pipeline };
     },

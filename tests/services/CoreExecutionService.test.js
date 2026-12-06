@@ -1,5 +1,4 @@
 import { CoreExecutionService, captureRunnerEntry } from '../../src/modules/services/CoreExecutionService.js';
-import { app } from '../../src/modules/core/appContext.js';
 import { deferred } from '../helpers/coreExecution.js';
 
 function setup() {
@@ -31,10 +30,6 @@ function setup() {
     };
     return { service, backend, pipeline, execution, emit, unlisten };
 }
-
-afterEach(() => {
-    delete app.cookieController;
-});
 
 test('registers before starting, orders deltas, and drains persistence before completion', async () => {
     const { service, backend, pipeline, execution, emit, unlisten } = setup();
@@ -179,11 +174,11 @@ test('cancelling before startup never invokes an execution', async () => {
 });
 
 test('cookie effects target the captured environment even after the user switches', async () => {
-    const { service } = setup();
-    app.cookieController = { applyScriptCookieChanges: jest.fn() };
+    const { service, pipeline } = setup();
+    pipeline.cookies = { applyScriptCookieChanges: jest.fn() };
     const changes = [{ op: 'clear' }];
     await service.applyEffect({ kind: 'cookies', environmentId: 'old-env', cookies: changes });
-    expect(app.cookieController.applyScriptCookieChanges).toHaveBeenCalledWith(changes, 'old-env');
+    expect(pipeline.cookies.applyScriptCookieChanges).toHaveBeenCalledWith(changes, 'old-env');
 });
 
 test('OAuth effects merge credential deltas with current auth and use secret-aware repositories', async () => {

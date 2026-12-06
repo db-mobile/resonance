@@ -4,7 +4,7 @@ import path from 'path';
 import { SettingsModal } from '../../src/modules/ui/SettingsModal.js';
 import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
-import { app } from '../../src/modules/core/appContext.js';
+import { setTranslator } from '../../src/modules/utils/translate.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { updateSetting } from '../../src/modules/state/settingsCache.js';
 
@@ -45,7 +45,7 @@ describe('SettingsModal dialog behaviour', () => {
         modal?.hide();
         modal = null;
         delete window.backendAPI;
-        delete app.i18n;
+        setTranslator(null);
         document.body.innerHTML = '';
         expect(escapeHandlerCount()).toBe(0);
     });
@@ -107,9 +107,9 @@ describe('SettingsModal dialog behaviour', () => {
     });
 
     test('the proxy test button keeps its translated label', async () => {
-        app.i18n = {
+        setTranslator({
             t: (key) => ({ 'settings.proxy_testing': 'Teste...', 'settings.proxy_test': 'Verbindung testen' }[key] || key)
-        };
+        });
         let finishTest;
         const proxyController = {
             getSettings: jest.fn().mockResolvedValue({}),

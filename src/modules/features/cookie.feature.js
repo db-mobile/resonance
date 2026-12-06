@@ -27,7 +27,6 @@ export const cookieFeature = {
 
         return { repository, service, dialog, controller };
     },
-    globals: { cookieController: 'controller' },
     provides: { cookieController: 'controller' },
     init({ controller }) {
         document.getElementById('cookie-jar-btn')?.addEventListener('click', () => controller.openCookieManager());

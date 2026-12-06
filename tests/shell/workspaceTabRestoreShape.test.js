@@ -81,11 +81,10 @@ async function loadHarness() {
         updateOperationPicker: jest.fn(),
         autoApplySchemaForUrl: jest.fn()
     };
-    app.applyGrpcState = jest.fn();
     app.inlineScriptManager = { loadScripts: jest.fn(), clear: jest.fn() };
     app.schemaController = { loadSchema: jest.fn(), clearContext: jest.fn() };
 
-    const manager = new WorkspaceTabStateManager({ ...domElements, graphqlBodyManager, authManager: authManagerStub });
+    const manager = new WorkspaceTabStateManager({ ...domElements, graphqlBodyManager, authManager: authManagerStub, applyGrpcState: jest.fn() });
     manager._restoreResponse = jest.fn();
     manager._clearResponse = jest.fn();
 

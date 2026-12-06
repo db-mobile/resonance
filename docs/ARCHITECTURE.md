@@ -269,6 +269,8 @@ avoids early scaling errors and [growth on each restart from GTK decorations](ht
 - Descriptors are the only place that constructs a feature's repositories, services, renderers and controllers, and they wire the header buttons that open the feature in `init`. Classes receive collaborators; they do not build them or reach for a shared static instance.
 - Classes receive `backendAPI` from their descriptor; only function-style modules (protocol handlers, `state/settingsCache.js`) read `window.backendAPI` directly.
 - Store keys are owned by a repository in `storage/` (`UiPreferencesRepository` for theme, accent, layout and pane sizes; `GraphqlSchemaRepository` for the introspection cache), never written inline from UI code.
+- `services/`, `state/`, `utils/` and `streaming/` never import the `app` locator. Services take callbacks from their descriptor (`loadEndpoint`, `importEnvironment`, `addHistoryEntry`); tab identity and persistence go through `state/activeTab.js`, which the workspace-tab descriptor binds; translations go through `utils/translate.js` (`translate`, `translateUI`).
+- Nothing is assigned onto `app` outside a descriptor's `globals`.
 - A protocol exports its handler object (`websocketProtocolHandler`, `sseProtocolHandler`, …); nothing registers itself at import time.
 - Helpers used by a single feature live beside that feature (`runner/`, `ui/runner/`, `editors/`); `utils/` holds only helpers shared across features.
 - Repositories that keep one validated document under a store key build on `storage/storeDocument.js`.

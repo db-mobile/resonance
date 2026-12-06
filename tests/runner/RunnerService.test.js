@@ -8,7 +8,6 @@ import { EnvironmentRepository } from '../../src/modules/storage/EnvironmentRepo
 import { MockServerRepository } from '../../src/modules/storage/MockServerRepository.js';
 import { MockServerService } from '../../src/modules/services/MockServerService.js';
 import { createRequestPipeline } from '../../src/modules/features/requestPipeline.feature.js';
-import { app } from '../../src/modules/core/appContext.js';
 
 describe('RunnerService', () => {
     let service;
@@ -66,16 +65,13 @@ describe('RunnerService', () => {
             deleteVariable: jest.fn().mockResolvedValue(undefined)
         };
         window.backendAPI = mockBackendAPI;
-        app.scriptController = {
+        pipeline.scripts = {
             service: new ScriptService(null, mockEnvironmentService, null, null, { backendAPI: mockBackendAPI }),
             getScriptsForEndpoint: jest.fn().mockResolvedValue({ preRequestScript: '', testScript: '' })
         };
     });
 
     afterEach(() => {
-        delete app.scriptController;
-        delete app.cookieController;
-        delete app.historyController;
         delete window.backendAPI;
     });
 

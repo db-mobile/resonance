@@ -3,7 +3,6 @@
  * @module features/history.feature
  */
 
-import { app } from '../core/appContext.js';
 import { HistoryRepository } from '../storage/HistoryRepository.js';
 import { HistoryService } from '../services/HistoryService.js';
 import { HistoryRenderer } from '../ui/HistoryRenderer.js';
@@ -25,11 +24,12 @@ export const historyFeature = {
         controller = new HistoryController({
             service,
             renderer,
-            openEntry: (entry) => app.workspaceTabController?.loadHistoryEntry(entry)
+            openEntry: (entry) => ctx.get('workspaceTabController')?.loadHistoryEntry(entry)
         });
         return { repository, service, renderer, controller };
     },
     globals: { historyController: 'controller' },
+    provides: { historyController: 'controller' },
     init() {
         initHistorySidebarToggle();
     },

@@ -1,4 +1,7 @@
 /* global document, window */
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 const GRPC_MARKUP = `
     <div class="grpc-source-cards">
@@ -90,9 +93,10 @@ describe('gRPC send path', () => {
         const inspection = { source: null, setSource: jest.fn(source => { inspection.source = source; }) };
         const container = { inspection };
         const stored = { data: 'capped', isJson: true, truncated: true };
-        app.workspaceTabController = { service: {
+        tabController = { service: {
             getActiveTabId: jest.fn().mockResolvedValue('tab-1'), updateTab: jest.fn().mockResolvedValue({ response: stored })
         } };
+        bindTabController(tabController);
         app.responseContainerManager = { containers: new Map([['tab-1', container]]), getOrCreateContainer: () => container };
         const data = { value: 'x'.repeat(500100) };
         invokeUnary.mockResolvedValue({ success: true, data, headers: {}, trailers: {} });
@@ -100,7 +104,8 @@ describe('gRPC send path', () => {
         await module.handleGrpcSend();
         expect(inspection.source).toEqual({ format: 'json', body: JSON.stringify(data) });
         expect(container.renderedResponse).toBe(stored);
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
         delete app.responseContainerManager;
     });
 
@@ -138,7 +143,8 @@ describe('gRPC send path', () => {
         const originContainer = { metadataDisplay: { textContent: '' }, trailersDisplay: { textContent: '' } };
         const updateTab = jest.fn().mockResolvedValue(undefined);
         const getActiveTabId = jest.fn().mockResolvedValue('tab-origin');
-        app.workspaceTabController = { service: { getActiveTabId, updateTab } };
+        tabController = { service: { getActiveTabId, updateTab } };
+        bindTabController(tabController);
         app.responseContainerManager = {
             getOrCreateContainer: jest.fn(id => (id === 'tab-origin' ? originContainer : null)),
             getActiveElements: jest.fn(() => { throw new Error('must not render into the active tab'); })
@@ -169,7 +175,8 @@ describe('gRPC send path', () => {
             response: expect.objectContaining({ data: { ok: 1 }, grpc: expect.objectContaining({ ok: true }) })
         }));
         expect(sendControls.setRequestInProgress).toHaveBeenLastCalledWith(false);
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
         delete app.responseContainerManager;
     });
 

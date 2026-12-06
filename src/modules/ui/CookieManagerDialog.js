@@ -3,14 +3,13 @@
  * @module ui/CookieManagerDialog
  */
 
-import { app } from '../core/appContext.js';
 import { applyEnvButtonColor, createEnvDropdownItem, positionEnvDropdown } from './envDropdown.js';
 import { toast } from './Toast.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { BaseModal } from './BaseModal.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { updateSetting } from '../state/settingsCache.js';
-import { translate } from '../utils/translate.js';
+import { translate, translateUI } from '../utils/translate.js';
 
 export class CookieManagerDialog extends BaseModal {
     /**
@@ -55,7 +54,7 @@ export class CookieManagerDialog extends BaseModal {
             closeOnOverlayClick: false
         });
 
-        app.i18n?.updateUI?.(content);
+        translateUI(content);
 
         this._setupListeners(content);
 

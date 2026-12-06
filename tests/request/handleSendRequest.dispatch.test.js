@@ -2,6 +2,9 @@
 /** @fileoverview Characterization tests for handleSendRequest's protocol dispatch. */
 
 import { requestBarMarkup, requestFormMarkup } from '../helpers/requestBarMarkup.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 const liveness = { websocket: jest.fn(() => false) };
 const connectWebSocket = jest.fn();
@@ -103,7 +106,8 @@ async function loadApiHandler({ resolveVariablesError = null, variables = null }
 
     const { app } = await import('../../src/modules/core/appContext.js');
     app.authManager = authManager;
-    app.workspaceTabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-1') } };
+    tabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-1') } };
+    bindTabController(tabController);
     const { installTestRequestPipeline } = await import('../helpers/requestPipeline.js');
     await installTestRequestPipeline(app, window.backendAPI);
 

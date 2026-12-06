@@ -1,13 +1,13 @@
-import { getRequestBodyContent } from '../request/requestBodyHelper.js';
-import { app } from '../core/appContext.js';
+import { getRequestBodyContent, getRequestBodyText } from '../request/requestBodyHelper.js';
 import { clearResponseDisplayForTab } from '../response/responseView.js';
 import { normalizeWsUrl } from '../graphql/graphqlTransportWs.js';
 import { resolveTlsOptions } from '../core/tlsOptions.js';
 import { resolveRequestSettings } from '../state/settingsCache.js';
 import { toast } from '../ui/Toast.js';
 import {
-    StreamSession, createBackendEventListener, getActiveTabId, transcriptResponseMeta
+    StreamSession, createBackendEventListener, transcriptResponseMeta
 } from '../streaming/streamSession.js';
+import { getActiveTabId, updateTab } from '../state/activeTab.js';
 import { isLiveEntry, notifyStreamStateChanged } from '../streaming/streamState.js';
 
 const session = new StreamSession({
@@ -116,7 +116,7 @@ export async function handleWebSocketConnect({ tabId, url, headers = {}, protoco
 /** Read either composer verbatim; choosing JSON does not implicitly format the payload. */
 export function getWebSocketBodyContent() {
     return document.getElementById('body-mode-select')?.value === 'text'
-        ? (app.requestBodyTextEditor?.getContent() || '')
+        ? getRequestBodyText()
         : getRequestBodyContent();
 }
 
@@ -196,7 +196,7 @@ export async function clearWebSocketTranscript(tabId) {
         await session.clearTranscript(tabId);
     } else {
         clearResponseDisplayForTab(tabId);
-        await app.workspaceTabController?.service.updateTab(tabId, { response: null });
+        await updateTab(tabId, { response: null });
     }
 }
 

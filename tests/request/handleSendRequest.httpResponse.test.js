@@ -1,6 +1,9 @@
 import { installExecutionMock } from '../helpers/coreExecution.js';
 /* global document, window */
 import { requestBarMarkup, requestFormMarkup } from '../helpers/requestBarMarkup.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 async function loadApiHandler(sendResult) {
     document.body.innerHTML = requestBarMarkup() + requestFormMarkup();
@@ -54,9 +57,10 @@ async function loadApiHandler(sendResult) {
     await installTestRequestPipeline(app, window.backendAPI);
 
     const updateTab = jest.fn().mockResolvedValue(undefined);
-    app.workspaceTabController = {
+    tabController = {
         service: { getActiveTabId: jest.fn().mockResolvedValue('tab-1'), updateTab }
     };
+    bindTabController(tabController);
 
     setCurrentEndpoint(null);
     document.getElementById('url-input').value = 'https://api.example.com/items';
@@ -71,7 +75,7 @@ afterEach(() => {
 
 describe('HTTP responses of every status are treated as responses', () => {
     test('a response arriving after request replacement cannot overwrite the new tab', async () => {
-        const { handleSendRequest, updateTab, app } = await loadApiHandler({});
+        const { handleSendRequest, updateTab } = await loadApiHandler({});
         let resolveResponse;
         let signalStarted;
         const started = new Promise(resolve => { signalStarted = resolve; });
@@ -86,8 +90,8 @@ describe('HTTP responses of every status are treated as responses', () => {
         resolveResponse({ status: 200, success: true, data: 'old response', headers: {} });
         await sending;
         expect(updateTab).not.toHaveBeenCalled();
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('retains the complete live inspection source across tab restores when storage caps its body', async () => {
@@ -110,12 +114,12 @@ describe('HTTP responses of every status are treated as responses', () => {
         expect(inspection.setSource).toHaveBeenCalledTimes(before);
         expect(inspection.source.body.length).toBeGreaterThan(500000);
         delete app.responseContainerManager;
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('a 500 is saved to the tab with its body and every Set-Cookie header', async () => {
-        const { handleSendRequest, updateTab, app } = await loadApiHandler({
+        const { handleSendRequest, updateTab } = await loadApiHandler({
             success: false,
             status: 500,
             statusText: 'Internal Server Error',
@@ -134,12 +138,12 @@ describe('HTTP responses of every status are treated as responses', () => {
         expect(saved.data).toEqual({ error: 'boom' });
         expect(saved.cookies.map(c => c.name)).toEqual(['a', 'b']);
         expect(document.getElementById('status-display').textContent).toContain('500');
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('a 200 keeps both cookies instead of the last one', async () => {
-        const { handleSendRequest, updateTab, app } = await loadApiHandler({
+        const { handleSendRequest, updateTab } = await loadApiHandler({
             success: true,
             status: 200,
             statusText: 'OK',
@@ -151,12 +155,12 @@ describe('HTTP responses of every status are treated as responses', () => {
         await handleSendRequest();
 
         expect(updateTab.mock.calls[0][1].response.cookies).toHaveLength(2);
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('a transport error (no status) is not saved as a response', async () => {
-        const { handleSendRequest, updateTab, app } = await loadApiHandler({
+        const { handleSendRequest, updateTab } = await loadApiHandler({
             success: false,
             message: 'connection refused'
         });
@@ -165,8 +169,8 @@ describe('HTTP responses of every status are treated as responses', () => {
 
         expect(updateTab).not.toHaveBeenCalled();
         expect(document.getElementById('status-display').textContent).toContain('Request Failed');
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 });
 
@@ -184,7 +188,7 @@ describe('cancelling targets the active tab\'s own request', () => {
     }
 
     test('cancel sends the id of the request running in the active tab', async () => {
-        const { handleCancelRequest, sending, finish, app } = await startPendingSend();
+        const { handleCancelRequest, sending, finish } = await startPendingSend();
         const { executionId: requestId } = window.backendAPI.execution.request.mock.calls[0][0];
 
         await handleCancelRequest();
@@ -193,21 +197,21 @@ describe('cancelling targets the active tab\'s own request', () => {
         expect(window.backendAPI.execution.cancel).toHaveBeenCalledWith(requestId);
         finish({ cancelled: true, success: false });
         await sending;
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 
     test('cancel in a different tab does not touch the running request', async () => {
-        const { handleCancelRequest, sending, finish, app } = await startPendingSend();
-        app.workspaceTabController.service.getActiveTabId.mockResolvedValue('tab-2');
+        const { handleCancelRequest, sending, finish } = await startPendingSend();
+        tabController.service.getActiveTabId.mockResolvedValue('tab-2');
 
         await handleCancelRequest();
 
         expect(window.backendAPI.execution.cancel).not.toHaveBeenCalled();
         finish({ success: true, status: 200, headers: {}, data: 'ok' });
         await sending;
-        delete app.workspaceTabController;
-        delete app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 });
 
@@ -226,8 +230,8 @@ describe('cancelling a unary gRPC call', () => {
         expect(window.backendAPI.grpc.unaryCancel).toHaveBeenCalledWith('grpc-req-1');
         expect(window.backendAPI.execution.cancel).not.toHaveBeenCalled();
         untrack();
-        delete loaded.app.workspaceTabController;
-        delete loaded.app.cookieController;
+        tabController = null;
+        bindTabController(null);
     });
 });
 

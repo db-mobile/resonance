@@ -24,9 +24,11 @@ jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({
 
 import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
-import { app } from '../../src/modules/core/appContext.js';
 import { initWebSocketHandler, handleWebSocketConnect, clearWebSocketState } from '../../src/modules/websocket/websocketHandler.js';
 import { initMqttHandler } from '../../src/modules/mqtt/mqttHandler.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 describe('streaming handlers ignore events for tabs with no session', () => {
     const handlers = {};
@@ -58,14 +60,16 @@ describe('streaming handlers ignore events for tabs with no session', () => {
         await clearWebSocketState('tab-1');
         delete window.__TAURI_INTERNALS__;
         delete window.backendAPI;
-        app.workspaceTabController = null;
+        tabController = null;
+        bindTabController(null);
     });
 
     beforeEach(() => {
         jest.clearAllMocks();
-        app.workspaceTabController = {
+        tabController = {
             service: { getActiveTabId: jest.fn().mockResolvedValue('tab-1') }
         };
+        bindTabController(tabController);
     });
 
     test('a websocket close for an unknown tab renders nothing', async () => {
@@ -141,10 +145,10 @@ describe('an MQTT send on a live connection', () => {
     });
 
     test('keeps the session open instead of falling back to Connecting', async () => {
-        const { app: freshApp } = await import('../../src/modules/core/appContext.js');
         const status = await import('../../src/modules/response/statusDisplay.js');
         const mqtt = await import('../../src/modules/mqtt/mqttHandler.js');
-        freshApp.workspaceTabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-m') } };
+        tabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-m') } };
+        bindTabController(tabController);
         await mqtt.initMqttHandler();
 
         await mqtt.handleMqttSend('mqtt://broker.test', { publishTopic: 't', payload: '1' });
@@ -156,7 +160,8 @@ describe('an MQTT send on a live connection', () => {
         const texts = status.updateStatusDisplay.mock.calls.map(call => call[0]);
         expect(texts).not.toContain('MQTT connecting...');
         expect(window.backendAPI.mqtt.publish).toHaveBeenCalledTimes(2);
-        freshApp.workspaceTabController = null;
+        tabController = null;
+        bindTabController(null);
     });
 });
 

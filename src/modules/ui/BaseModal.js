@@ -4,7 +4,7 @@
  */
 
 import { templateLoader } from '../core/templateLoader.js';
-import { app } from '../core/appContext.js';
+import { translateUI } from '../utils/translate.js';
 import { pushEscapeHandler } from './modalEscape.js';
 
 const FOCUSABLE_SELECTOR = [
@@ -166,7 +166,7 @@ export class BaseModal {
             (isColumnWrapper ? root : content).prepend(built.header);
         }
         this.dialog.appendChild(content);
-        app.i18n?.updateUI?.(this.dialog);
+        translateUI(this.dialog);
         applyDialogAria(this.dialog);
 
         this.overlay.appendChild(this.dialog);

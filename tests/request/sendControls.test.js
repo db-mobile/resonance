@@ -28,7 +28,7 @@ async function loadSendControls({ mode = 'http', activeTabId = 'tab-1' } = {}) {
     document.body.innerHTML = markup();
     jest.resetModules();
 
-    jest.doMock('../../src/modules/streaming/streamSession.js', () => ({ getActiveTabId: jest.fn(async () => activeTabId) }));
+    jest.doMock('../../src/modules/state/activeTab.js', () => ({ getActiveTabId: jest.fn(async () => activeTabId) }));
     const modeState = { current: mode };
     jest.doMock('../../src/modules/request/requestModeManager.js', () => ({
         getCurrentMode: () => modeState.current

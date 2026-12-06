@@ -19,7 +19,6 @@ import {
 
 import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
-import { markTabModified } from '../state/tabModified.js';
 import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
 import { responseInspectionSource } from '../response/responseInspectionSource.js';
 import { generateEffectiveAuthData, getRequestBuilderService, warnUnresolvedVariables } from '../request/requestServices.js';
@@ -27,7 +26,7 @@ import { setRequestInProgress } from '../request/sendControls.js';
 import { getSettings, resolveRequestSettings } from '../state/settingsCache.js';
 import { inFlightRequestFor, newRequestId, trackInFlight } from '../state/inFlightRequests.js';
 import { renderGrpcPanes } from '../response/responseDisplayHelper.js';
-import { getActiveTabId, isTabCurrentlyActive } from '../streaming/streamSession.js';
+import { getActiveTabId, hasTabs, isTabCurrentlyActive, markTabModified, updateTab } from '../state/activeTab.js';
 import { startOrSend as grpcStreamStartOrSend, cancelStream, hasActiveStream } from './grpcStreamHandler.js';
 import { recordGrpcHistory } from './grpcHistory.js';
 import { createKeyValueRow, isKeyValueInput } from '../request/keyValueManager.js';
@@ -691,10 +690,10 @@ async function invokeGrpcUnary({ target, fullMethod, requestJson, metadata, prot
  * @returns {Promise<void>}
  */
 async function persistGrpcResult(requestTabId, result, grpcPanes, ttfb, historyContext, container) {
-    if (app.workspaceTabController && requestTabId) {
+    if (hasTabs() && requestTabId) {
         const manager = app.responseContainerManager;
         const source = container?.inspection?.source;
-        app.workspaceTabController.service.updateTab(requestTabId, {
+        updateTab(requestTabId, {
             response: {
                 data: result.data ?? null,
                 isJson: true,

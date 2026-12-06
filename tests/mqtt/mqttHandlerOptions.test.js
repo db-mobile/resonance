@@ -16,8 +16,10 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
 
 import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { toast } from '../../src/modules/ui/Toast.js';
-import { app } from '../../src/modules/core/appContext.js';
 import { initMqttHandler, handleMqttSend, clearMqttState } from '../../src/modules/mqtt/mqttHandler.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 describe('MQTT session options reach the backend', () => {
     const handlers = {};
@@ -44,12 +46,14 @@ describe('MQTT session options reach the backend', () => {
     afterAll(() => {
         delete window.__TAURI_INTERNALS__;
         delete window.backendAPI;
-        app.workspaceTabController = null;
+        tabController = null;
+        bindTabController(null);
     });
 
     beforeEach(async () => {
         jest.clearAllMocks();
-        app.workspaceTabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-o') } };
+        tabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-o') } };
+        bindTabController(tabController);
         await clearMqttState('tab-o');
         jest.clearAllMocks();
     });

@@ -3,7 +3,7 @@
  * @module shell/tabShortcuts
  */
 
-import { app } from '../core/appContext.js';
+import { translate } from '../utils/translate.js';
 import { activateTab, visibleTabButtons } from './tabManager.js';
 
 export const MAX_TAB_SHORTCUTS = 9;
@@ -38,7 +38,7 @@ function describeNthVisibleTab(tabType, n) {
         return null;
     }
     const label = button.textContent.trim();
-    return app.i18n?.t('shortcuts.switch_to_tab', { label }) ?? `Switch to ${label} tab`;
+    return translate('shortcuts.switch_to_tab', 'Switch to {{label}} tab', { label });
 }
 
 /**

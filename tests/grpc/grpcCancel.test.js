@@ -40,7 +40,7 @@ async function loadGrpcCancel({ activeTabId = 'tab-1', streamActive = false, una
         warnUnresolvedVariables: jest.fn()
     }));
     jest.doMock('../../src/modules/request/sendControls.js', () => ({ setRequestInProgress }));
-    jest.doMock('../../src/modules/streaming/streamSession.js', () => ({
+    jest.doMock('../../src/modules/state/activeTab.js', () => ({
         getActiveTabId: jest.fn(async () => activeTabId),
         isTabCurrentlyActive: jest.fn(async () => true)
     }));

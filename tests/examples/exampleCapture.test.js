@@ -9,6 +9,9 @@ import { app } from '../../src/modules/core/appContext.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { __show as show } from '../../src/modules/ui/ExampleNameDialog.js';
 import { attachSaveExampleHandler, handleSaveExample } from '../../src/modules/examples/exampleCapture.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 function boundTab() {
     return {
@@ -26,7 +29,8 @@ describe('handleSaveExample', () => {
         jest.useFakeTimers();
         jest.clearAllMocks();
         button = document.createElement('button');
-        app.workspaceTabController = { service: { getAllTabs: jest.fn().mockResolvedValue([boundTab()]) } };
+        tabController = { service: { getAllTabs: jest.fn().mockResolvedValue([boundTab()]) } };
+        bindTabController(tabController);
         app.examplesService = {
             getExamples: jest.fn().mockResolvedValue([{ id: 'old', name: '200 OK' }]),
             addExample: jest.fn().mockResolvedValue([])
@@ -35,7 +39,8 @@ describe('handleSaveExample', () => {
     });
 
     afterEach(() => {
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
         delete app.examplesService;
         jest.useRealTimers();
     });
@@ -71,13 +76,13 @@ describe('handleSaveExample', () => {
     });
 
     test('refusals explain why and never open the dialog', async () => {
-        app.workspaceTabController.service.getAllTabs.mockResolvedValue([{ ...boundTab(), endpoint: null }]);
+        tabController.service.getAllTabs.mockResolvedValue([{ ...boundTab(), endpoint: null }]);
 
         expect(await handleSaveExample(button, 't1')).toBeNull();
 
         expect(toast.error).toHaveBeenCalledWith('Save the request to a collection before adding examples');
         expect(show).not.toHaveBeenCalled();
-        app.workspaceTabController.service.getAllTabs.mockResolvedValue([]);
+        tabController.service.getAllTabs.mockResolvedValue([]);
         await handleSaveExample(button, 't1');
         expect(toast.error).toHaveBeenLastCalledWith('Save the request to a collection before adding examples');
     });

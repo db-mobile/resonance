@@ -1,4 +1,3 @@
-import { app } from '../core/appContext.js';
 import { STREAM_STATE_EVENT, listLiveConnections } from '../streaming/streamState.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { ContextMenu } from './ContextMenu.js';
@@ -12,9 +11,13 @@ export class StatusBar {
      * @param {Object} [deps.settingsModal]
      * @param {Object} [deps.httpVersionManager]
      * @param {Object} [deps.backendAPI]
+     * @param {() => Promise<Array<Object>>} [deps.listTabs]
+     * @param {(tabId: string) => *} [deps.switchTab]
      */
-    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null, backendAPI = null } = {}) {
+    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null, backendAPI = null, listTabs = null, switchTab = null } = {}) {
         this._backendAPI = backendAPI;
+        this._listTabs = listTabs;
+        this._switchTab = switchTab;
         this._httpVersionManager = httpVersionManager;
         this._mockServer = mockServer;
         this._proxyService = proxyService;
@@ -143,11 +146,11 @@ export class StatusBar {
         const connections = listLiveConnections();
         if (connections.length === 0 || !this._liveEl) { return; }
 
-        const tabs = await app.workspaceTabController?.service.getAllTabs() ?? [];
+        const tabs = await this._listTabs?.() ?? [];
         const tabNames = new Map(tabs.map(tab => [tab.id, tab.name]));
         const items = connections.map(({ tabId, protocol }) => ({
             label: `${protocol} · ${tabNames.get(tabId) ?? tabId}`,
-            onClick: () => app.workspaceTabController?.switchTab(tabId)
+            onClick: () => this._switchTab?.(tabId)
         }));
 
         const rect = this._liveEl.getBoundingClientRect();

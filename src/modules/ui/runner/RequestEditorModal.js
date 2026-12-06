@@ -3,13 +3,12 @@
  * @module ui/runner/RequestEditorModal
  */
 
-import { app } from '../../core/appContext.js';
 import { templateLoader } from '../../core/templateLoader.js';
 import { ScriptEditor } from '../../editors/scriptEditor.bundle.js';
 import { JSONEditor } from '../../editors/jsonEditor.bundle.js';
 import { BaseModal } from '../BaseModal.js';
 import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from './requestOverrides.js';
-import { translate } from '../../utils/translate.js';
+import { translate, translateUI } from '../../utils/translate.js';
 
 const TEMPLATE_PATH = './src/templates/runner/runnerPanel.html';
 
@@ -87,9 +86,7 @@ export class RequestEditorModal extends BaseModal {
 
         this._attachEventListeners();
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(this.modal);
-        }
+        translateUI(this.modal);
     }
 
     /** @returns {void} */

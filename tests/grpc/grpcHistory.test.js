@@ -2,6 +2,9 @@
 
 import { HistoryService, REDACTED_PLACEHOLDER } from '../../src/modules/services/HistoryService.js';
 import { grpcStatusName, isGrpcStatusOk } from '../../src/modules/utils/grpcStatus.js';
+import { bindTabController } from '../helpers/activeTab.js';
+
+let tabController = null;
 
 function makeService() {
     const service = new HistoryService({});
@@ -287,9 +290,10 @@ describe('recordGrpcHistory', () => {
         const { app } = await import('../../src/modules/core/appContext.js');
         const addHistoryEntry = jest.fn(async () => {});
         app.historyController = { addHistoryEntry };
-        app.workspaceTabController = {
+        tabController = {
             service: { getActiveTabId: async () => 'tab-1' }
         };
+        bindTabController(tabController);
 
         let backendHandler = null;
         window.__TAURI_INTERNALS__ = {
@@ -352,7 +356,8 @@ describe('recordGrpcHistory', () => {
         expect(result.trailers).toEqual({ 'x-done': '1' });
 
         delete window.backendAPI;
-        delete app.workspaceTabController;
+        tabController = null;
+        bindTabController(null);
         document.body.innerHTML = '';
     });
 

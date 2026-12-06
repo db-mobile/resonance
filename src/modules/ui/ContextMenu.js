@@ -3,7 +3,7 @@
  * @module ui/ContextMenu
  */
 
-import { app } from '../core/appContext.js';
+import { translateUI } from '../utils/translate.js';
 import { templateLoader } from '../core/templateLoader.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { restoreFocus } from './BaseModal.js';
@@ -48,9 +48,7 @@ export class ContextMenu {
         document.body.appendChild(menu);
         this.currentMenu = menu;
 
-        if (app.i18n && app.i18n.updateUI) {
-            app.i18n.updateUI(menu);
-        }
+        translateUI(menu);
 
         this.adjustPosition(menu, event);
         this.attachCloseHandlers();
