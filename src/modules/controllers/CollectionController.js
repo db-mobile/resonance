@@ -6,7 +6,7 @@
 import { getCurrentEndpoint, setCurrentEndpoint } from '../state/currentEndpoint.js';
 import { debounce } from '../utils/debounce.js';
 import { registerPendingSave, cancelPendingSaves } from '../state/pendingSaves.js';
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { ContextMenu } from '../ui/ContextMenu.js';
 import { toast } from '../ui/Toast.js';
 import { ChangeEmitter } from '../services/ChangeEmitter.js';
@@ -36,7 +36,7 @@ export class CollectionController {
      * @param {Object} deps.editTagsDialog
      * @param {Object} deps.variableManager
      * @param {Object} deps.collectionAuthDialog
-     * @param {import('../requestFormReader.js').RequestFormReader} deps.formReader
+     * @param {import('../request/RequestFormReader.js').RequestFormReader} deps.formReader
      * @param {HTMLElement|null} [deps.searchInput]
      */
     constructor({

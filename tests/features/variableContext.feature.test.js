@@ -1,4 +1,4 @@
-import { variableContextFeature } from '../../src/modules/variableContext.feature.js';
+import { variableContextFeature } from '../../src/modules/features/variableContext.feature.js';
 import { VariableContext } from '../../src/modules/variables/VariableContext.js';
 import { setCurrentEndpoint } from '../../src/modules/state/currentEndpoint.js';
 

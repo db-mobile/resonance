@@ -3,7 +3,7 @@
  * @module ui/SettingsModal
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { BaseModal } from './BaseModal.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { toast } from './Toast.js';

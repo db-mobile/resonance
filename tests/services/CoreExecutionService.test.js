@@ -1,5 +1,5 @@
 import { CoreExecutionService, captureRunnerEntry } from '../../src/modules/services/CoreExecutionService.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { deferred } from '../helpers/coreExecution.js';
 
 function setup() {

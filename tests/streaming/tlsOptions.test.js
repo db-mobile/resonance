@@ -3,9 +3,9 @@ jest.mock('../../src/modules/state/settingsCache.js', () => ({
     getSettings: jest.fn()
 }));
 
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { getSettings } from '../../src/modules/state/settingsCache.js';
-import { resolveTlsOptions } from '../../src/modules/tlsOptions.js';
+import { resolveTlsOptions } from '../../src/modules/core/tlsOptions.js';
 
 const URL_UNDER_TEST = 'wss://api.example.com/graphql';
 

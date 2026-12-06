@@ -4,7 +4,7 @@
  */
 
 import { SECRET_MASK } from '../variables/variableTokens.js';
-import { el } from '../htmlUtils.js';
+import { el } from '../core/htmlUtils.js';
 import { describeScope, scopeBadgeClass, translateLabel } from './variableLabels.js';
 
 const MAX_VALUE_LENGTH = 240;

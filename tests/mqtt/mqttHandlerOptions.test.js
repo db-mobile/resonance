@@ -1,10 +1,10 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn()
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
@@ -14,10 +14,10 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() }
 }));
 
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { toast } from '../../src/modules/ui/Toast.js';
-import { app } from '../../src/modules/appContext.js';
-import { initMqttHandler, handleMqttSend, clearMqttState } from '../../src/modules/mqttHandler.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { initMqttHandler, handleMqttSend, clearMqttState } from '../../src/modules/mqtt/mqttHandler.js';
 
 describe('MQTT session options reach the backend', () => {
     const handlers = {};

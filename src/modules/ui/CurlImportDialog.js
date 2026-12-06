@@ -3,8 +3,8 @@
  * @module ui/CurlImportDialog
  */
 
-import { app } from '../appContext.js';
-import { CurlParser } from '../CurlParser.js';
+import { app } from '../core/appContext.js';
+import { CurlParser } from '../request/CurlParser.js';
 import { BaseModal } from './BaseModal.js';
 import { translate } from '../utils/translate.js';
 

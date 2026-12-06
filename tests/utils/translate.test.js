@@ -1,5 +1,5 @@
 import { translate, translateCount } from '../../src/modules/utils/translate.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 describe('translate', () => {
     afterEach(() => {

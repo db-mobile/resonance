@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { SettingsModal } from '../../src/modules/ui/SettingsModal.js';
 import { I18nManager } from '../../src/i18n/I18nManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/settings/settingsModal.html';
 

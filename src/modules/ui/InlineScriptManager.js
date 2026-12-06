@@ -3,7 +3,7 @@
  * @module ui/InlineScriptManager
  */
 
-import { createLazyEditorProxy } from '../editorLoader.js';
+import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { debounce } from '../utils/debounce.js';
 
 export class InlineScriptManager {

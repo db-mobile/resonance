@@ -7,7 +7,7 @@ import { EditorView, lineNumbers, keymap, tooltips } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { history, defaultKeymap, historyKeymap } from '@codemirror/commands';
 import { searchKeymap, highlightSelectionMatches, search } from '@codemirror/search';
-import { createThemedHighlighting, baseEditorTheme } from '../editorTheme.js';
+import { createThemedHighlighting, baseEditorTheme } from './editorTheme.js';
 
 export class BaseCodeEditor {
     /**

@@ -3,10 +3,10 @@
  * @module ui/runner/RequestEditorModal
  */
 
-import { app } from '../../appContext.js';
-import { templateLoader } from '../../templateLoader.js';
-import { ScriptEditor } from '../../scriptEditor.bundle.js';
-import { JSONEditor } from '../../jsonEditor.bundle.js';
+import { app } from '../../core/appContext.js';
+import { templateLoader } from '../../core/templateLoader.js';
+import { ScriptEditor } from '../../editors/scriptEditor.bundle.js';
+import { JSONEditor } from '../../editors/jsonEditor.bundle.js';
 import { BaseModal } from '../BaseModal.js';
 import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from './requestOverrides.js';
 import { translate } from '../../utils/translate.js';

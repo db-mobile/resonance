@@ -3,8 +3,8 @@
  * @module ui/ContextMenu
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { app } from '../core/appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { restoreFocus } from './BaseModal.js';
 

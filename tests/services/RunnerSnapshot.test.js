@@ -3,7 +3,7 @@ import { CollectionRepository } from '../../src/modules/storage/CollectionReposi
 import { VariableRepository } from '../../src/modules/storage/VariableRepository.js';
 import { ScriptController } from '../../src/modules/controllers/ScriptController.js';
 import { InlineScriptManager } from '../../src/modules/ui/InlineScriptManager.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 function setup(count = 100) {
     const raw = [{ collectionId: 'c', collection: { id: 'c', baseUrl: 'https://example.test', defaultHeaders: {} },

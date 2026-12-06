@@ -1,7 +1,7 @@
 /* global document */
 /** @fileoverview Body-mode narrowing for SSE, focused on restrictBodyModes. */
 
-import { setRequestMode, RequestMode } from '../../src/modules/requestModeManager.js';
+import { setRequestMode, RequestMode } from '../../src/modules/request/requestModeManager.js';
 import {
     ALL_BODY_MODES,
     buildRequestBar,

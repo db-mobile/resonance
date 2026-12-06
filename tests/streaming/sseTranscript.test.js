@@ -1,15 +1,15 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(), clearResponseDisplayForTab: jest.fn()
 }));
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(), updateResponseTime: jest.fn(), updateResponseSize: jest.fn()
 }));
-jest.mock('../../src/modules/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn().mockResolvedValue({}) }));
+jest.mock('../../src/modules/core/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn().mockResolvedValue({}) }));
 
-import { app } from '../../src/modules/appContext.js';
-import { displayResponseWithLineNumbersForTab, clearResponseDisplayForTab } from '../../src/modules/responseView.js';
-import { handleSseConnect, clearSseState, clearSseTranscript, isSseLive } from '../../src/modules/sseHandler.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { displayResponseWithLineNumbersForTab, clearResponseDisplayForTab } from '../../src/modules/response/responseView.js';
+import { handleSseConnect, clearSseState, clearSseTranscript, isSseLive } from '../../src/modules/streaming/sseHandler.js';
 
 describe('SSE transcript order', () => {
     const url = 'https://example.test/events';

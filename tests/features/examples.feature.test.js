@@ -1,4 +1,4 @@
-import { examplesFeature } from '../../src/modules/examples.feature.js';
+import { examplesFeature } from '../../src/modules/features/examples.feature.js';
 import { ExamplesService } from '../../src/modules/services/ExamplesService.js';
 import { ExamplesController } from '../../src/modules/controllers/ExamplesController.js';
 import { setCurrentEndpoint } from '../../src/modules/state/currentEndpoint.js';

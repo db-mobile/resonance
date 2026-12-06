@@ -1,6 +1,6 @@
 import { SchemaController } from '../../src/modules/controllers/SchemaController.js';
 
-jest.mock('../../src/modules/editorLoader.js', () => ({
+jest.mock('../../src/modules/editors/editorLoader.js', () => ({
     createLazyEditorProxy: jest.fn()
 }));
 

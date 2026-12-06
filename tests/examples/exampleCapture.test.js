@@ -5,7 +5,7 @@ jest.mock('../../src/modules/ui/ExampleNameDialog.js', () => {
     return { ExampleNameDialog: jest.fn(() => ({ show })), __show: show };
 });
 
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { __show as show } from '../../src/modules/ui/ExampleNameDialog.js';
 import { attachSaveExampleHandler, handleSaveExample } from '../../src/modules/examples/exampleCapture.js';

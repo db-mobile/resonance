@@ -1,6 +1,6 @@
 import { InlineScriptManager } from '../../src/modules/ui/InlineScriptManager.js';
 
-jest.mock('../../src/modules/editorLoader.js', () => ({
+jest.mock('../../src/modules/editors/editorLoader.js', () => ({
     createLazyEditorProxy: jest.fn()
 }));
 

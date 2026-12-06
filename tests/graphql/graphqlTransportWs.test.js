@@ -6,7 +6,7 @@ import {
     buildComplete,
     buildPong,
     selectActiveOperationType
-} from '../../src/modules/graphqlTransportWs.js';
+} from '../../src/modules/graphql/graphqlTransportWs.js';
 
 describe('normalizeWsUrl', () => {
     it('swaps http(s) to ws(s)', () => {

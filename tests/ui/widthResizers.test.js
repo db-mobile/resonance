@@ -1,6 +1,6 @@
 /* global document, window, MouseEvent */
-import { initResizer } from '../../src/modules/resizer.js';
-import { app } from '../../src/modules/appContext.js';
+import { initResizer } from '../../src/modules/shell/resizer.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 const configs = [
     { key: 'sidebarWidth', handleId: 'horizontal-resizer-handle', selector: '.collections-sidebar', min: 200, direction: 1 },

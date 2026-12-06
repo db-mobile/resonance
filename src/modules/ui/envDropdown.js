@@ -3,7 +3,7 @@
  * @module ui/envDropdown
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/environment/environmentSelector.html';
 

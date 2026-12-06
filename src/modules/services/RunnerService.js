@@ -1,4 +1,4 @@
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
 import { translate } from '../utils/translate.js';
 import { CoreExecutionService, adaptResult, executionError } from './CoreExecutionService.js';

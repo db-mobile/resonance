@@ -7,7 +7,7 @@ test.each(['json', 'junit'])('runner %s export forwards the summary to Rust', as
     window.__TAURI_INTERNALS__ = { invoke };
     try {
         let api;
-        jest.isolateModules(() => { ({ api } = require('../../src/modules/ipcBridge.js')); });
+        jest.isolateModules(() => { ({ api } = require('../../src/modules/core/ipcBridge.js')); });
         const summary = { runnerName: 'Smoke', requests: [] };
 
         await expect(api.runner.saveReport('smoke.xml', format, summary)).resolves.toEqual({ cancelled: true });

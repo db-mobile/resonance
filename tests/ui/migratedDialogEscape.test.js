@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 import { EnvironmentSelector } from '../../src/modules/ui/EnvironmentSelector.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const SELECTOR_TEMPLATE = './src/templates/environment/environmentSelector.html';
 

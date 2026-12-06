@@ -1,5 +1,5 @@
 /* global window */
-import { runnerFeature } from '../../src/modules/runner.feature.js';
+import { runnerFeature } from '../../src/modules/features/runner.feature.js';
 import { RunnerRepository } from '../../src/modules/storage/RunnerRepository.js';
 import { RunnerBookkeeping } from '../../src/modules/services/RunnerBookkeeping.js';
 

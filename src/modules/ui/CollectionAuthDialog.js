@@ -36,7 +36,7 @@ export class CollectionAuthDialog extends BaseModal {
      * @returns {Promise<void>}
      */
     async _createDialog(collection, repository, folder) {
-        const { AuthManager } = await import('../authManager.js');
+        const { AuthManager } = await import('../auth/AuthManager.js');
         const dialog = this.mount({
             overlayClass: 'collection-auth-dialog-overlay',
             dialogClass: 'collection-auth-dialog modal-dialog',

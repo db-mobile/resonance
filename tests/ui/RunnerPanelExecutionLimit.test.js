@@ -1,6 +1,6 @@
 /* global DOMParser, document */
 import fs from 'fs';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { RunnerPanel } from '../../src/modules/ui/RunnerPanel.js';
 
 jest.mock('../../src/modules/ui/runner/RequestEditorModal.js', () => ({ RequestEditorModal: jest.fn() }));

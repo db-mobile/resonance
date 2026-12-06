@@ -3,8 +3,8 @@
  * @module services/DocGeneratorService
  */
 
-import { generateCode, SUPPORTED_LANGUAGES } from '../codeGenerator.js';
-import { escapeHtml } from '../htmlUtils.js';
+import { generateCode, SUPPORTED_LANGUAGES } from '../request/codeGenerator.js';
+import { escapeHtml } from '../core/htmlUtils.js';
 import { flattenRequests, rootRequests, topLevelFolders } from '../collections/collectionTree.js';
 
 export class DocGeneratorService {

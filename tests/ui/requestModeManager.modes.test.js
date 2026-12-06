@@ -1,7 +1,7 @@
 /* global document */
 /** @fileoverview Characterization tests for updateUIForMode across all six protocols. */
 
-import { setRequestMode, RequestMode } from '../../src/modules/requestModeManager.js';
+import { setRequestMode, RequestMode } from '../../src/modules/request/requestModeManager.js';
 import {
     ALL_BODY_MODES,
     buildRequestBar,

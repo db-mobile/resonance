@@ -3,10 +3,10 @@
  * @module ui/runner/RunnerResultsPanel
  */
 
-import { app } from '../../appContext.js';
-import { templateLoader } from '../../templateLoader.js';
+import { app } from '../../core/appContext.js';
+import { templateLoader } from '../../core/templateLoader.js';
 import { getStatusCodeClass, getStatusText } from './runnerDomUtils.js';
-import { el } from '../../htmlUtils.js';
+import { el } from '../../core/htmlUtils.js';
 import { translate } from '../../utils/translate.js';
 import { pushEscapeHandler } from '../modalEscape.js';
 import { startDragSession } from '../dragSession.js';

@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ConfirmDialog } from '../../src/modules/ui/ConfirmDialog.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/dialogs/confirmDialog.html';
 

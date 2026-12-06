@@ -17,9 +17,9 @@ async function loadManager(config) {
             buildAuthorizationUrl: jest.fn(async () => 'https://auth.test/authorize')
         }
     };
-    jest.doMock('../../src/modules/ipcBridge.js', () => ({ api: window.backendAPI, default: window.backendAPI }));
-    const { AuthManager } = await import('../../src/modules/authManager.js');
-    const { templateLoader } = await import('../../src/modules/templateLoader.js');
+    jest.doMock('../../src/modules/core/ipcBridge.js', () => ({ api: window.backendAPI, default: window.backendAPI }));
+    const { AuthManager } = await import('../../src/modules/auth/AuthManager.js');
+    const { templateLoader } = await import('../../src/modules/core/templateLoader.js');
     const html = fs.readFileSync(path.join(process.cwd(), 'src/templates/auth/authFields.html'), 'utf8');
     templateLoader.cache.set(TEMPLATE_PATH, new DOMParser().parseFromString(html, 'text/html'));
     document.body.innerHTML = '<select id="auth-type-select"></select><div id="auth-fields-container"></div>';

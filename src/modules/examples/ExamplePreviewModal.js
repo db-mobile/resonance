@@ -4,7 +4,7 @@
  */
 
 import { BaseModal } from '../ui/BaseModal.js';
-import { createLazyEditorProxy } from '../editorLoader.js';
+import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { statusCategory } from '../utils/statusCategory.js';
 import { translate } from '../utils/translate.js';
 import { exampleBodyBytes } from './exampleFormat.js';

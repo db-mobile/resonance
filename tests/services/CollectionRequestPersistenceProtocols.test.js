@@ -1,7 +1,7 @@
 /* global document */
 import { CollectionRequestPersistenceService } from '../../src/modules/services/CollectionRequestPersistenceService.js';
-import { RequestFormReader } from '../../src/modules/requestFormReader.js';
-import { app } from '../../src/modules/appContext.js';
+import { RequestFormReader } from '../../src/modules/request/RequestFormReader.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 describe('CollectionRequestPersistenceService protocol routing', () => {
     let repository;

@@ -3,8 +3,8 @@
  * @module ui/CodeSnippetDialog
  */
 
-import { generateCode, SUPPORTED_LANGUAGES } from '../codeGenerator.js';
-import { templateLoader } from '../templateLoader.js';
+import { generateCode, SUPPORTED_LANGUAGES } from '../request/codeGenerator.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { toast } from './Toast.js';
 import { BaseModal } from './BaseModal.js';
 

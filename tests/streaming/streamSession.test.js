@@ -1,15 +1,15 @@
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn()
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
 
-import { app } from '../../src/modules/appContext.js';
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
 import { StreamSession, transcriptResponseMeta } from '../../src/modules/streaming/streamSession.js';
 import { isStaleEvent } from '../../src/modules/streaming/streamState.js';
 

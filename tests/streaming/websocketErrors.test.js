@@ -1,9 +1,9 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn()
 }));
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
@@ -11,21 +11,21 @@ jest.mock('../../src/modules/statusDisplay.js', () => ({
 jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn() }
 }));
-jest.mock('../../src/modules/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn() }));
+jest.mock('../../src/modules/core/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn() }));
 jest.mock('../../src/modules/state/settingsCache.js', () => ({ resolveRequestSettings: jest.fn() }));
-jest.mock('../../src/modules/requestBodyHelper.js', () => ({ getRequestBodyContent: jest.fn() }));
+jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({ getRequestBodyContent: jest.fn() }));
 
-import { app } from '../../src/modules/appContext.js';
-import { clearResponseDisplayForTab, displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/statusDisplay.js';
-import { resolveTlsOptions } from '../../src/modules/tlsOptions.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { clearResponseDisplayForTab, displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
+import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
+import { resolveTlsOptions } from '../../src/modules/core/tlsOptions.js';
 import { resolveRequestSettings } from '../../src/modules/state/settingsCache.js';
-import { getRequestBodyContent } from '../../src/modules/requestBodyHelper.js';
+import { getRequestBodyContent } from '../../src/modules/request/requestBodyHelper.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import {
     handleWebSocketConnect, handleWebSocketSend, handleWebSocketCancel,
     clearWebSocketState, clearWebSocketTranscript, getWebSocketState, isWebSocketLive
-} from '../../src/modules/websocketHandler.js';
+} from '../../src/modules/websocket/websocketHandler.js';
 
 const url = 'wss://example.test/socket';
 const message = 'Failed to connect: failed to look up address information';

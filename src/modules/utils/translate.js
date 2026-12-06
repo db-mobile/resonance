@@ -3,7 +3,7 @@
  * @module utils/translate
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 
 /**
  * @param {string} text

@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { RequestQueue } from '../../src/modules/ui/runner/RequestQueue.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 
 const RUNNER_TEMPLATE = './src/templates/runner/runnerPanel.html';
 

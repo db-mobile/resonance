@@ -1,4 +1,4 @@
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { DynamicVariablesReferenceDialog } from './DynamicVariablesReferenceDialog.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { RenameDialog } from './RenameDialog.js';

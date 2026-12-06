@@ -1,5 +1,5 @@
 import { CollectionEndpointLoaderService } from '../../src/modules/services/CollectionEndpointLoaderService.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { registerPendingSave } from '../../src/modules/state/pendingSaves.js';
 
 describe('CollectionEndpointLoaderService protocol handling', () => {

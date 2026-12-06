@@ -5,7 +5,7 @@
 
 import { HistoryService } from '../services/HistoryService.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { debounce } from '../utils/debounce.js';
 import { translate } from '../utils/translate.js';
 

@@ -1,6 +1,6 @@
 /* global DOMParser, document, KeyboardEvent */
 import fs from 'fs';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { RunnerPanel } from '../../src/modules/ui/RunnerPanel.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 

@@ -61,11 +61,11 @@ jest.mock('../../src/modules/ui/ConfirmDialog.js', () => ({
     }))
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn()
 }));
 
-jest.mock('../../src/modules/templateLoader.js', () => ({
+jest.mock('../../src/modules/core/templateLoader.js', () => ({
     templateLoader: {
         cloneSync: jest.fn()
     }
@@ -551,7 +551,7 @@ describe('RunnerController', () => {
     });
 
     describe('_handleServiceEvent', () => {
-        const { updateStatusDisplay } = require('../../src/modules/statusDisplay.js');
+        const { updateStatusDisplay } = require('../../src/modules/response/statusDisplay.js');
 
         beforeEach(async () => {
             await controller.initialize(document.createElement('div'));

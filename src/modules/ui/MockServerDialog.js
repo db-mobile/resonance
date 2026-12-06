@@ -3,12 +3,12 @@
  * @module ui/MockServerDialog
  */
 
-import { templateLoader } from '../templateLoader.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { SchemaProcessor } from '../schema/SchemaProcessor.js';
 import { BaseModal } from './BaseModal.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { flattenRequests, endpointKey } from '../collections/collectionTree.js';
-import { el } from '../htmlUtils.js';
+import { el } from '../core/htmlUtils.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { toast } from './Toast.js';
 import { setRoleTexts } from './roleText.js';

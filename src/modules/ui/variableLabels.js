@@ -3,7 +3,7 @@
  * @module ui/variableLabels
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { scopeLabel, maskValue } from '../variables/variableTokens.js';
 
 const SCOPE_BADGE = {

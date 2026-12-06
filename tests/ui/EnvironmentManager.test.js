@@ -1,7 +1,7 @@
 /* global document, window, DOMParser, KeyboardEvent, HTMLInputElement */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { EnvironmentManager } from '../../src/modules/ui/EnvironmentManager.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 import { toast } from '../../src/modules/ui/Toast.js';

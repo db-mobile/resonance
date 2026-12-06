@@ -1,7 +1,7 @@
 /* global document, window, DOMParser, MouseEvent */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { RunnerResultsPanel } from '../../src/modules/ui/runner/RunnerResultsPanel.js';
 
 const TEMPLATE_PATH = './src/templates/runner/runnerPanel.html';

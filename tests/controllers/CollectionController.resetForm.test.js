@@ -5,7 +5,7 @@ jest.mock('../../src/modules/state/pendingSaves.js', () => ({
 }));
 
 import { CollectionController } from '../../src/modules/controllers/CollectionController.js';
-import { RequestFormReader } from '../../src/modules/requestFormReader.js';
+import { RequestFormReader } from '../../src/modules/request/RequestFormReader.js';
 import { cancelPendingSaves } from '../../src/modules/state/pendingSaves.js';
 import { getCurrentEndpoint, setCurrentEndpoint } from '../../src/modules/state/currentEndpoint.js';
 import { requestBarMarkup, requestFormMarkup } from '../helpers/requestBarMarkup.js';

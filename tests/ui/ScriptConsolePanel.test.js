@@ -1,7 +1,7 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { ScriptConsolePanel } from '../../src/modules/ui/ScriptConsolePanel.js';
 
 const TEMPLATE_PATH = './src/templates/scripts/scriptConsolePanel.html';

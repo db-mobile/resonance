@@ -3,8 +3,8 @@
  * @module ui/ScriptConsolePanel
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { app } from '../core/appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
 
 const TEMPLATE_PATH = './src/templates/scripts/scriptConsolePanel.html';
 

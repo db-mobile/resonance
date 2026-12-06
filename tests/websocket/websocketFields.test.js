@@ -1,5 +1,5 @@
 /* global document */
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import {
     WEBSOCKET_DEFAULTS, formatProtocols, normalizeWebSocketData, parseProtocols, readWebSocketForm, writeWebSocketForm
 } from '../../src/modules/websocket/websocketFields.js';

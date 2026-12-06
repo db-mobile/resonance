@@ -2,10 +2,10 @@
 import fs from 'fs';
 import path from 'path';
 import { RequestEditorModal } from '../../src/modules/ui/runner/RequestEditorModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
-jest.mock('../../src/modules/scriptEditor.bundle.js', () => ({
+jest.mock('../../src/modules/editors/scriptEditor.bundle.js', () => ({
     ScriptEditor: jest.fn().mockImplementation(() => ({
         setContent: jest.fn(),
         getContent: jest.fn(() => 'pm.test()'),
@@ -13,7 +13,7 @@ jest.mock('../../src/modules/scriptEditor.bundle.js', () => ({
     }))
 }), { virtual: true });
 
-jest.mock('../../src/modules/jsonEditor.bundle.js', () => ({
+jest.mock('../../src/modules/editors/jsonEditor.bundle.js', () => ({
     JSONEditor: jest.fn().mockImplementation(() => ({
         setContent: jest.fn(),
         getContent: jest.fn(() => ''),

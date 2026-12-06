@@ -3,7 +3,7 @@
  * @module controllers/HistoryController
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { HistoryService } from '../services/HistoryService.js';
 import { HistoryRenderer } from '../ui/HistoryRenderer.js';
 

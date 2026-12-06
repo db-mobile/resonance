@@ -9,7 +9,7 @@ import { RunnerPanel } from '../ui/RunnerPanel.js';
 import { groupRunnersByCollection } from '../ui/runner/RunnerSelectorMenu.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
 import { StatusDisplayAdapter } from '../interfaces/IStatusDisplay.js';
-import { updateStatusDisplay } from '../statusDisplay.js';
+import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { updateSetting } from '../state/settingsCache.js';
 import { translate, translateCount } from '../utils/translate.js';

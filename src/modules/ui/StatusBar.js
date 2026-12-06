@@ -1,4 +1,4 @@
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { STREAM_STATE_EVENT, listLiveConnections } from '../streaming/streamState.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { ContextMenu } from './ContextMenu.js';

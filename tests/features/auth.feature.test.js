@@ -4,10 +4,10 @@ async function load() {
     jest.resetModules();
     document.body.innerHTML = '<select id="auth-type-select"></select><div id="auth-fields-container"></div>';
     const getElementById = jest.spyOn(document, 'getElementById');
-    const module = await import('../../src/modules/authManager.js');
+    const module = await import('../../src/modules/auth/AuthManager.js');
     const lookupsDuringImport = getElementById.mock.calls.length;
     getElementById.mockRestore();
-    const { authFeature } = await import('../../src/modules/auth.feature.js');
+    const { authFeature } = await import('../../src/modules/features/auth.feature.js');
     return { module, authFeature, lookupsDuringImport };
 }
 

@@ -1,8 +1,8 @@
 /* global document, DOMParser, KeyboardEvent */
 import fs from 'fs';
 import path from 'path';
-import { keyboardShortcuts } from '../../src/modules/keyboardShortcuts.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { keyboardShortcuts } from '../../src/modules/shell/keyboardShortcuts.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { ContextMenu } from '../../src/modules/ui/ContextMenu.js';
 import { WorkspaceTabBar } from '../../src/modules/ui/WorkspaceTabBar.js';
 import { UrlAutocomplete } from '../../src/modules/ui/UrlAutocomplete.js';

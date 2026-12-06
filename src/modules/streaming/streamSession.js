@@ -1,6 +1,6 @@
-import { app } from '../appContext.js';
-import { displayResponseWithLineNumbersForTab } from '../responseView.js';
-import { updateResponseSize, updateResponseTime, updateStatusDisplay } from '../statusDisplay.js';
+import { app } from '../core/appContext.js';
+import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
+import { updateResponseSize, updateResponseTime, updateStatusDisplay } from '../response/statusDisplay.js';
 import { debounce } from '../utils/debounce.js';
 import { notifyStreamStateChanged, registerStreamSource } from './streamState.js';
 

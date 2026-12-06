@@ -2,9 +2,9 @@
 import fs from 'fs';
 import path from 'path';
 import { SettingsModal } from '../../src/modules/ui/SettingsModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { pushEscapeHandler, escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import { updateSetting } from '../../src/modules/state/settingsCache.js';
 

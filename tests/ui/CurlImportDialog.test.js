@@ -1,7 +1,7 @@
 /* global document, DOMParser */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { CurlImportDialog } from '../../src/modules/ui/CurlImportDialog.js';
 
 const TEMPLATE_PATH = './src/templates/curl/curlImportDialog.html';

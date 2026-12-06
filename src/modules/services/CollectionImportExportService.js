@@ -3,7 +3,7 @@
  * @module services/CollectionImportExportService
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { toast } from '../ui/Toast.js';
 import { findRequest, flattenRequests } from '../collections/collectionTree.js';
 import { translate } from '../utils/translate.js';

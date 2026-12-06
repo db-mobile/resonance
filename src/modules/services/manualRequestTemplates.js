@@ -1,5 +1,5 @@
-import { app } from '../appContext.js';
-import { captureFormBody, getRequestBodyContent } from '../requestBodyHelper.js';
+import { app } from '../core/appContext.js';
+import { captureFormBody, getRequestBodyContent } from '../request/requestBodyHelper.js';
 import { clone } from '../utils/clone.js';
 
 export function captureManualBody(bodyMode, graphqlManager = null) {

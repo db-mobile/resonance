@@ -3,7 +3,7 @@
  * @module examples/exampleCapture
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { toast } from '../ui/Toast.js';
 import { translate } from '../utils/translate.js';
 import { ExampleNameDialog } from '../ui/ExampleNameDialog.js';

@@ -3,7 +3,7 @@ import fs from 'fs';
 import { RenameDialog } from '../../src/modules/ui/RenameDialog.js';
 import { EditTagsDialog } from '../../src/modules/ui/EditTagsDialog.js';
 import { ExampleNameDialog } from '../../src/modules/ui/ExampleNameDialog.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 beforeAll(() => {

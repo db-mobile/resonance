@@ -1,4 +1,4 @@
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { clone } from '../utils/clone.js';
 import { findRequest } from '../collections/collectionTree.js';
 import { normalizeFormRows } from '../utils/formDataRows.js';

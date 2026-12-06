@@ -3,7 +3,7 @@ import path from 'path';
 import { DocGeneratorService } from '../../src/modules/services/DocGeneratorService.js';
 
 // Mock the codeGenerator module
-jest.mock('../../src/modules/codeGenerator.js', () => ({
+jest.mock('../../src/modules/request/codeGenerator.js', () => ({
     generateCode: jest.fn((config, langId) => `// Generated ${langId} code for ${config.method} ${config.url}`),
     SUPPORTED_LANGUAGES: [
         { id: 'curl', name: 'cURL', description: 'Command line tool' },

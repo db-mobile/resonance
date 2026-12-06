@@ -3,7 +3,7 @@
  * @module ui/WorkspaceTabBar
  */
 
-import { el } from '../htmlUtils.js';
+import { el } from '../core/htmlUtils.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { ContextMenu } from './ContextMenu.js';
 

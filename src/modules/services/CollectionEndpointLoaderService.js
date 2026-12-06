@@ -3,7 +3,7 @@
  * @module services/CollectionEndpointLoaderService
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { flushPendingSaves } from '../state/pendingSaves.js';
 import {
     getProtocol,

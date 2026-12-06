@@ -3,8 +3,8 @@
  * @module ui/CollectionDialogs
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { app } from '../core/appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { DocGeneratorService } from '../services/DocGeneratorService.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { BaseModal } from './BaseModal.js';

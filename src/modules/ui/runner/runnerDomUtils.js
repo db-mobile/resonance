@@ -5,7 +5,7 @@
 
 import { statusCategory } from '../../utils/statusCategory.js';
 
-export { escapeHtml } from '../../htmlUtils.js';
+export { escapeHtml } from '../../core/htmlUtils.js';
 
 /**
  * @param {number} statusCode

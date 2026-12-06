@@ -4,7 +4,7 @@
  */
 
 import { invalidateInFlight } from '../state/inFlightRequests.js';
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { normalizeKeyValueRows } from '../utils/keyValueRows.js';
 import { buildEndpointUrl } from '../collections/endpointUrl.js';

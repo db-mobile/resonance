@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { generateCode } from '../../src/modules/codeGenerator.js';
+import { generateCode } from '../../src/modules/request/codeGenerator.js';
 
 const execute = promisify(execFile);
 let server;

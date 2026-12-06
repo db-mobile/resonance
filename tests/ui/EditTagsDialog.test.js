@@ -1,7 +1,7 @@
 /* global document, DOMParser, KeyboardEvent */
 import fs from 'fs';
 import path from 'path';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { EditTagsDialog } from '../../src/modules/ui/EditTagsDialog.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 

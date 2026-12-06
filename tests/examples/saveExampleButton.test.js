@@ -1,16 +1,16 @@
 /* global document, DOMParser */
 import { readFileSync } from 'node:fs';
 
-jest.mock('../../src/modules/editorLoader.js', () => ({ createLazyEditorProxy: () => ({
+jest.mock('../../src/modules/editors/editorLoader.js', () => ({ createLazyEditorProxy: () => ({
     setContent: jest.fn(), getContent: () => '', onLanguageChange: jest.fn(), destroy: jest.fn()
 }) }));
-jest.mock('../../src/modules/websocketHandler.js', () => ({ clearWebSocketTranscript: jest.fn() }));
-jest.mock('../../src/modules/sseHandler.js', () => ({ clearSseTranscript: jest.fn() }));
+jest.mock('../../src/modules/websocket/websocketHandler.js', () => ({ clearWebSocketTranscript: jest.fn() }));
+jest.mock('../../src/modules/streaming/sseHandler.js', () => ({ clearSseTranscript: jest.fn() }));
 jest.mock('../../src/modules/ui/Toast.js', () => ({ toast: { error: jest.fn(), success: jest.fn() } }));
 jest.mock('../../src/modules/examples/exampleCapture.js', () => ({ attachSaveExampleHandler: jest.fn() }));
 
-import { ResponseContainerManager } from '../../src/modules/ResponseContainerManager.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
+import { ResponseContainerManager } from '../../src/modules/response/ResponseContainerManager.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
 import { attachSaveExampleHandler } from '../../src/modules/examples/exampleCapture.js';
 
 describe('Save as example toolbar button', () => {

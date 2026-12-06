@@ -3,8 +3,8 @@
  * @module ui/RunnerPanel
  */
 
-import { app } from '../appContext.js';
-import { templateLoader } from '../templateLoader.js';
+import { app } from '../core/appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
 import { RunnerResultsPanel } from './runner/RunnerResultsPanel.js';
 import { RequestEditorModal } from './runner/RequestEditorModal.js';
 import { CollectionPalette } from './runner/CollectionPalette.js';

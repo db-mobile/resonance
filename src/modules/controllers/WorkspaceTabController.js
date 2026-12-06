@@ -3,19 +3,19 @@
  * @module controllers/WorkspaceTabController
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { getCurrentEndpoint, setCurrentEndpoint } from '../state/currentEndpoint.js';
 import { toast } from '../ui/Toast.js';
 import { flushPendingSaves, registerPendingSave } from '../state/pendingSaves.js';
 import { debounce } from '../utils/debounce.js';
 import { WorkspaceTabEndpointLoaderService } from '../services/WorkspaceTabEndpointLoaderService.js';
-import { handleGraphQLSubscriptionCancel, isSubscriptionActive, clearGraphQLSubscriptionState } from '../graphqlSubscriptionHandler.js';
-import { clearWebSocketState } from '../websocketHandler.js';
-import { clearSseState } from '../sseHandler.js';
-import { clearMqttState } from '../mqttHandler.js';
+import { handleGraphQLSubscriptionCancel, isSubscriptionActive, clearGraphQLSubscriptionState } from '../graphql/graphqlSubscriptionHandler.js';
+import { clearWebSocketState } from '../websocket/websocketHandler.js';
+import { clearSseState } from '../streaming/sseHandler.js';
+import { clearMqttState } from '../mqtt/mqttHandler.js';
 import { MQTT_DEFAULTS } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
-import { clearStreamState } from '../grpcStreamHandler.js';
+import { clearStreamState } from '../grpc/grpcStreamHandler.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
 
 const DEFAULT_GRAPHQL_URL = 'https://countries.trevorblades.com/';

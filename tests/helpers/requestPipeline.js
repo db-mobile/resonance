@@ -8,8 +8,8 @@ export async function installTestRequestPipeline(app, backendAPI) {
     const { EnvironmentRepository } = await import('../../src/modules/storage/EnvironmentRepository.js');
     const { MockServerRepository } = await import('../../src/modules/storage/MockServerRepository.js');
     const { MockServerService } = await import('../../src/modules/services/MockServerService.js');
-    const { createRequestPipeline } = await import('../../src/modules/requestPipeline.feature.js');
-    const { setRequestPipeline } = await import('../../src/modules/requestServices.js');
+    const { createRequestPipeline } = await import('../../src/modules/features/requestPipeline.feature.js');
+    const { setRequestPipeline } = await import('../../src/modules/request/requestServices.js');
 
     const pipeline = createRequestPipeline({
         backendAPI,

@@ -3,7 +3,7 @@
  * @module ui/CookieManagerDialog
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { applyEnvButtonColor, createEnvDropdownItem, positionEnvDropdown } from './envDropdown.js';
 import { toast } from './Toast.js';
 import { pushEscapeHandler } from './modalEscape.js';

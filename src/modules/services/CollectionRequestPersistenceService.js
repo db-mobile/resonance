@@ -3,7 +3,7 @@
  * @module services/CollectionRequestPersistenceService
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { findRequest, updateRequest } from '../collections/collectionTree.js';
 
@@ -14,7 +14,7 @@ export class CollectionRequestPersistenceService {
      * @param {Object} deps.collectionService
      * @param {Object} deps.statusDisplay
      * @param {Function} deps.refreshCollections
-     * @param {import('../requestFormReader.js').RequestFormReader} deps.formReader
+     * @param {import('../request/RequestFormReader.js').RequestFormReader} deps.formReader
      */
     constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader }) {
         this.repository = repository;
@@ -224,7 +224,7 @@ export class CollectionRequestPersistenceService {
     }
 
     /**
-     * @param {import('../requestFormReader.js').RequestFormSnapshot} form
+     * @param {import('../request/RequestFormReader.js').RequestFormSnapshot} form
      * @param {{pathParams: Object, queryParams: Array<Object>, headers: Array<Object>, authConfig: Object|null}} data
      * @returns {Promise<void>}
      */

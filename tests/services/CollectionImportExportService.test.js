@@ -1,6 +1,6 @@
 import { CollectionImportExportService } from '../../src/modules/services/CollectionImportExportService.js';
 import { toast } from '../../src/modules/ui/Toast.js';
-import { app } from '../../src/modules/appContext.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() }

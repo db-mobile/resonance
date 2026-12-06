@@ -7,8 +7,8 @@ import { CollectionRepository } from '../../src/modules/storage/CollectionReposi
 import { EnvironmentRepository } from '../../src/modules/storage/EnvironmentRepository.js';
 import { MockServerRepository } from '../../src/modules/storage/MockServerRepository.js';
 import { MockServerService } from '../../src/modules/services/MockServerService.js';
-import { createRequestPipeline } from '../../src/modules/requestPipeline.feature.js';
-import { app } from '../../src/modules/appContext.js';
+import { createRequestPipeline } from '../../src/modules/features/requestPipeline.feature.js';
+import { app } from '../../src/modules/core/appContext.js';
 
 describe('RunnerService', () => {
     let service;

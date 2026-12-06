@@ -3,7 +3,7 @@
  * @module state/tabModified
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 
 /** @returns {void} */
 export function markTabModified() {

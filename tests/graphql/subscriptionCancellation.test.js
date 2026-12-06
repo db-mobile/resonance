@@ -1,27 +1,27 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn()
 }));
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
-jest.mock('../../src/modules/tlsOptions.js', () => ({
+jest.mock('../../src/modules/core/tlsOptions.js', () => ({
     resolveTlsOptions: jest.fn().mockResolvedValue({})
 }));
 jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn() }
 }));
 
-import { app } from '../../src/modules/appContext.js';
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/statusDisplay.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
+import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
 import {
     handleGraphQLSubscriptionStart, handleGraphQLSubscriptionCancel,
     clearGraphQLSubscriptionState, isSubscriptionActive
-} from '../../src/modules/graphqlSubscriptionHandler.js';
+} from '../../src/modules/graphql/graphqlSubscriptionHandler.js';
 
 const options = { url: 'wss://example.test/graphql', query: 'subscription { updated }' };
 let pending;

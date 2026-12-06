@@ -1,14 +1,14 @@
 /* global document, DOMParser */
 import { readFileSync } from 'node:fs';
 
-jest.mock('../../src/modules/editorLoader.js', () => {
+jest.mock('../../src/modules/editors/editorLoader.js', () => {
     const editor = { setContent: jest.fn(), destroy: jest.fn() };
     return { createLazyEditorProxy: jest.fn(() => editor), __editor: editor };
 });
 
 import { ExamplePreviewModal } from '../../src/modules/examples/ExamplePreviewModal.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
-import { createLazyEditorProxy, __editor as editor } from '../../src/modules/editorLoader.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
+import { createLazyEditorProxy, __editor as editor } from '../../src/modules/editors/editorLoader.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 beforeAll(() => {

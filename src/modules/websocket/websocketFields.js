@@ -3,7 +3,7 @@
  * @module websocket/websocketFields
  */
 
-import { app } from '../appContext.js';
+import { app } from '../core/appContext.js';
 
 export const PROTOCOLS_INPUT_ID = 'websocket-protocols-input';
 

@@ -3,8 +3,8 @@
  * @module ui/BaseModal
  */
 
-import { templateLoader } from '../templateLoader.js';
-import { app } from '../appContext.js';
+import { templateLoader } from '../core/templateLoader.js';
+import { app } from '../core/appContext.js';
 import { pushEscapeHandler } from './modalEscape.js';
 
 const FOCUSABLE_SELECTOR = [

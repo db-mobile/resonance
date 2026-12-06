@@ -3,7 +3,7 @@
  * @module ui/runner/RequestQueue
  */
 
-import { templateLoader } from '../../templateLoader.js';
+import { templateLoader } from '../../core/templateLoader.js';
 import { translate } from '../../utils/translate.js';
 import { escapeHtml } from './runnerDomUtils.js';
 

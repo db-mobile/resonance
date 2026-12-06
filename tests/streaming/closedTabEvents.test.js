@@ -1,10 +1,10 @@
 /* global window */
-jest.mock('../../src/modules/responseView.js', () => ({
+jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(),
     clearResponseDisplayForTab: jest.fn()
 }));
 
-jest.mock('../../src/modules/statusDisplay.js', () => ({
+jest.mock('../../src/modules/response/statusDisplay.js', () => ({
     updateStatusDisplay: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
@@ -14,19 +14,19 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
     toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() }
 }));
 
-jest.mock('../../src/modules/tlsOptions.js', () => ({
+jest.mock('../../src/modules/core/tlsOptions.js', () => ({
     resolveTlsOptions: jest.fn().mockResolvedValue({})
 }));
 
-jest.mock('../../src/modules/requestBodyHelper.js', () => ({
+jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({
     getRequestBodyContent: jest.fn(() => '')
 }));
 
-import { displayResponseWithLineNumbersForTab } from '../../src/modules/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/statusDisplay.js';
-import { app } from '../../src/modules/appContext.js';
-import { initWebSocketHandler, handleWebSocketConnect, clearWebSocketState } from '../../src/modules/websocketHandler.js';
-import { initMqttHandler } from '../../src/modules/mqttHandler.js';
+import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
+import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
+import { app } from '../../src/modules/core/appContext.js';
+import { initWebSocketHandler, handleWebSocketConnect, clearWebSocketState } from '../../src/modules/websocket/websocketHandler.js';
+import { initMqttHandler } from '../../src/modules/mqtt/mqttHandler.js';
 
 describe('streaming handlers ignore events for tabs with no session', () => {
     const handlers = {};
@@ -141,9 +141,9 @@ describe('an MQTT send on a live connection', () => {
     });
 
     test('keeps the session open instead of falling back to Connecting', async () => {
-        const { app: freshApp } = await import('../../src/modules/appContext.js');
-        const status = await import('../../src/modules/statusDisplay.js');
-        const mqtt = await import('../../src/modules/mqttHandler.js');
+        const { app: freshApp } = await import('../../src/modules/core/appContext.js');
+        const status = await import('../../src/modules/response/statusDisplay.js');
+        const mqtt = await import('../../src/modules/mqtt/mqttHandler.js');
         freshApp.workspaceTabController = { service: { getActiveTabId: jest.fn().mockResolvedValue('tab-m') } };
         await mqtt.initMqttHandler();
 

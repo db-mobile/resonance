@@ -3,11 +3,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { keyboardShortcuts } from '../../src/modules/keyboardShortcuts.js';
-import { templateLoader } from '../../src/modules/templateLoader.js';
-import { setRequestMode, RequestMode } from '../../src/modules/requestModeManager.js';
-import { visibleTabButtons } from '../../src/modules/tabManager.js';
-import { registerTabShortcuts, MAX_TAB_SHORTCUTS } from '../../src/modules/tabShortcuts.js';
+import { keyboardShortcuts } from '../../src/modules/shell/keyboardShortcuts.js';
+import { templateLoader } from '../../src/modules/core/templateLoader.js';
+import { setRequestMode, RequestMode } from '../../src/modules/request/requestModeManager.js';
+import { visibleTabButtons } from '../../src/modules/shell/tabManager.js';
+import { registerTabShortcuts, MAX_TAB_SHORTCUTS } from '../../src/modules/shell/tabShortcuts.js';
 import {
     buildRequestBar,
     installGraphqlBodyManagerStub,
