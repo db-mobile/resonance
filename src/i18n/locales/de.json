@@ -229,6 +229,10 @@
     "body": "Body",
     "status": "Status",
     "time": "Zeit",
+    "connect": "Verbinden",
+    "disconnecting": "Wird getrennt…",
+    "clear_response": "Leeren",
+    "clear_response_label": "Antwort leeren",
     "disconnect": "Trennen",
     "cancel": "Abbrechen"
   },
@@ -252,6 +256,45 @@
     "infer_btn": "Aus Antwort ableiten",
     "clear_btn": "Löschen",
     "valid": "Schema gültig"
+  },
+  "variables": {
+    "scope": {
+      "environment": "Umgebung",
+      "collection": "Sammlung",
+      "dynamic": "Dynamisch",
+      "path_param": "Pfadparameter",
+      "undefined": "Nicht definiert"
+    },
+    "tooltip": {
+      "missing": "In der aktuellen Umgebung oder Sammlung nicht definiert",
+      "loading": "Variablen noch nicht geladen",
+      "secret": "geheim",
+      "empty": "(leer)"
+    },
+    "dynamic_groups": {
+      "time": "Zeit & Datum",
+      "number": "Zahlen & IDs",
+      "sample": "Beispieldaten"
+    },
+    "dynamic": {
+      "timestamp": "Unix-Zeitstempel in Sekunden",
+      "timestampMs": "Unix-Zeitstempel in Millisekunden",
+      "isoTimestamp": "Datum und Uhrzeit nach ISO 8601",
+      "randomDate": "Datum innerhalb von ±N Tagen (Standard 365)",
+      "randomDatePast": "Datum in den letzten N Tagen",
+      "randomDateFuture": "Datum in den nächsten N Tagen",
+      "uuid": "UUID v4",
+      "randomInt": "Ganzzahl im Bereich (Standard 0–1000)",
+      "randomPrice": "Preis mit 2 Nachkommastellen (Standard 1–1000)",
+      "randomBoolean": "true oder false",
+      "randomString": "Alphanumerische Zeichenfolge (Standard 8 Zeichen)",
+      "randomLoremWords": "Lorem-ipsum-Wörter",
+      "randomEmail": "E-Mail-Adresse",
+      "randomName": "Vollständiger Name",
+      "randomPhoneNumber": "Telefonnummer",
+      "randomIPv4": "IPv4-Adresse",
+      "randomUrl": "https-URL"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -287,6 +330,8 @@
     "history_limit_unit": "Einträge",
     "history_limit_description": "Maximale Anzahl von Anfragen im Verlauf",
     "accent_color": "Akzentfarbe",
+    "layout": "Layout",
+    "layout_description": "Wo die Antwort relativ zur Anfrage angezeigt wird.",
     "proxy": "Proxy-Konfiguration",
     "proxy_enabled": "Proxy aktivieren",
     "proxy_use_system": "System-Proxy verwenden",
@@ -326,6 +371,10 @@
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System"
+  },
+  "layout": {
+    "stacked": "Übereinander",
+    "side_by_side": "Nebeneinander"
   },
   "http_version": {
     "auto": "Automatisch",
@@ -651,6 +700,20 @@
     "format": "Formatieren",
     "format_title": "JSON formatieren (Umschalt+Alt+F)"
   },
+  "status_bar": {
+    "http_auto": "HTTP auto",
+    "http_hint": "HTTP-Version für Anfragen. Zum Ändern klicken.",
+    "mock_running": "Mock :{{port}}",
+    "mock_hint": "Mock-Server läuft. Zum Verwalten klicken.",
+    "proxy_host": "Proxy {{host}}:{{port}}",
+    "proxy_system": "System-Proxy",
+    "proxy_hint": "Alle Anfragen laufen über diesen Proxy. Zum Konfigurieren klicken.",
+    "live_connections_one": "{{count}} aktive Verbindung",
+    "live_connections_other": "{{count}} aktive Verbindungen",
+    "live_hint": "Offene Streaming-Verbindungen. Klicken, um zu einem Tab zu springen.",
+    "keychain_unavailable": "Secrets unverschlüsselt",
+    "keychain_hint": "Kein Schlüsselbund des Betriebssystems verfügbar. Secrets werden lokal unverschlüsselt gespeichert."
+  },
   "environment_manager": {
     "create_default_name": "Neue Umgebung",
     "create_title": "Umgebung erstellen",
@@ -690,5 +753,32 @@
     "boolean": "Boolescher Wert",
     "number": "Zahl",
     "string": "Zeichenfolge"
+  },
+  "examples": {
+    "title": "Gespeicherte Beispiele",
+    "empty": "Noch keine gespeicherten Beispiele. Senden Sie die Anfrage und verwenden Sie die Lesezeichen-Schaltfläche in der Antwort-Symbolleiste, um eine Antwort als Beispiel zu behalten.",
+    "count_one": "{{count}} Beispiel",
+    "count_other": "{{count}} Beispiele",
+    "save_button_label": "Als Beispiel speichern",
+    "save_dialog_title": "Als Beispiel speichern",
+    "name_label": "Beispielname:",
+    "save_confirm": "Speichern",
+    "saved": "Beispiel „{{name}}“ gespeichert",
+    "save_failed": "Beispiel konnte nicht gespeichert werden: {{message}}",
+    "cannot_save_unbound": "Speichern Sie die Anfrage in einer Sammlung, bevor Sie Beispiele hinzufügen",
+    "cannot_save_protocol": "Beispiele sind für HTTP- und GraphQL-Anfragen verfügbar",
+    "cannot_save_no_response": "Senden Sie zuerst die Anfrage, um eine Antwort zu erfassen",
+    "cannot_save_truncated": "Diese Antwort war zu groß, um vollständig behalten zu werden",
+    "cannot_save_too_large": "Dieser Antwort-Body ist zu groß, um als Beispiel gespeichert zu werden",
+    "view": "Beispiel anzeigen",
+    "rename": "Beispiel umbenennen",
+    "delete": "Beispiel löschen",
+    "rename_title": "Beispiel umbenennen",
+    "delete_title": "Beispiel löschen",
+    "delete_confirm": "Beispiel „{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+    "renamed": "Beispiel umbenannt",
+    "deleted": "Beispiel gelöscht",
+    "preview_binary": "Binärer Body ({{bytes}} Bytes, base64)",
+    "load_failed": "Beispiele konnten nicht geladen werden: {{message}}"
   }
 }

@@ -11,6 +11,12 @@
     "history": "Histórico",
     "import": "Importar",
     "pinned": "Fixadas",
+    "git": {
+      "changes_one": "1 alteração sem commit",
+      "changes_other": "{{count}} alterações sem commit",
+      "modified": "Modificado, sem commit",
+      "added": "Novo, sem commit"
+    },
     "empty": {
       "title": "Bem-vindo ao Resonance",
       "subtitle": "Crie ou importe uma coleção para começar",
@@ -223,6 +229,10 @@
     "body": "Corpo",
     "status": "Status",
     "time": "Tempo",
+    "connect": "Conectar",
+    "disconnecting": "Desconectando…",
+    "clear_response": "Limpar",
+    "clear_response_label": "Limpar resposta",
     "disconnect": "Desconectar",
     "cancel": "Cancelar"
   },
@@ -246,6 +256,45 @@
     "infer_btn": "Inferir da Resposta",
     "clear_btn": "Limpar",
     "valid": "Esquema Válido"
+  },
+  "variables": {
+    "scope": {
+      "environment": "Ambiente",
+      "collection": "Coleção",
+      "dynamic": "Dinâmica",
+      "path_param": "Parâmetro de caminho",
+      "undefined": "Não definida"
+    },
+    "tooltip": {
+      "missing": "Não definida no ambiente nem na coleção atuais",
+      "loading": "Variáveis ainda não carregadas",
+      "secret": "segredo",
+      "empty": "(vazio)"
+    },
+    "dynamic_groups": {
+      "time": "Datas e horas",
+      "number": "Números e IDs",
+      "sample": "Dados de exemplo"
+    },
+    "dynamic": {
+      "timestamp": "Timestamp Unix, em segundos",
+      "timestampMs": "Timestamp Unix, em milissegundos",
+      "isoTimestamp": "Data e hora ISO 8601",
+      "randomDate": "Data dentro de ±N dias (padrão 365)",
+      "randomDatePast": "Data nos últimos N dias",
+      "randomDateFuture": "Data nos próximos N dias",
+      "uuid": "UUID v4",
+      "randomInt": "Inteiro em um intervalo (padrão 0–1000)",
+      "randomPrice": "Preço com 2 casas decimais (padrão 1–1000)",
+      "randomBoolean": "true ou false",
+      "randomString": "Texto alfanumérico (padrão 8 caracteres)",
+      "randomLoremWords": "Palavras lorem ipsum",
+      "randomEmail": "Endereço de e-mail",
+      "randomName": "Nome completo",
+      "randomPhoneNumber": "Número de telefone",
+      "randomIPv4": "Endereço IPv4",
+      "randomUrl": "URL https"
+    }
   },
   "settings": {
     "title": "Configurações",
@@ -281,6 +330,8 @@
     "history_limit_unit": "entradas",
     "history_limit_description": "Número máximo de requisições armazenadas no histórico",
     "accent_color": "Cor de Destaque",
+    "layout": "Layout",
+    "layout_description": "Onde a resposta aparece em relação à requisição.",
     "proxy": "Configuração de Proxy",
     "proxy_enabled": "Habilitar Proxy",
     "proxy_use_system": "Usar Proxy do Sistema",
@@ -320,6 +371,10 @@
     "light": "Claro",
     "dark": "Escuro",
     "system": "Sistema"
+  },
+  "layout": {
+    "stacked": "Empilhado",
+    "side_by_side": "Lado a lado"
   },
   "http_version": {
     "auto": "Automático",
@@ -645,6 +700,20 @@
     "format": "Formatar",
     "format_title": "Formatar JSON (Shift+Alt+F)"
   },
+  "status_bar": {
+    "http_auto": "HTTP auto",
+    "http_hint": "Versão do HTTP usada nas requisições. Clique para alterar.",
+    "mock_running": "Mock :{{port}}",
+    "mock_hint": "Servidor mock em execução. Clique para gerenciar.",
+    "proxy_host": "Proxy {{host}}:{{port}}",
+    "proxy_system": "Proxy do sistema",
+    "proxy_hint": "Todas as requisições passam por este proxy. Clique para configurar.",
+    "live_connections_one": "{{count}} conexão ativa",
+    "live_connections_other": "{{count}} conexões ativas",
+    "live_hint": "Conexões de streaming abertas. Clique para ir até uma aba.",
+    "keychain_unavailable": "Segredos sem criptografia",
+    "keychain_hint": "Nenhum chaveiro do sistema disponível. Os segredos são armazenados localmente sem criptografia."
+  },
   "environment_manager": {
     "create_default_name": "Novo ambiente",
     "create_title": "Criar ambiente",
@@ -684,5 +753,32 @@
     "boolean": "Booleano",
     "number": "Número",
     "string": "Texto"
+  },
+  "examples": {
+    "title": "Exemplos salvos",
+    "empty": "Nenhum exemplo salvo ainda. Envie a requisição e use o botão de marcador na barra de ferramentas da resposta para guardar uma resposta como exemplo.",
+    "count_one": "{{count}} exemplo",
+    "count_other": "{{count}} exemplos",
+    "save_button_label": "Salvar como exemplo",
+    "save_dialog_title": "Salvar como exemplo",
+    "name_label": "Nome do exemplo:",
+    "save_confirm": "Salvar",
+    "saved": "Exemplo \"{{name}}\" salvo",
+    "save_failed": "Falha ao salvar o exemplo: {{message}}",
+    "cannot_save_unbound": "Salve a requisição em uma coleção antes de adicionar exemplos",
+    "cannot_save_protocol": "Exemplos estão disponíveis para requisições HTTP e GraphQL",
+    "cannot_save_no_response": "Envie a requisição primeiro para obter uma resposta",
+    "cannot_save_truncated": "Esta resposta era grande demais para ser mantida por inteiro",
+    "cannot_save_too_large": "O corpo desta resposta é grande demais para ser salvo como exemplo",
+    "view": "Ver exemplo",
+    "rename": "Renomear exemplo",
+    "delete": "Excluir exemplo",
+    "rename_title": "Renomear exemplo",
+    "delete_title": "Excluir exemplo",
+    "delete_confirm": "Excluir o exemplo \"{{name}}\"? Esta ação não pode ser desfeita.",
+    "renamed": "Exemplo renomeado",
+    "deleted": "Exemplo excluído",
+    "preview_binary": "Corpo binário ({{bytes}} bytes, base64)",
+    "load_failed": "Falha ao carregar os exemplos: {{message}}"
   }
 }

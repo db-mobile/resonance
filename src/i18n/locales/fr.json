@@ -11,6 +11,12 @@
     "history": "Historique",
     "import": "Importer",
     "pinned": "Épinglés",
+    "git": {
+      "changes_one": "1 modification non commitée",
+      "changes_other": "{{count}} modifications non commitées",
+      "modified": "Modifié, non commité",
+      "added": "Nouveau, non commité"
+    },
     "empty": {
       "title": "Bienvenue dans Resonance",
       "subtitle": "Créez ou importez une collection pour commencer",
@@ -223,6 +229,10 @@
     "body": "Corps",
     "status": "Statut",
     "time": "Temps",
+    "connect": "Connecter",
+    "disconnecting": "Déconnexion…",
+    "clear_response": "Effacer",
+    "clear_response_label": "Effacer la réponse",
     "disconnect": "Déconnecter",
     "cancel": "Annuler"
   },
@@ -246,6 +256,45 @@
     "infer_btn": "Inférer de la Réponse",
     "clear_btn": "Effacer",
     "valid": "Schéma Valide"
+  },
+  "variables": {
+    "scope": {
+      "environment": "Environnement",
+      "collection": "Collection",
+      "dynamic": "Dynamique",
+      "path_param": "Paramètre de chemin",
+      "undefined": "Non définie"
+    },
+    "tooltip": {
+      "missing": "Non définie dans l'environnement ou la collection actuels",
+      "loading": "Variables pas encore chargées",
+      "secret": "secret",
+      "empty": "(vide)"
+    },
+    "dynamic_groups": {
+      "time": "Dates et heures",
+      "number": "Nombres et identifiants",
+      "sample": "Données d'exemple"
+    },
+    "dynamic": {
+      "timestamp": "Horodatage Unix, en secondes",
+      "timestampMs": "Horodatage Unix, en millisecondes",
+      "isoTimestamp": "Date et heure ISO 8601",
+      "randomDate": "Date à ±N jours (365 par défaut)",
+      "randomDatePast": "Date dans les N derniers jours",
+      "randomDateFuture": "Date dans les N prochains jours",
+      "uuid": "UUID v4",
+      "randomInt": "Entier dans une plage (0–1000 par défaut)",
+      "randomPrice": "Prix à 2 décimales (1–1000 par défaut)",
+      "randomBoolean": "true ou false",
+      "randomString": "Chaîne alphanumérique (8 caractères par défaut)",
+      "randomLoremWords": "Mots lorem ipsum",
+      "randomEmail": "Adresse e-mail",
+      "randomName": "Nom complet",
+      "randomPhoneNumber": "Numéro de téléphone",
+      "randomIPv4": "Adresse IPv4",
+      "randomUrl": "URL https"
+    }
   },
   "settings": {
     "title": "Paramètres",
@@ -281,6 +330,8 @@
     "history_limit_unit": "entrées",
     "history_limit_description": "Nombre maximum de requêtes stockées dans l'historique",
     "accent_color": "Couleur d'accent",
+    "layout": "Disposition",
+    "layout_description": "Emplacement de la réponse par rapport à la requête.",
     "proxy": "Configuration du Proxy",
     "proxy_enabled": "Activer le Proxy",
     "proxy_use_system": "Utiliser le Proxy Système",
@@ -320,6 +371,10 @@
     "light": "Clair",
     "dark": "Sombre",
     "system": "Système"
+  },
+  "layout": {
+    "stacked": "Empilée",
+    "side_by_side": "Côte à côte"
   },
   "http_version": {
     "auto": "Automatique",
@@ -645,6 +700,20 @@
     "format": "Formater",
     "format_title": "Formater le JSON (Maj+Alt+F)"
   },
+  "status_bar": {
+    "http_auto": "HTTP auto",
+    "http_hint": "Version HTTP utilisée pour les requêtes. Cliquez pour la modifier.",
+    "mock_running": "Mock :{{port}}",
+    "mock_hint": "Serveur mock en cours d'exécution. Cliquez pour le gérer.",
+    "proxy_host": "Proxy {{host}}:{{port}}",
+    "proxy_system": "Proxy système",
+    "proxy_hint": "Toutes les requêtes passent par ce proxy. Cliquez pour le configurer.",
+    "live_connections_one": "{{count}} connexion active",
+    "live_connections_other": "{{count}} connexions actives",
+    "live_hint": "Connexions de streaming ouvertes. Cliquez pour accéder à un onglet.",
+    "keychain_unavailable": "Secrets non chiffrés",
+    "keychain_hint": "Aucun trousseau système disponible. Les secrets sont stockés localement sans chiffrement."
+  },
   "environment_manager": {
     "create_default_name": "Nouvel environnement",
     "create_title": "Créer un environnement",
@@ -684,5 +753,32 @@
     "boolean": "Booléen",
     "number": "Nombre",
     "string": "Chaîne"
+  },
+  "examples": {
+    "title": "Exemples enregistrés",
+    "empty": "Aucun exemple enregistré pour l'instant. Envoyez la requête, puis utilisez le bouton signet de la barre d'outils de la réponse pour conserver une réponse comme exemple.",
+    "count_one": "{{count}} exemple",
+    "count_other": "{{count}} exemples",
+    "save_button_label": "Enregistrer comme exemple",
+    "save_dialog_title": "Enregistrer comme exemple",
+    "name_label": "Nom de l'exemple :",
+    "save_confirm": "Enregistrer",
+    "saved": "Exemple « {{name}} » enregistré",
+    "save_failed": "Échec de l'enregistrement de l'exemple : {{message}}",
+    "cannot_save_unbound": "Enregistrez la requête dans une collection avant d'ajouter des exemples",
+    "cannot_save_protocol": "Les exemples sont disponibles pour les requêtes HTTP et GraphQL",
+    "cannot_save_no_response": "Envoyez d'abord la requête pour obtenir une réponse",
+    "cannot_save_truncated": "Cette réponse était trop volumineuse pour être conservée en entier",
+    "cannot_save_too_large": "Le corps de cette réponse est trop volumineux pour être enregistré comme exemple",
+    "view": "Afficher l'exemple",
+    "rename": "Renommer l'exemple",
+    "delete": "Supprimer l'exemple",
+    "rename_title": "Renommer l'exemple",
+    "delete_title": "Supprimer l'exemple",
+    "delete_confirm": "Supprimer l'exemple « {{name}} » ? Cette action ne peut pas être annulée.",
+    "renamed": "Exemple renommé",
+    "deleted": "Exemple supprimé",
+    "preview_binary": "Corps binaire ({{bytes}} octets, base64)",
+    "load_failed": "Échec du chargement des exemples : {{message}}"
   }
 }
