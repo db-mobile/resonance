@@ -1,0 +1,17 @@
+<template id="tpl-diagnostics-dialog">
+    <div class="u-flex u-flex-col u-flex-1 u-min-h-0 u-overflow-hidden u-gap-4">
+        <p class="var-reference-intro" data-i18n="diagnostics.intro">This report contains app and system details and recent log entries. Review it before sharing.</p>
+
+        <div class="dialog-body u-flex">
+            <pre class="code-snippet-display" data-role="diagnostics-report" tabindex="0"></pre>
+        </div>
+
+        <div class="dialog-footer">
+            <button type="button" class="btn" data-role="diagnostics-open-log-dir" data-i18n="diagnostics.open_log_folder">Open log folder</button>
+            <button type="button" class="btn btn-primary u-flex u-items-center u-gap-2" data-role="diagnostics-copy">
+                <span class="icon icon-16 icon-copy"></span>
+                <span data-i18n="diagnostics.copy">Copy report</span>
+            </button>
+        </div>
+    </div>
+</template>

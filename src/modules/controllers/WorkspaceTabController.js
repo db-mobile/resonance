@@ -16,6 +16,8 @@ import { MQTT_DEFAULTS } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
 import { clearStreamState } from '../grpc/grpcStreamHandler.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
+import { logger } from '../core/logger.js';
+import { reportSaveFailure, reportActionFailure } from '../core/errorReporting.js';
 
 const DEFAULT_GRAPHQL_URL = 'https://countries.trevorblades.com/';
 const DEFAULT_GRAPHQL_QUERY = `query GetCountry($code: ID!) {
@@ -197,7 +199,9 @@ export class WorkspaceTabController {
         try {
             const currentState = await this.stateManager.captureCurrentState();
             await this.service.updateTab(tabId, currentState);
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('workspaceTabs', 'Failed to persist the active tab state', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -224,7 +228,9 @@ export class WorkspaceTabController {
                     await this._activateTab(activeTab);
                 }
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('workspaceTabs').warn('Failed to restore tabs', error);
+        }
     }
 
     /**
@@ -270,7 +276,7 @@ export class WorkspaceTabController {
 
             return newTab;
         } catch (error) {
-            console.error(error);
+            logger.scope('workspaceTabs').error('Failed to create a tab', error);
             throw error;
         }
     }
@@ -299,7 +305,7 @@ export class WorkspaceTabController {
 
             return newTab;
         } catch (error) {
-            console.error('Error creating runner tab:', error);
+            logger.scope('workspaceTabs').error('Failed to create a runner tab', error);
             throw error;
         }
     }
@@ -444,7 +450,9 @@ export class WorkspaceTabController {
 
             this.tabBar.setActiveTab(tabId);
             await this._activateTab(tab);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to switch tab', error);
+        }
     }
 
     /**
@@ -540,7 +548,9 @@ export class WorkspaceTabController {
             }
 
             await this._showRemainingTabs(allTabs.filter(t => t.id !== tabId), result.newActiveTabId, previousActiveTabId);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to close tab', error);
+        }
     }
 
     /** @param {Object} tab */
@@ -567,7 +577,9 @@ export class WorkspaceTabController {
         try {
             await this.service.renameTab(tabId, newName);
             this.tabBar.updateTab(tabId, { name: newName });
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('workspaceTabs', 'Failed to rename tab', error);
+        }
     }
 
     /**
@@ -594,7 +606,9 @@ export class WorkspaceTabController {
                 const tabs = await this.service.getAllTabs();
                 this.tabBar.render(tabs, activeTabId);
             }
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to duplicate tab', error);
+        }
     }
 
     /**
@@ -659,7 +673,9 @@ export class WorkspaceTabController {
             }
 
             await this._showRemainingTabs(await this.service.getAllTabs(), result.newActiveTabId, previousActiveTabId);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to close tabs', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -679,7 +695,9 @@ export class WorkspaceTabController {
 
             await this.service.setTabModified(activeTabId, true);
             this.tabBar.updateTab(activeTabId, { isModified: true });
-        } catch {}
+        } catch (error) {
+            logger.scope('workspaceTabs').warn('Failed to mark the tab as modified', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -691,7 +709,9 @@ export class WorkspaceTabController {
                 await this.service.setTabModified(activeTabId, false);
                 this.tabBar.updateTab(activeTabId, { isModified: false });
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('workspaceTabs').warn('Failed to clear the modified flag', error);
+        }
     }
 
     /**
@@ -722,7 +742,9 @@ export class WorkspaceTabController {
             await this._saveCurrentTabState();
             const targetTabId = await this.service.getActiveTabId();
             await this.endpointLoader.loadEndpoint(endpoint, targetTabId);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to load a request into the tab', error);
+        }
     }
 
     /**
@@ -757,7 +779,9 @@ export class WorkspaceTabController {
             const newTab = await this._doCreateNewTab({ protocol });
 
             await this.endpointLoader.loadHistoryEntry(historyEntry, newTab.id);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to open a history entry in a tab', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -781,7 +805,9 @@ export class WorkspaceTabController {
                     ep.endpointId
                 );
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('workspaceTabs', 'Failed to save the request body', error);
+        }
     }
 
     async _restoreTabStateSafely(tab) {
@@ -800,7 +826,9 @@ export class WorkspaceTabController {
     async reorderTabs(orderedTabIds) {
         try {
             await this.service.reorderTabs(orderedTabIds);
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('workspaceTabs', 'Failed to reorder tabs', error);
+        }
     }
 
     /**
@@ -873,7 +901,9 @@ export class WorkspaceTabController {
         try {
             const tabs = await this.service.getAllTabs();
             await this.closeTabs(tabs.filter(tab => tab.endpoint?.collectionId === collectionId).map(tab => tab.id));
-        } catch {}
+        } catch (error) {
+            logger.scope('workspaceTabs').warn('Failed to close the tabs of a collection', error);
+        }
     }
 
     /**

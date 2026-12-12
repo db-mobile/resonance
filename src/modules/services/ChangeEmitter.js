@@ -3,6 +3,8 @@
  * @module services/ChangeEmitter
  */
 
+import { logger } from '../core/logger.js';
+
 export class ChangeEmitter {
     constructor() {
         this.listeners = new Set();
@@ -32,7 +34,8 @@ export class ChangeEmitter {
         this.listeners.forEach(callback => {
             try {
                 callback(...args);
-            } catch {
+            } catch (error) {
+                logger.scope('events').warn('A change listener threw', error);
             }
         });
     }

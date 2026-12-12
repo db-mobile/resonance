@@ -57,6 +57,9 @@ uuid = { version = "1", features = ["v4"] }
 chrono = "0.4"
 thiserror = "2"
 tracing = "0.1"
+# Log file for the desktop app: plain text (no ANSI), chrono timestamps, daily rotation.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "chrono"] }
+tracing-appender = "0.2"
 regex = "1"
 url = "2"
 sha2 = "0.11"

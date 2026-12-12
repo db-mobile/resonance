@@ -2,6 +2,7 @@ import { app } from '../core/appContext.js';
 import { debounce } from '../utils/debounce.js';
 import { UiPreference } from '../storage/UiPreferencesRepository.js';
 import { startDragSession } from '../ui/dragSession.js';
+import { logger } from '../core/logger.js';
 
 const SPLIT_LAYOUTS = Object.freeze({
     stacked: { axis: 'y', minSize: 100, defaultRatio: 0.4 },
@@ -100,7 +101,9 @@ class Resizer {
                     }
                 }
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('layout').warn('Failed to load split ratios', error);
+        }
     }
 
     setupEventListeners() {
@@ -271,7 +274,9 @@ async function initWidthResizer({ preferences, handleId, paneSelector, storageKe
         if (saved && saved >= minWidth && saved <= 600) {
             applyWidth(pane, saved);
         }
-    } catch {}
+    } catch (error) {
+        logger.scope('layout').warn('Failed to load a pane width', error);
+    }
 }
 
 /**

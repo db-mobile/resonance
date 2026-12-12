@@ -5,6 +5,8 @@
 
 import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { debounce } from '../utils/debounce.js';
+import { logger } from '../core/logger.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 
 export class InlineScriptManager {
     /** @param {Object|null} [backendAPI] */
@@ -68,7 +70,9 @@ export class InlineScriptManager {
             if (this.testScriptEditor) {
                 this.testScriptEditor.setContent(scripts.testScript || '', { emitChange: false });
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('scripts').warn('Failed to load scripts', error);
+        }
     }
 
     async clear() {
@@ -115,7 +119,9 @@ export class InlineScriptManager {
 
         try {
             await this.backendAPI.scripts.save(collectionId, endpointId, scripts);
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('scripts', 'Failed to save scripts', error);
+        }
     }
 
     /** @returns {Object} */

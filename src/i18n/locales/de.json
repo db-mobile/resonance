@@ -365,7 +365,10 @@
     "certs_save_failed": "Zertifikate konnten nicht gespeichert werden: {{error}}",
     "certs_remove_title": "Zertifikat entfernen",
     "certs_remove_confirm": "Zertifikat für „{{host}}“ entfernen?",
-    "save_failed": "Einstellung konnte nicht gespeichert werden: {{error}}"
+    "save_failed": "Einstellung konnte nicht gespeichert werden: {{error}}",
+    "diagnostics": "Diagnose",
+    "diagnostics_description": "Einen Bericht für eine Fehlermeldung prüfen oder den Protokollordner öffnen.",
+    "diagnostics_open": "Öffnen…"
   },
   "theme": {
     "light": "Hell",
@@ -780,5 +783,22 @@
     "deleted": "Beispiel gelöscht",
     "preview_binary": "Binärer Body ({{bytes}} Bytes, base64)",
     "load_failed": "Beispiele konnten nicht geladen werden: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnose",
+    "intro": "Dieser Bericht enthält App- und Systemdetails sowie aktuelle Protokolleinträge. Prüfen Sie ihn vor dem Teilen.",
+    "copy": "Bericht kopieren",
+    "copied": "Bericht kopiert",
+    "copy_failed": "Kopieren in die Zwischenablage fehlgeschlagen",
+    "open_log_folder": "Protokollordner öffnen",
+    "open_failed": "Der Protokollordner konnte nicht geöffnet werden: {{error}}",
+    "loading": "Wird erfasst…",
+    "load_failed": "Der Bericht konnte nicht erstellt werden: {{error}}"
+  },
+  "errors": {
+    "save_failed": "Ihre Änderungen konnten nicht gespeichert werden. Details stehen im Protokoll.",
+    "action_failed": "Die Aktion ist fehlgeschlagen. Details stehen im Protokoll.",
+    "feature_init_failed": "Ein Teil der App konnte nicht gestartet werden. Details stehen im Protokoll.",
+    "tabs_load_failed": "Ihre geöffneten Tabs konnten nicht geladen werden. Änderungen an Tabs werden erst gespeichert, wenn das Laden wieder funktioniert."
   }
 }

@@ -365,7 +365,10 @@
     "certs_save_failed": "Impossibile salvare i certificati: {{error}}",
     "certs_remove_title": "Rimuovi certificato",
     "certs_remove_confirm": "Rimuovere il certificato per \"{{host}}\"?",
-    "save_failed": "Impossibile salvare l'impostazione: {{error}}"
+    "save_failed": "Impossibile salvare l'impostazione: {{error}}",
+    "diagnostics": "Diagnostica",
+    "diagnostics_description": "Esamina un rapporto da allegare a una segnalazione di bug o apri la cartella dei log.",
+    "diagnostics_open": "Apri…"
   },
   "theme": {
     "light": "Chiaro",
@@ -780,5 +783,22 @@
     "deleted": "Esempio eliminato",
     "preview_binary": "Corpo binario ({{bytes}} byte, base64)",
     "load_failed": "Impossibile caricare gli esempi: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnostica",
+    "intro": "Questo rapporto contiene dettagli sull'app e sul sistema e le voci di log recenti. Controllalo prima di condividerlo.",
+    "copy": "Copia rapporto",
+    "copied": "Rapporto copiato",
+    "copy_failed": "Impossibile copiare negli appunti",
+    "open_log_folder": "Apri cartella dei log",
+    "open_failed": "Impossibile aprire la cartella dei log: {{error}}",
+    "loading": "Raccolta in corso…",
+    "load_failed": "Impossibile generare il rapporto: {{error}}"
+  },
+  "errors": {
+    "save_failed": "Impossibile salvare le modifiche. I dettagli sono stati scritti nel log.",
+    "action_failed": "L'azione non è riuscita. I dettagli sono stati scritti nel log.",
+    "feature_init_failed": "Una parte dell'app non è stata avviata. I dettagli sono stati scritti nel log.",
+    "tabs_load_failed": "Impossibile caricare le schede aperte. Le modifiche alle schede non vengono salvate finché il caricamento non torna a funzionare."
   }
 }

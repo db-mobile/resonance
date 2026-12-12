@@ -6,6 +6,7 @@
 import { generateCode, SUPPORTED_LANGUAGES } from '../request/codeGenerator.js';
 import { escapeHtml } from '../core/htmlUtils.js';
 import { flattenRequests, rootRequests, topLevelFolders } from '../collections/collectionTree.js';
+import { logger } from '../core/logger.js';
 
 export class DocGeneratorService {
     /** @param {CollectionRepository} collectionRepository */
@@ -196,7 +197,7 @@ export class DocGeneratorService {
                 return DocGeneratorService[cacheKey];
             }
         } catch (error) {
-            console.warn(`Failed to load template: ${path}`);
+            logger.scope('docGenerator').warn(`Failed to load template ${path}`, error);
         }
 
         return '';

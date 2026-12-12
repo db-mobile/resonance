@@ -365,7 +365,10 @@
     "certs_save_failed": "Impossible d'enregistrer les certificats : {{error}}",
     "certs_remove_title": "Supprimer le certificat",
     "certs_remove_confirm": "Supprimer le certificat pour « {{host}} » ?",
-    "save_failed": "Impossible d'enregistrer le paramètre : {{error}}"
+    "save_failed": "Impossible d'enregistrer le paramètre : {{error}}",
+    "diagnostics": "Diagnostic",
+    "diagnostics_description": "Consultez un rapport à joindre à un signalement de bogue ou ouvrez le dossier des journaux.",
+    "diagnostics_open": "Ouvrir…"
   },
   "theme": {
     "light": "Clair",
@@ -780,5 +783,22 @@
     "deleted": "Exemple supprimé",
     "preview_binary": "Corps binaire ({{bytes}} octets, base64)",
     "load_failed": "Échec du chargement des exemples : {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnostic",
+    "intro": "Ce rapport contient des informations sur l'application et le système ainsi que les entrées récentes du journal. Relisez-le avant de le partager.",
+    "copy": "Copier le rapport",
+    "copied": "Rapport copié",
+    "copy_failed": "Échec de la copie dans le presse-papiers",
+    "open_log_folder": "Ouvrir le dossier des journaux",
+    "open_failed": "Impossible d'ouvrir le dossier des journaux : {{error}}",
+    "loading": "Collecte en cours…",
+    "load_failed": "Impossible de générer le rapport : {{error}}"
+  },
+  "errors": {
+    "save_failed": "Impossible d'enregistrer vos modifications. Les détails ont été écrits dans le journal.",
+    "action_failed": "Cette action a échoué. Les détails ont été écrits dans le journal.",
+    "feature_init_failed": "Une partie de l'application n'a pas pu démarrer. Les détails ont été écrits dans le journal.",
+    "tabs_load_failed": "Vos onglets ouverts n'ont pas pu être chargés. Les modifications des onglets ne sont pas enregistrées tant que le chargement ne fonctionne pas de nouveau."
   }
 }

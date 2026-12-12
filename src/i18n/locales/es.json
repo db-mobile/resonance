@@ -365,7 +365,10 @@
     "certs_save_failed": "No se pudieron guardar los certificados: {{error}}",
     "certs_remove_title": "Eliminar certificado",
     "certs_remove_confirm": "¿Eliminar el certificado de \"{{host}}\"?",
-    "save_failed": "No se pudo guardar el ajuste: {{error}}"
+    "save_failed": "No se pudo guardar el ajuste: {{error}}",
+    "diagnostics": "Diagnóstico",
+    "diagnostics_description": "Revisa un informe para adjuntarlo a un reporte de error o abre la carpeta de registros.",
+    "diagnostics_open": "Abrir…"
   },
   "theme": {
     "light": "Claro",
@@ -780,5 +783,22 @@
     "deleted": "Ejemplo eliminado",
     "preview_binary": "Cuerpo binario ({{bytes}} bytes, base64)",
     "load_failed": "Error al cargar los ejemplos: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "intro": "Este informe contiene detalles de la aplicación y del sistema y las entradas recientes del registro. Revísalo antes de compartirlo.",
+    "copy": "Copiar informe",
+    "copied": "Informe copiado",
+    "copy_failed": "No se pudo copiar al portapapeles",
+    "open_log_folder": "Abrir carpeta de registros",
+    "open_failed": "No se pudo abrir la carpeta de registros: {{error}}",
+    "loading": "Recopilando…",
+    "load_failed": "No se pudo generar el informe: {{error}}"
+  },
+  "errors": {
+    "save_failed": "No se pudieron guardar los cambios. Los detalles se escribieron en el registro.",
+    "action_failed": "La acción falló. Los detalles se escribieron en el registro.",
+    "feature_init_failed": "Una parte de la aplicación no pudo iniciarse. Los detalles se escribieron en el registro.",
+    "tabs_load_failed": "No se pudieron cargar las pestañas abiertas. Los cambios en las pestañas no se guardan hasta que la carga vuelva a funcionar."
   }
 }

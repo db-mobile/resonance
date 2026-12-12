@@ -8,6 +8,7 @@ import { RequestMode, getProtocol, listProtocolIds, resolveProtocolId } from '..
 import { activateTab, setResponseTabsForProtocol } from '../shell/tabManager.js';
 import { notifyStreamStateChanged } from '../streaming/streamState.js';
 import { createMirroredUrlSection, syncMirroredUrlInput } from '../ui/mirroredUrlSection.js';
+import { logger } from '../core/logger.js';
 
 export { RequestMode };
 
@@ -28,7 +29,7 @@ export function isGraphQLMode() {
 export function setRequestMode(mode) {
     const resolved = resolveProtocolId(mode);
     if (resolved !== mode) {
-        console.warn(`Invalid request mode: ${mode}, defaulting to HTTP`);
+        logger.scope('requestMode').warn(`Invalid request mode: ${mode}, defaulting to HTTP`);
     }
 
     currentMode = resolved;

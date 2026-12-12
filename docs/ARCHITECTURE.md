@@ -224,6 +224,16 @@ collection and the saved-runner dropdown groups runners by collection.
 - Sandboxed JavaScript execution for scripts
 - Minimal attack surface with Rust backend
 
+## Logging and diagnostics
+
+The desktop app writes a log file; the CLI keeps reporting on stderr.
+
+- **Where.** `init_logging` (`src-tauri/src/commands/diagnostics.rs`) installs a `tracing` subscriber that writes `resonance.YYYY-MM-DD.log` into Tauri's app log directory, rotated daily with seven files kept. With the identifier `io.github.db-mobile.resonance` that is `~/.local/share/io.github.db-mobile.resonance/logs` on Linux, `~/Library/Logs/io.github.db-mobile.resonance` on macOS and `%LOCALAPPDATA%\io.github.db-mobile.resonance\logs` on Windows. Writes are synchronous so a crash loses nothing. App crates log from `INFO`, other crates from `WARN`. A panic hook logs panics, including script worker panics the sandbox recovers from.
+- **Renderer.** `core/logger.js` forwards entries through the `log_write` command; `error` and `warn` are mirrored to the console. `core/ipcBridge.js` wraps `invoke`, so every rejected command is logged in one place. `installGlobalErrorHandlers` (called in `renderer.js`) logs uncaught errors and unhandled rejections.
+- **Reporting a failure.** A `catch` that is not deliberately ignorable calls one of three things: `reportSaveFailure` when user data could not be saved (log entry plus a throttled toast), `reportActionFailure` when a user action failed, or `logger.scope(name).warn` for load failures and cosmetic preferences. `storage/` and `services/` never import UI; the toast is injected with `setErrorNotifier`.
+- **What is never logged.** Request URLs, headers and bodies. Failures of the request-traffic commands are logged by command name only, and all renderer text and panic payloads pass through `scrub`, which drops URL credentials, query strings and fragments, redacts bearer/basic credentials and truncates at 8 KB.
+- **Report.** Settings → Updates → Diagnostics shows the output of `diagnostics_report` for review before copying: version, platform, webview, install type, data version, keychain availability, migration issues and the last 200 log lines, with the home directory replaced by `~`. It never includes store contents.
+
 ## Development Architecture
 
 The application follows a modular MVC-like architecture:

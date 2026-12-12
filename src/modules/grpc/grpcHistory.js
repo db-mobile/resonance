@@ -6,6 +6,7 @@
 import { app } from '../core/appContext.js';
 import { getCurrentEndpoint } from '../state/currentEndpoint.js';
 import { grpcStatusName } from '../utils/grpcStatus.js';
+import { logger } from '../core/logger.js';
 
 /** @returns {Promise<string|null>} */
 async function getActiveEnvironmentName() {
@@ -93,5 +94,7 @@ export async function recordGrpcHistory(call) {
             environmentName,
             { headerNames: call.sensitiveNames || [], queryNames: [] }
         );
-    } catch {}
+    } catch (error) {
+        logger.scope('grpc').warn('Failed to record a gRPC history entry', error);
+    }
 }

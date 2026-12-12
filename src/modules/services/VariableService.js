@@ -5,6 +5,7 @@
 
 import { withErrorReporting } from './withErrorReporting.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
+import { logger } from '../core/logger.js';
 
 export class VariableService {
     /**
@@ -138,7 +139,7 @@ export class VariableService {
             await this.repository.deleteAllVariablesForCollection(collectionId);
             this._notifyVariablesChanged(collectionId);
         } catch (error) {
-            console.error('Error cleaning up collection variables:', error);
+            logger.scope('variables').error('Failed to clean up collection variables', error);
         }
     }
 

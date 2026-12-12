@@ -10,6 +10,7 @@ import {
     transcriptResponseMeta
 } from '../streaming/streamSession.js';
 import { getActiveTabId, isTabCurrentlyActive } from '../state/activeTab.js';
+import { logger } from '../core/logger.js';
 
 const session = new StreamSession({
     protocol: 'MQTT',
@@ -117,7 +118,9 @@ async function buildMqttTlsOptions(normalizedBroker) {
     try {
         const settings = await getSettings();
         skipVerify = settings?.verifySsl === false;
-    } catch {}
+    } catch (error) {
+        logger.scope('mqtt').warn('Failed to read TLS settings', error);
+    }
 
     const tls = { skipVerify };
     if (app.certificateController) {

@@ -13,6 +13,7 @@ import { GraphQLExplorer } from './GraphQLExplorer.js';
 import { resetRequestBias, setRequestBias } from '../shell/resizer.js';
 import { getCurrentMode } from '../request/requestModeManager.js';
 import { getRequestBodyContent, getRequestBodyText, setRequestBodyContent } from '../request/requestBodyHelper.js';
+import { logger } from '../core/logger.js';
 
 const SCHEMA_STORE_LIMIT = 50;
 
@@ -385,7 +386,9 @@ export class GraphQLBodyManager {
             }
             await this.schemaRepository.save(toSave);
             this._schemaStorePromise = Promise.resolve(toSave);
-        } catch {}
+        } catch (error) {
+            logger.scope('graphql').warn('Failed to cache the schema', error);
+        }
     }
 
     /**
@@ -514,7 +517,9 @@ export class GraphQLBodyManager {
                 });
 
                 this.applySchemaToEditor();
-            } catch {}
+            } catch (error) {
+                logger.scope('graphql').warn('Failed to initialise the GraphQL editor', error);
+            }
         })();
 
         return this._initializingGql;

@@ -1,5 +1,6 @@
 import { app } from './appContext.js';
 import { getSettings } from '../state/settingsCache.js';
+import { logger } from './logger.js';
 
 /**
  * @param {string} url
@@ -10,7 +11,9 @@ export async function resolveTlsOptions(url) {
     try {
         const settings = await getSettings();
         verifySsl = settings?.verifySsl !== false;
-    } catch {}
+    } catch (error) {
+        logger.scope('tls').warn('Failed to read TLS settings', error);
+    }
 
     const tls = { verifySsl };
     try {

@@ -7,6 +7,7 @@ import { resolveEffectiveAuthWithSource } from '../auth/authInheritance.js';
 import { ensureFreshOAuthToken, oauthRefreshKey } from '../auth/oauthRefresh.js';
 import { resolveAuthConfigVariables } from '../auth/authVariables.js';
 import { generateAuthData } from '../auth/authData.js';
+import { logger } from '../core/logger.js';
 
 const REQUIRED_DEPS = Object.freeze([
     'backendAPI',
@@ -109,7 +110,7 @@ export class RequestPipeline {
             const { shouldUseMock, mockBaseUrl } = await this.mockServerService.shouldUseMockServer(collectionId);
             return shouldUseMock && mockBaseUrl ? mockBaseUrl : null;
         } catch (error) {
-            console.warn('Mock server check failed, sending to the real URL:', error);
+            logger.scope('requestPipeline').warn('Mock server check failed, sending to the real URL', error);
             return null;
         }
     }

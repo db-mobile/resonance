@@ -5,6 +5,7 @@
 
 import { CertificateRepository } from '../storage/CertificateRepository.js';
 import { CertificateService } from '../services/CertificateService.js';
+import { logger } from '../core/logger.js';
 
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
 export const certificateFeature = {
@@ -19,6 +20,8 @@ export const certificateFeature = {
     async init({ service }) {
         try {
             await service.getItems();
-        } catch {}
+        } catch (error) {
+            logger.scope('certificates').warn('Failed to load certificates', error);
+        }
     },
 };

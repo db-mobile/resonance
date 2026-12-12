@@ -9,6 +9,7 @@ import { JSONEditor } from '../../editors/jsonEditor.bundle.js';
 import { BaseModal } from '../BaseModal.js';
 import { endpointDefaults, effectiveOverrides, stripUnchangedOverrides } from './requestOverrides.js';
 import { translate, translateUI } from '../../utils/translate.js';
+import { logger } from '../../core/logger.js';
 
 const TEMPLATE_PATH = './src/templates/runner/runnerPanel.html';
 
@@ -41,7 +42,9 @@ export class RequestEditorModal extends BaseModal {
         this._opening = true;
         try {
             config = await resolveDefaults?.(request.collectionId, request.endpointId);
-        } catch {} finally {
+        } catch (error) {
+            logger.scope('runner').warn('Failed to resolve request defaults', error);
+        } finally {
             this._opening = false;
         }
 

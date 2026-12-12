@@ -3,6 +3,8 @@
  * @module storage/SecretStore
  */
 
+import { logger } from '../core/logger.js';
+
 class StoreBackend {
     constructor(backendAPI) {
         this.backendAPI = backendAPI;
@@ -266,7 +268,8 @@ export class SecretStore {
         let available = false;
         try {
             available = Boolean(this.backendAPI.secrets) && await this.backendAPI.secrets.keychainAvailable();
-        } catch {
+        } catch (error) {
+            logger.scope('secrets').warn('Keychain probe failed', error);
         }
 
         if (available) {

@@ -3,6 +3,9 @@
  * @module controllers/HistoryController
  */
 
+import { logger } from '../core/logger.js';
+import { reportActionFailure } from '../core/errorReporting.js';
+
 export class HistoryController {
     /**
      * @param {Object} deps
@@ -33,7 +36,9 @@ export class HistoryController {
         try {
             await this.service.createHistoryEntry(requestConfig, result, currentEndpoint, environmentName, sensitive);
             await this.renderer.refresh();
-        } catch {}
+        } catch (error) {
+            logger.scope('history').warn('Failed to record a history entry', error);
+        }
     }
 
     /**
@@ -44,6 +49,8 @@ export class HistoryController {
     async handleHistorySelect(historyEntry) {
         try {
             await this.openEntry(historyEntry);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('history', 'Failed to open a history entry', error);
+        }
     }
 }

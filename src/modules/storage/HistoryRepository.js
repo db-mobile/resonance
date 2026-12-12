@@ -4,6 +4,7 @@
  */
 
 import { truncateBody } from '../utils/truncateBody.js';
+import { logger } from '../core/logger.js';
 
 /** @type {number} */
 export const MAX_HISTORY_RESPONSE_SIZE = 64 * 1024;
@@ -151,7 +152,8 @@ export class HistoryRepository {
             if (typeof settings.historyLimit === 'number' && settings.historyLimit >= 10) {
                 return settings.historyLimit;
             }
-        } catch {
+        } catch (error) {
+            logger.scope('history').warn('Failed to read the history limit', error);
         }
         return this.MAX_HISTORY_ITEMS;
     }

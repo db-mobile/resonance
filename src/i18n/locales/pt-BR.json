@@ -365,7 +365,10 @@
     "certs_save_failed": "Falha ao salvar os certificados: {{error}}",
     "certs_remove_title": "Remover certificado",
     "certs_remove_confirm": "Remover o certificado de \"{{host}}\"?",
-    "save_failed": "Falha ao salvar a configuração: {{error}}"
+    "save_failed": "Falha ao salvar a configuração: {{error}}",
+    "diagnostics": "Diagnóstico",
+    "diagnostics_description": "Revise um relatório para anexar a um relato de bug ou abra a pasta de logs.",
+    "diagnostics_open": "Abrir…"
   },
   "theme": {
     "light": "Claro",
@@ -780,5 +783,22 @@
     "deleted": "Exemplo excluído",
     "preview_binary": "Corpo binário ({{bytes}} bytes, base64)",
     "load_failed": "Falha ao carregar os exemplos: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "intro": "Este relatório contém detalhes do aplicativo e do sistema e as entradas recentes do log. Revise-o antes de compartilhar.",
+    "copy": "Copiar relatório",
+    "copied": "Relatório copiado",
+    "copy_failed": "Falha ao copiar para a área de transferência",
+    "open_log_folder": "Abrir pasta de logs",
+    "open_failed": "Não foi possível abrir a pasta de logs: {{error}}",
+    "loading": "Coletando…",
+    "load_failed": "Não foi possível gerar o relatório: {{error}}"
+  },
+  "errors": {
+    "save_failed": "Não foi possível salvar suas alterações. Os detalhes foram gravados no log.",
+    "action_failed": "A ação falhou. Os detalhes foram gravados no log.",
+    "feature_init_failed": "Parte do aplicativo não pôde ser iniciada. Os detalhes foram gravados no log.",
+    "tabs_load_failed": "Não foi possível carregar suas abas abertas. As alterações nas abas não são salvas até que o carregamento volte a funcionar."
   }
 }

@@ -6,6 +6,7 @@
 import { splitAuthSecrets, mergeAuthSecrets, authSecretScope, collectionAuthSecretScope, folderAuthSecretScope } from '../auth/authSecrets.js';
 import { findFolder, folderChainForRequest, updateFolder, endpointKey, walkFolders } from '../collections/collectionTree.js';
 import { fromWire, toWire, listFromWire } from './collectionMapper.js';
+import { logger } from '../core/logger.js';
 
 const METADATA_FIELDS = Object.freeze([
     'name',
@@ -945,7 +946,8 @@ export class CollectionRepository {
                 collectionId,
                 endpointId
             });
-        } catch {
+        } catch (error) {
+            logger.scope('collections').warn('Failed to save the last selected request', error);
         }
     }
 

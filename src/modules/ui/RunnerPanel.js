@@ -13,6 +13,7 @@ import { translate, translateCount, translateUI } from '../utils/translate.js';
 import { parseTagInput, formatTagInput } from '../utils/requestTags.js';
 import { startDragSession } from './dragSession.js';
 import { pushEscapeHandler } from './modalEscape.js';
+import { logger } from '../core/logger.js';
 
 export class RunnerPanel {
     /** @param {HTMLElement} container */
@@ -106,7 +107,7 @@ export class RunnerPanel {
             this.queue.mount(this.dom.requestsList);
             this._syncCollectionLock();
         } catch (error) {
-            console.error('[RunnerPanel] Error rendering:', error);
+            logger.scope('runnerPanel').error('Failed to render the runner panel', error);
         }
 
         translateUI(this.container);

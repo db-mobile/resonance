@@ -6,6 +6,7 @@ import { BaseModal } from './BaseModal.js';
 import { toast } from './Toast.js';
 import { translate } from '../utils/translate.js';
 import { applySecretState as applyRowSecretState, toggleRevealed } from './secretToggle.js';
+import { logger } from '../core/logger.js';
 
 const TEMPLATE_PATH = './src/templates/environment/environmentManager.html';
 
@@ -86,7 +87,9 @@ export class EnvironmentManager extends BaseModal {
             if (envToSelect) {
                 await this.selectEnvironment(envToSelect);
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to load environments', error);
+        }
     }
 
     createEnvironmentListItem(environment, isActive) {
@@ -179,7 +182,9 @@ export class EnvironmentManager extends BaseModal {
             this.setupDetailEventListeners(environment);
 
             this.loadVariables(environment);
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to show an environment', error);
+        }
     }
 
     /**

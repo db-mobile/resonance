@@ -6,6 +6,8 @@
 import { toast } from '../ui/Toast.js';
 import { findRequest, flattenRequests } from '../collections/collectionTree.js';
 import { translate } from '../utils/translate.js';
+import { logger } from '../core/logger.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 
 /** @type {Readonly<Object<string, {generate: string, extension: string, mimeType: string}>>} */
 const DOC_FORMATS = Object.freeze({
@@ -86,7 +88,8 @@ export class CollectionImportExportService {
     async _exportQuietly(exportCall) {
         try {
             await exportCall();
-        } catch {
+        } catch (error) {
+            logger.scope('importExport').warn('Export failed', error);
         }
     }
 
@@ -217,7 +220,8 @@ export class CollectionImportExportService {
                     await this.repository.saveFolderAuthConfig(collection.id, folder.id, folder.authConfig);
                 }
             }
-        } catch {
+        } catch (error) {
+            reportSaveFailure('importExport', 'Failed to save imported auth settings', error);
         }
     }
 
@@ -288,7 +292,8 @@ export class CollectionImportExportService {
         if (this.createTab) {
             try {
                 await this.createTab();
-            } catch {
+            } catch (error) {
+                logger.scope('importExport').warn('Failed to create a tab after import', error);
             }
         }
 
@@ -318,7 +323,7 @@ export class CollectionImportExportService {
         try {
             await this.repository.saveResponseSchema(collectionId, endpoint.id, responseSchema);
         } catch (error) {
-            console.error(`Failed to save response schema for ${endpoint.name}:`, error);
+            logger.scope('importExport').error('Failed to save an imported response schema', error);
         }
     }
 

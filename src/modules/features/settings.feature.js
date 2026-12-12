@@ -9,6 +9,7 @@ import { LayoutManager } from '../settings/LayoutManager.js';
 import { HttpVersionManager } from '../settings/HttpVersionManager.js';
 import { TimeoutManager } from '../settings/TimeoutManager.js';
 import { SettingsModal } from '../ui/SettingsModal.js';
+import { DiagnosticsDialog } from '../ui/DiagnosticsDialog.js';
 import { i18n } from '../../i18n/I18nManager.js';
 
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
@@ -29,7 +30,8 @@ export const settingsFeature = {
             proxyController: ctx.get('proxyController'),
             certificateController: ctx.get('certificateController'),
             layoutManager,
-            backendAPI: ctx.backendAPI
+            backendAPI: ctx.backendAPI,
+            diagnosticsDialog: new DiagnosticsDialog(ctx.backendAPI)
         });
 
         return { preferences, themeManager, layoutManager, httpVersionManager, timeoutManager, modal };

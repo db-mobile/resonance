@@ -9,6 +9,7 @@ import { app } from '../core/appContext.js';
 import { setOAuthVariableResolver } from '../auth/AuthManager.js';
 import { scheduleEndpointSave } from './endpointSave.js';
 import { appendAuthQueryRows } from '../utils/keyValueRows.js';
+import { logger } from '../core/logger.js';
 
 let _pipeline = null;
 
@@ -89,7 +90,9 @@ export function warnUnresolvedVariables(processor, requestConfig, extraNames = [
         const shown = unresolved.slice(0, 5).map(name => `{{${name}}}`).join(', ');
         const more = unresolved.length > 5 ? ` and ${unresolved.length - 5} more` : '';
         toast.warning(`Request sent with unresolved variables: ${shown}${more}`);
-    } catch {}
+    } catch (error) {
+        logger.scope('request').warn('Unresolved-variable check failed', error);
+    }
 }
 
 /**

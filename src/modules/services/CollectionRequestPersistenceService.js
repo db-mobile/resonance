@@ -5,6 +5,7 @@
 
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { findRequest, updateRequest } from '../collections/collectionTree.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 
 export class CollectionRequestPersistenceService {
     /**
@@ -318,7 +319,8 @@ export class CollectionRequestPersistenceService {
 
             await this.repository.saveOne(updateRequest(collection, endpointId, { path }));
             await this.refreshCollections();
-        } catch {
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save the request path', error);
         }
     }
 

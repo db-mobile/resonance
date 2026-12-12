@@ -1,4 +1,5 @@
 import { UiPreference } from '../storage/UiPreferencesRepository.js';
+import { logger } from '../core/logger.js';
 
 export class ThemeManager {
     /** @param {import('../storage/UiPreferencesRepository.js').UiPreferencesRepository} preferences */
@@ -45,13 +46,17 @@ export class ThemeManager {
     async saveTheme(theme) {
         try {
             await this.preferences.set(UiPreference.THEME, theme);
-        } catch {}
+        } catch (error) {
+            logger.scope('theme').warn('Failed to save the theme', error);
+        }
     }
 
     async saveAccent(accent) {
         try {
             await this.preferences.set(UiPreference.ACCENT, accent);
-        } catch {}
+        } catch (error) {
+            logger.scope('theme').warn('Failed to save the accent colour', error);
+        }
     }
 
     applyAccent(accent) {
@@ -133,7 +138,9 @@ export class ThemeManager {
         const effective = theme === 'system' ? this.getSystemTheme() : theme;
         try {
             await window.backendAPI.app.setWindowTheme(effective);
-        } catch {}
+        } catch (error) {
+            logger.scope('theme').warn('Failed to sync the window theme', error);
+        }
     }
 
     setupSystemThemeListener() {

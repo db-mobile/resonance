@@ -15,6 +15,7 @@ import { resolveRequestLinks } from '../runner/runnerRequestLinks.js';
 import { parseDataFile } from '../runner/dataFile.js';
 import { isAbsolutePath, toCollectionRelativePath } from '../runner/dataFilePath.js';
 import { summarizeRun, reportFileName } from '../runner/runnerReport.js';
+import { logger } from '../core/logger.js';
 
 export class RunnerController {
     /**
@@ -345,6 +346,7 @@ export class RunnerController {
                 await this._applyRunner(runner.collectionId, runner.id);
             }
         } catch (error) {
+            logger.scope('runner').warn('Failed to restore the last runner', error);
         }
     }
 
@@ -360,7 +362,9 @@ export class RunnerController {
         let collections = [];
         try {
             collections = await this.getCollections() || [];
-        } catch {}
+        } catch (error) {
+            logger.scope('runner').warn('Failed to load collections for the runner', error);
+        }
 
         const own = collections.filter(collection => collection.id === runner.collectionId);
         const links = resolveRequestLinks(runner.requests, own);
@@ -369,7 +373,9 @@ export class RunnerController {
         if (links.relinked > 0) {
             try {
                 await this.repository.update(runner.collectionId, runner.id, { requests });
-            } catch {}
+            } catch (error) {
+                logger.scope('runner').warn('Failed to persist relinked runner requests', error);
+            }
             toast.info(translateCount('runner.relinked', links.relinked, {
                 one: 'Re-linked {{count}} request within its collection',
                 other: 'Re-linked {{count}} requests within its collection'
@@ -429,7 +435,9 @@ export class RunnerController {
             let storagePath = null;
             try {
                 storagePath = (await this.getCollections() || []).find(collection => collection.id === collectionId)?.storagePath || null;
-            } catch {}
+            } catch (error) {
+                logger.scope('runner').warn('Failed to resolve the collection path for a data file', error);
+            }
             const { path, portable } = toCollectionRelativePath(file.path, storagePath);
             return { path, name: file.name, rowCount: rows.length, portable };
         } catch (error) {

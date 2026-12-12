@@ -4,6 +4,7 @@
  */
 
 import { generateId } from '../utils/ids.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 
 export class EnvironmentRepository {
     /**
@@ -128,7 +129,8 @@ export class EnvironmentRepository {
             }
 
             data.activeEnvironmentId = environmentId;
-            this.backendAPI.store.set(this.ENVIRONMENTS_KEY, data).catch(() => { });
+            this.backendAPI.store.set(this.ENVIRONMENTS_KEY, data)
+                .catch((error) => reportSaveFailure('environments', 'Failed to persist the active environment', error));
             return true;
         } catch (error) {
             throw new Error(`Failed to set active environment: ${error.message}`, { cause: error });

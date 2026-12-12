@@ -74,7 +74,7 @@ fn run_steps(dir: &Path, steps: &[Step], min_supported: u32, current: u32) -> Ve
 
     if !dir.join(MAIN_STORE).exists() {
         if let Err(message) = stamp_version(dir, current) {
-            eprintln!("stamping a fresh install failed: {}", message);
+            tracing::error!(%message, "Stamping a fresh install failed");
         }
         return issues;
     }
@@ -90,7 +90,7 @@ fn run_steps(dir: &Path, steps: &[Step], min_supported: u32, current: u32) -> Ve
 
     for step in steps.iter().filter(|step| step.to > found) {
         if let Err(message) = (step.run)(dir).and_then(|_| stamp_version(dir, step.to)) {
-            eprintln!("data migration '{}' failed: {}", step.name, message);
+            tracing::error!(step = step.name, %message, "Data migration failed");
             issues.push(MigrationIssue::Failed {
                 step: step.name.to_string(),
                 message,
@@ -110,7 +110,7 @@ fn run_steps(dir: &Path, steps: &[Step], min_supported: u32, current: u32) -> Ve
     issues
 }
 
-fn stored_version(dir: &Path) -> u32 {
+pub(crate) fn stored_version(dir: &Path) -> u32 {
     read_store(&dir.join(MAIN_STORE))
         .get(DATA_VERSION_KEY)
         .and_then(Value::as_u64)

@@ -3,6 +3,8 @@
  * @module controllers/EnvironmentController
  */
 
+import { logger } from '../core/logger.js';
+
 
 export class EnvironmentController {
     /**
@@ -32,7 +34,9 @@ export class EnvironmentController {
             if (activeEnvironment) {
                 this.selector.setActiveEnvironment(activeEnvironment);
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to load the active environment', error);
+        }
     }
 
     /**
@@ -62,7 +66,9 @@ export class EnvironmentController {
             if (environment) {
                 this.selector.setActiveEnvironment(environment);
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to apply the environment switch', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -74,7 +80,9 @@ export class EnvironmentController {
                 this.selector.setActiveEnvironment(activeEnvironment);
             }
             await this.selector.refresh();
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to refresh environments', error);
+        }
     }
 
     /**
@@ -95,7 +103,9 @@ export class EnvironmentController {
         try {
             await this.manager.show();
             await this.onEnvironmentsChanged();
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Environment manager failed', error);
+        }
     }
 
     /**

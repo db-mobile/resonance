@@ -6,6 +6,7 @@
 import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { debounce } from '../utils/debounce.js';
 import { SchemaValidator } from '../schema/SchemaValidator.js';
+import { logger } from '../core/logger.js';
 
 export class SchemaController {
     /**
@@ -91,7 +92,7 @@ export class SchemaController {
         try {
             await this.repository.saveResponseSchema(collectionId, endpointId, snapshot.schema);
         } catch (error) {
-            console.error('Failed to save schema:', error);
+            logger.scope('schema').error('Failed to save schema', error);
         }
     }
 
@@ -185,7 +186,7 @@ export class SchemaController {
             await this._updateValidationStatus();
         } catch (error) {
             if (!this._destroyed && revision === this._contextRevision) {
-                console.error('Failed to load schema:', error);
+                logger.scope('schema').error('Failed to load schema', error);
                 this.editor?.setSchema(null, { emitChange: false });
             }
         }
