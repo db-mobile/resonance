@@ -7,6 +7,7 @@
  * @property {HTMLElement} mirror
  * @property {HTMLElement} text
  * @property {boolean} url
+ * @property {{lookup: function(string): Object, list: function(): Object[]}|null} context
  * @property {boolean} hasTokens
  * @property {string|null} lastValue
  * @property {boolean} metricsCopied
@@ -60,6 +61,9 @@ export function setUrlVariableLookup(fn) {
  */
 export function lookupVariable(name, input = null) {
     const decoration = input ? registry.get(input) : null;
+    if (decoration?.context) {
+        return decoration.context.lookup(name) ?? unknownLookup(name);
+    }
     if (decoration?.url && !name.startsWith('$')) {
         const extra = urlVariablesFn();
         if (extra && Object.prototype.hasOwnProperty.call(extra, name)) {
@@ -107,15 +111,17 @@ export function getDecoration(input) {
  * @param {HTMLInputElement} input
  * @param {Object} [options]
  * @param {boolean} [options.url]
+ * @param {{lookup: function(string): Object, list: function(): Object[]}|null} [options.context]
  * @returns {HTMLElement|null}
  */
-export function decorateInput(input, { url = false } = {}) {
+export function decorateInput(input, { url = false, context = null } = {}) {
     if (!isDecoratable(input)) {
         return null;
     }
     const existing = registry.get(input);
     if (existing) {
         existing.url = existing.url || url;
+        existing.context = context ?? existing.context;
         return existing.wrapper;
     }
 
@@ -139,7 +145,7 @@ export function decorateInput(input, { url = false } = {}) {
     wrapper.appendChild(input);
     wrapper.appendChild(mirror);
 
-    const decoration = { input, wrapper, mirror, text, url, hasTokens: false, lastValue: null, metricsCopied: false, raf: 0 };
+    const decoration = { input, wrapper, mirror, text, url, context, hasTokens: false, lastValue: null, metricsCopied: false, raf: 0 };
     registry.set(input, decoration);
     attachListeners(decoration);
     ensureGlobalListeners();

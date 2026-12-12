@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { AuthManager } from '../../src/modules/auth/AuthManager.js';
 import { templateLoader } from '../../src/modules/core/templateLoader.js';
+import { getDecoration, isDecorated } from '../../src/modules/ui/inputDecorator.js';
 
 const TEMPLATE_PATH = './src/templates/auth/authFields.html';
 
@@ -79,6 +80,51 @@ describe('AuthManager bearer defaults', () => {
         input.dispatchEvent(new Event('input'));
 
         expect(authManager.getAuthConfig().config.token).toBe('edited');
+    });
+});
+
+describe('AuthManager variable pills', () => {
+    const resolved = (name) => ({ status: 'resolved', name, scope: 'collection', value: 'x', secret: false, envName: null });
+    const pillsOf = (input) => [...getDecoration(input).text.querySelectorAll('.var-token')].map((el) => [el.textContent, el.className]);
+
+    beforeEach(() => {
+        primeTemplate();
+    });
+
+    test('the bearer token is decorated and paints the seeded placeholder', () => {
+        const authManager = makeManager({ variableContext: { lookup: resolved, list: () => [] } });
+        authManager.handleAuthTypeChange('bearer');
+        const input = document.getElementById('bearer-token');
+
+        expect(isDecorated(input)).toBe(true);
+        expect(pillsOf(input)).toEqual([['{{bearerToken}}', 'var-token resolved']]);
+    });
+
+    test('a loaded token repaints without an input event', () => {
+        const authManager = makeManager({ variableContext: { lookup: resolved, list: () => [] } });
+        authManager.loadAuthConfig({ type: 'bearer', config: { token: 'pre-{{apiToken}}' } });
+        const input = document.getElementById('bearer-token');
+
+        expect(getDecoration(input).text.textContent).toBe('pre-{{apiToken}}');
+        expect(pillsOf(input)).toEqual([['{{apiToken}}', 'var-token resolved']]);
+    });
+
+    test('the prefixed dialog field uses the context it was given', () => {
+        const context = { lookup: jest.fn(resolved), list: () => [] };
+        const authManager = makeManager({ idPrefix: 'colauth-', variableContext: context });
+        authManager.loadAuthConfig({ type: 'bearer', config: { token: '{{shared}}' } });
+        const input = document.querySelector('#colauth-bearer-token');
+
+        expect(getDecoration(input).context).toBe(context);
+        expect(context.lookup).toHaveBeenCalledWith('shared');
+    });
+
+    test('fields that did not opt in stay plain', () => {
+        const authManager = makeManager();
+        authManager.handleAuthTypeChange('basic');
+
+        expect(isDecorated(document.getElementById('basic-username'))).toBe(false);
+        expect(isDecorated(document.getElementById('basic-password'))).toBe(false);
     });
 });
 

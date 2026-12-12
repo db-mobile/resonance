@@ -94,6 +94,24 @@ describe('VariableAutocomplete', () => {
         ]);
     });
 
+    test('an input decorated with its own context completes from that context', () => {
+        const { ac, context } = fixture;
+        const scoped = {
+            lookup: jest.fn(),
+            list: jest.fn(() => [{ status: 'resolved', name: 'scopedToken', scope: 'collection', value: 'abc', secret: false, envName: null }])
+        };
+        const input = document.createElement('input');
+        input.type = 'text';
+        document.body.appendChild(input);
+        decorateInput(input, { context: scoped });
+
+        typeValue(input, '{{');
+
+        expect(ac.isOpen()).toBe(true);
+        expect(items()).toEqual([{ name: 'scopedToken', scope: 'Collection', value: 'abc', active: true }]);
+        expect(context.list).not.toHaveBeenCalled();
+    });
+
     test('ignores undecorated inputs and closes when the token is finished or empty', () => {
         const { input, ac } = fixture;
         const other = document.createElement('input');
