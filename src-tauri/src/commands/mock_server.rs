@@ -133,12 +133,14 @@ pub async fn mock_server_start(
     };
 
     tokio::spawn(async move {
-        axum::serve(listener, app)
+        if let Err(error) = axum::serve(listener, app)
             .with_graceful_shutdown(async {
                 let _ = shutdown_rx.await;
             })
             .await
-            .ok();
+        {
+            tracing::error!(%error, "Mock server stopped with an error");
+        }
     });
 
     *get_server_handle().write().unwrap() = Some(ServerHandle {

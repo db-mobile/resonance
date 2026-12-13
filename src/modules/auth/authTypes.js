@@ -17,6 +17,7 @@ export const DEFAULT_REDIRECT_URI = 'http://localhost:8080/callback';
  * @property {boolean} [seed]
  * @property {string} [reveals]
  * @property {string} [dispatch]
+ * @property {boolean} [variables]
  */
 
 /**
@@ -162,7 +163,7 @@ export const AUTH_TYPES = Object.freeze([
         label: 'Bearer Token',
         template: 'tpl-auth-bearer',
         fields: [
-            { id: 'bearer-token', key: 'token', fallback: '{{bearerToken}}', seed: true }
+            { id: 'bearer-token', key: 'token', fallback: '{{bearerToken}}', seed: true, variables: true }
         ],
         secretFields: ['token'],
         apply: applyBearer,

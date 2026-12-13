@@ -13,6 +13,7 @@ import { translate, translateCount } from '../utils/translate.js';
 import { toast } from './Toast.js';
 import { setRoleTexts } from './roleText.js';
 import { extractResponseSchema } from '../controllers/MockServerController.js';
+import { logger } from '../core/logger.js';
 
 const LOG_STATUS_CLASSES = Object.freeze({ 200: 'is-success', 404: 'is-warning' });
 const DEFAULT_STATUS_CODES = Object.freeze({ POST: 201, DELETE: 204 });
@@ -156,7 +157,9 @@ export class MockServerDialog extends BaseModal {
             await this.renderCollections(collections, settings);
 
             await this.updateStatusDisplay(status);
-        } catch {}
+        } catch (error) {
+            logger.scope('mockServer').warn('Failed to load the mock server dialog', error);
+        }
     }
 
     /**
@@ -385,7 +388,9 @@ export class MockServerDialog extends BaseModal {
         try {
             const status = await this.controller.getStatus();
             await this.updateStatusDisplay(status);
-        } catch {}
+        } catch (error) {
+            logger.scope('mockServer').warn('Failed to read the mock server status', error);
+        }
     }
 
     /** @param {Object} status */
@@ -482,7 +487,9 @@ export class MockServerDialog extends BaseModal {
 
             container.innerHTML = '';
             container.appendChild(tableEl);
-        } catch {}
+        } catch (error) {
+            logger.scope('mockServer').warn('Failed to render mock server logs', error);
+        }
     }
 
     /**

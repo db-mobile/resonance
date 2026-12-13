@@ -9,6 +9,7 @@ import {
     projectPersistedData,
     endpointHttpMethod
 } from '../protocols/protocolRegistry.js';
+import { reportActionFailure } from '../core/errorReporting.js';
 
 export class CollectionEndpointLoaderService {
     /**
@@ -33,7 +34,8 @@ export class CollectionEndpointLoaderService {
 
             await this.repository.saveLastSelectedRequest(collection.id, endpoint.id);
             this.setActiveEndpoint?.(collection.id, endpoint.id);
-        } catch {
+        } catch (error) {
+            reportActionFailure('collections', 'Failed to open request', error);
         }
     }
 

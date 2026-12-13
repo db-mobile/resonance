@@ -10,6 +10,7 @@ import { getAuthType, getAuthTypeLabel, DEFAULT_REDIRECT_URI } from './authTypes
 import { buildTokenRequest, applyTokenResult } from './oauthRefresh.js';
 import { resolveAuthConfigVariables } from './authVariables.js';
 import { toast } from '../ui/Toast.js';
+import { decorateInput, refreshInput } from '../ui/inputDecorator.js';
 import { getCurrentEndpoint } from '../state/currentEndpoint.js';
 
 /** @type {((collectionId: (string|undefined)) => Promise<{variables: Object, processor: Object}>)|null} */
@@ -61,10 +62,12 @@ export class AuthManager {
      * @param {HTMLElement} [options.fieldsContainer]
      * @param {string} [options.idPrefix]
      * @param {string} [options.collectionId]
+     * @param {{lookup: function(string): Object, list: function(): Object[]}|null} [options.variableContext]
      */
     constructor(options = {}) {
         this.idPrefix = options.idPrefix || '';
         this.collectionId = options.collectionId;
+        this.variableContext = options.variableContext || null;
         this.authTypeSelect = options.typeSelect || document.getElementById('auth-type-select');
         this.authFieldsContainer = options.fieldsContainer || document.getElementById('auth-fields-container');
         this.inheritSummary = options.inheritSummary || null;
@@ -138,6 +141,9 @@ export class AuthManager {
             const prop = field.prop || 'value';
             element[prop] = this._fieldValue(field, config);
             this._revealGroup(field, element[prop]);
+            if (field.variables) {
+                decorateInput(element, { context: this.variableContext });
+            }
 
             const hook = hooks[field.id];
             if (hook) {
@@ -176,6 +182,9 @@ export class AuthManager {
 
             element[prop] = this._fieldValue(field, config);
             this._revealGroup(field, element[prop]);
+            if (field.variables) {
+                refreshInput(element);
+            }
 
             if (field.dispatch) {
                 pending.push([element, field.dispatch]);

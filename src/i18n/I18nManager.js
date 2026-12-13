@@ -1,3 +1,5 @@
+import { logger } from '../modules/core/logger.js';
+
 export class I18nManager {
     constructor() {
         this.currentLanguage = 'en';
@@ -36,7 +38,9 @@ export class I18nManager {
             const settings = await window.backendAPI.settings.get() || {};
             settings.language = language;
             await window.backendAPI.settings.set(settings);
-        } catch {}
+        } catch (error) {
+            logger.scope('i18n').warn('Failed to save the language', error);
+        }
     }
 
     async fetchLocale(language) {
@@ -51,7 +55,9 @@ export class I18nManager {
         if (Object.keys(this.fallbackTranslations).length > 0) {return;}
         try {
             this.fallbackTranslations = await this.fetchLocale(this.fallbackLanguage);
-        } catch {}
+        } catch (error) {
+            logger.scope('i18n').warn('Failed to load the fallback locale', error);
+        }
     }
 
     async loadLanguage(language) {

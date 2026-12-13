@@ -3,15 +3,49 @@
  * @module core/ipcBridge
  */
 
+import { logger } from './logger.js';
+
 const isTauri = '__TAURI_INTERNALS__' in window;
+
+const UNLOGGED_COMMANDS = new Set(['log_write']);
+const TRAFFIC_COMMANDS = /^(execute_|cancel_execution|send_api_request|websocket_|sse_|mqtt_|grpc_|graphql_subscription_|oauth2_get_token|proxy_test)/;
+
+/**
+ * @param {function(string, Object=, Object=): Promise<*>} rawInvoke
+ * @returns {function(string, Object=, Object=): Promise<*>}
+ */
+export function wrapInvoke(rawInvoke) {
+    const log = logger.scope('ipc');
+    return async (cmd, ...rest) => {
+        try {
+            return await rawInvoke(cmd, ...rest);
+        } catch (error) {
+            if (TRAFFIC_COMMANDS.test(cmd)) {
+                log.info(`${cmd} failed`);
+            } else if (!UNLOGGED_COMMANDS.has(cmd)) {
+                log.warn(`${cmd} failed`, error);
+            }
+            throw error;
+        }
+    };
+}
 
 let api;
 
 if (isTauri) {
     
-    const { invoke } = window.__TAURI_INTERNALS__;
+    const rawInvoke = window.__TAURI_INTERNALS__.invoke;
+    const invoke = wrapInvoke(rawInvoke);
     
     api = {
+        log: {
+            write: (level, scope, message) => rawInvoke('log_write', { level, scope, message }).catch(() => { })
+        },
+        diagnostics: {
+            report: () => invoke('diagnostics_report'),
+            openLogDir: () => invoke('diagnostics_open_log_dir'),
+            openDataDir: () => invoke('diagnostics_open_data_dir')
+        },
         app: {
             getVersion: () => invoke('app_get_version'),
             setWindowTheme: (theme) => invoke('app_set_window_theme', { theme })

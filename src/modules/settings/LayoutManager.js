@@ -1,5 +1,6 @@
 import { ChangeEmitter } from '../services/ChangeEmitter.js';
 import { UiPreference } from '../storage/UiPreferencesRepository.js';
+import { logger } from '../core/logger.js';
 
 const LAYOUTS = Object.freeze(['stacked', 'side-by-side']);
 
@@ -18,7 +19,9 @@ export class LayoutManager {
             if (LAYOUTS.includes(saved)) {
                 this.currentLayout = saved;
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('layout').warn('Failed to load the saved layout', error);
+        }
         this._events.emit(this.currentLayout);
     }
 
@@ -44,7 +47,9 @@ export class LayoutManager {
         this._events.emit(layout);
         try {
             await this.preferences.set(UiPreference.LAYOUT, layout);
-        } catch {}
+        } catch (error) {
+            logger.scope('layout').warn('Failed to save the layout', error);
+        }
     }
 
     async toggle() {

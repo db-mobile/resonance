@@ -17,6 +17,8 @@
  */
 
 import { app } from '../core/appContext.js';
+import { reportError } from '../core/errorReporting.js';
+import { translate } from '../utils/translate.js';
 
 export class FeatureRegistry {
     /** @param {FeatureContext} context */
@@ -61,7 +63,10 @@ export class FeatureRegistry {
             if (typeof descriptor.init === 'function') {
                 Promise.resolve()
                     .then(() => descriptor.init(instances, this.ctx))
-                    .catch((err) => console.error(`Feature "${descriptor.name}" init failed:`, err));
+                    .catch((err) => reportError('features', `Feature "${descriptor.name}" init failed`, err, {
+                        notify: translate('errors.feature_init_failed', 'Part of the app failed to start. Details were written to the log.'),
+                        key: 'feature-init'
+                    }));
             }
         }
         return this;

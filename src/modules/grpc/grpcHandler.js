@@ -32,6 +32,7 @@ import { recordGrpcHistory } from './grpcHistory.js';
 import { createKeyValueRow, isKeyValueInput } from '../request/keyValueManager.js';
 import { getCurrentEndpoint } from '../state/currentEndpoint.js';
 import { fileNameFromPath } from '../utils/fileName.js';
+import { logger } from '../core/logger.js';
 
 let methodsCache = new Map();
 const methodFlagsCache = new Map();
@@ -284,7 +285,9 @@ async function buildTlsOptions(target) {
     try {
         const settings = await getSettings();
         skipVerify = settings?.verifySsl === false;
-    } catch {}
+    } catch (error) {
+        logger.scope('grpc').warn('Failed to read TLS settings', error);
+    }
 
     const tls = { useTls, skipVerify };
     if (useTls && app.certificateController) {
@@ -934,7 +937,9 @@ async function onAddIncludePath() {
         await loadProtoFile(protoPath, includePaths);
         pendingIncludePaths = [];
         updateProtoUI(true, protoPath);
-    } catch {}
+    } catch (error) {
+        logger.scope('grpc').warn('Failed to reload the proto file with an include path', error);
+    }
 }
 
 /**

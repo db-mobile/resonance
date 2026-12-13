@@ -14,6 +14,7 @@ import { flattenRequests, requestsInFolder, folderChainForRequest, folderOutline
 import { isRunnable } from '../utils/runnableRequests.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { normalizeTags } from '../utils/requestTags.js';
+import { reportSaveFailure, reportActionFailure } from '../core/errorReporting.js';
 
 const GIT_STATUS_SAVE_DEBOUNCE_MS = 1000;
 
@@ -557,7 +558,9 @@ export class CollectionController {
                 await this.service.renameCollection(collection.id, newName);
                 await this.loadCollections();
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to rename collection', error);
+        }
     }
 
     /**
@@ -572,7 +575,9 @@ export class CollectionController {
             if (result !== null) {
                 await this.variableService.setMultipleVariables(collection.id, result.variables, result.secretKeys);
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save collection variables', error);
+        }
     }
 
     /**
@@ -586,7 +591,9 @@ export class CollectionController {
                 await this.repository.saveCollectionAuthConfig(collection.id, result);
                 this.refreshInheritHint();
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save collection auth', error);
+        }
     }
 
     /**
@@ -815,7 +822,9 @@ export class CollectionController {
                 await this.repository.saveFolderAuthConfig(collection.id, folder.id, result);
                 this.refreshInheritHint();
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save folder auth', error);
+        }
     }
 
     /** @returns {Promise<Object|null>} */
@@ -866,7 +875,9 @@ export class CollectionController {
                 await this.service.addRequestToCollection(collection.id, folderId ? { ...requestData, folderId } : requestData);
                 await this.loadCollectionsWithExpansionState();
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to add request', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -877,7 +888,9 @@ export class CollectionController {
                 await this.service.createCollection(collectionOptions);
                 await this.loadCollections();
             }
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to create collection', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -894,7 +907,9 @@ export class CollectionController {
             const newCollection = await this.service.createCollection(collectionOptions);
             await this.service.addRequestToCollection(newCollection.id, requestData);
             await this.loadCollections();
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to create collection with request', error);
+        }
     }
 
     /** @returns {Promise<string|null>} */
@@ -1128,7 +1143,9 @@ export class CollectionController {
             await this.loadCollectionsWithExpansionState();
 
             await app.workspaceTabController?.renameTabsForEndpoint(collection.id, endpoint.id, newName);
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to rename request', error);
+        }
     }
 
     /**
@@ -1149,7 +1166,9 @@ export class CollectionController {
             }
             await this.service.setRequestTags(collection.id, endpoint.id, tags);
             await this.loadCollectionsWithExpansionState();
-        } catch {}
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save request tags', error);
+        }
     }
 
     /**
@@ -1181,7 +1200,9 @@ export class CollectionController {
             await this._resetIfCurrentEndpoint(collection.id, [endpoint.id]);
 
             await this.loadCollectionsWithExpansionState();
-        } catch {}
+        } catch (error) {
+            reportActionFailure('collections', 'Failed to delete request', error);
+        }
     }
 
     /** @returns {Promise<Object|null>} */

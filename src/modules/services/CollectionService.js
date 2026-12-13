@@ -27,6 +27,7 @@ import {
 import { generateId } from '../utils/ids.js';
 import { normalizeTags } from '../utils/requestTags.js';
 import { writeNewEndpointSidecars } from '../collections/endpointSidecars.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 
 export class CollectionService {
     /**
@@ -563,7 +564,8 @@ export class CollectionService {
     async saveBodyState(collectionId, endpointId, state) {
         try {
             await this.repository.saveBodyState(collectionId, endpointId, state);
-        } catch {
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save the request body', error);
         }
     }
 
@@ -577,7 +579,8 @@ export class CollectionService {
     async _saveRows(collectionId, endpointId, rows, repositoryMethod) {
         try {
             await this.repository[repositoryMethod](collectionId, endpointId, rows);
-        } catch {
+        } catch (error) {
+            reportSaveFailure('collections', 'Failed to save request rows', error);
         }
     }
 

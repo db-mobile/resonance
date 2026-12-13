@@ -19,6 +19,7 @@ const inFlight = new Map();
  */
 
 import { DEFAULT_REDIRECT_URI } from './authTypes.js';
+import { reportSaveFailure } from '../core/errorReporting.js';
 export function tokenNeedsRefresh(config, now = Date.now()) {
     if (!config?.token || typeof config.expiresAt !== 'number') {
         return false;
@@ -152,6 +153,8 @@ export async function ensureFreshOAuthToken({ rawAuth, resolvedAuth, key, getTok
     const nextResolved = { ...resolvedAuth, config: applyTokenResult(resolvedAuth.config, result, now) };
     try {
         await persist(nextRaw, result);
-    } catch {}
+    } catch (error) {
+        reportSaveFailure('oauth', 'Failed to persist the refreshed OAuth token', error);
+    }
     return { rawAuth: nextRaw, resolvedAuth: nextResolved, refreshed: true, error: null };
 }

@@ -117,6 +117,17 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="3.6.7" date="2026-12-13">
+      <description>
+        <p>Diagnostics and translations</p>
+        <ul>
+          <li>Write a log file and add a diagnostics dialog that collects the details needed for a bug report</li>
+          <li>Report failed saves and actions</li>
+          <li>Show variable pills and autocomplete in the Bearer token field</li>
+          <li>Complete the German, French, Spanish, Italian and Portuguese translations</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.6.6" date="2026-12-06">
       <description>
         <p>Maintenance release</p>

@@ -29,5 +29,12 @@ If applicable, add screenshots to help explain your problem.
  - OS: [e.g. Ubuntu 22.04, macOS 14, Windows 11]
  - App Version: [e.g. 2.0.0]
 
+**Diagnostics**
+Open Settings → Updates → Diagnostics, review the report, and paste it here.
+
+```
+
+```
+
 **Additional context**
 Add any other context about the problem here.

@@ -31,11 +31,10 @@ fn get_default_for_key(key: &str) -> Value {
         "requestHistory" => serde_json::json!([]),
         "runnerRunHistory" => serde_json::json!({}),
         "cookieJar" => serde_json::json!([]),
-        // These four are the keys the frontend actually uses; the store once
-        // named them workspaceTabs/activeWorkspaceTabId/accentColor/
-        // mockServerSettings, which never matched and so never applied.
-        "workspace-tabs" => serde_json::json!([]),
-        "active-tab-id" => Value::Null,
+        // These are the keys the frontend actually uses; the store once named
+        // them accentColor/mockServerSettings, which never matched and so never
+        // applied. The tab keys deliberately have no default: a missing tab
+        // list must read as null so the renderer seeds its first tab.
         "theme" => serde_json::json!("system"),
         "accent" => serde_json::json!("blue"),
         "proxySettings" => {
@@ -107,4 +106,15 @@ pub async fn settings_get(app: AppHandle) -> Result<Value, String> {
 #[tauri::command]
 pub async fn settings_set(app: AppHandle, settings: Value) -> Result<(), String> {
     store_set(app, "settings".to_string(), settings).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::get_default_for_key;
+
+    #[test]
+    fn tab_keys_have_no_default_so_the_renderer_seeds_the_first_tab() {
+        assert!(get_default_for_key("workspace-tabs").is_null());
+        assert!(get_default_for_key("active-tab-id").is_null());
+    }
 }

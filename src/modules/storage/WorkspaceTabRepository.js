@@ -6,6 +6,16 @@
 import { truncateBody } from '../utils/truncateBody.js';
 import { generateId } from '../utils/ids.js';
 import { getSecretAuthFields, isTemplateRef } from '../auth/authSecrets.js';
+import { logger } from '../core/logger.js';
+import { reportError, reportSaveFailure } from '../core/errorReporting.js';
+import { translate } from '../utils/translate.js';
+
+class TabsNotLoadedError extends Error {
+    constructor() {
+        super('Tabs were not loaded; refusing to overwrite them');
+        this.name = 'TabsNotLoadedError';
+    }
+}
 
 /** @type {string} */
 const MQTT_PASSWORD_KEY = 'mqttPassword';
@@ -70,6 +80,7 @@ export class WorkspaceTabRepository {
         this._activeTabIdCache = undefined;
         this._writeChain = Promise.resolve();
         this._queuedWrites = new Map();
+        this._loadFailed = false;
     }
 
     /**
@@ -88,12 +99,21 @@ export class WorkspaceTabRepository {
             .catch(() => { })
             .then(async () => {
                 this._queuedWrites.delete(key);
+                if (key === this.STORE_KEY && this._loadFailed) {
+                    throw new TabsNotLoadedError();
+                }
                 const latest = entry.value;
                 if (key === this.STORE_KEY && this.secretStore) {
                     await this._syncTabSecrets(latest);
                     return this.backendAPI.store.set(key, latest.map(tab => this._withoutSecrets(tab)));
                 }
                 return this.backendAPI.store.set(key, latest);
+            })
+            .catch((error) => {
+                if (!(error instanceof TabsNotLoadedError)) {
+                    reportSaveFailure('workspaceTabs', 'Failed to persist tabs', error);
+                }
+                throw error;
             });
         this._queuedWrites.set(key, entry);
         this._writeChain = entry.write;
@@ -209,32 +229,45 @@ export class WorkspaceTabRepository {
 
     /** @returns {Promise<Array<Object>>} */
     async getTabs() {
-        if (this._tabsCache !== null) {
+        if (this._tabsCache !== null && !this._loadFailed) {
             return [...this._tabsCache];
         }
 
+        let data;
         try {
-            const data = await this.backendAPI.store.get(this.STORE_KEY);
-
-            if (!data || !Array.isArray(data)) {
-                const defaultTabs = [this._createDefaultTab()];
-                await this.saveTabs(defaultTabs);
-                return [...defaultTabs];
+            data = await this.backendAPI.store.get(this.STORE_KEY);
+        } catch (error) {
+            if (!this._loadFailed) {
+                this._loadFailed = true;
+                reportError('workspaceTabs', 'Failed to load tabs; the stored tabs will not be overwritten', error, {
+                    notify: translate('errors.tabs_load_failed', 'Your open tabs could not be loaded. Tab changes are not saved until loading works again.'),
+                    key: 'workspaceTabs:load'
+                });
             }
-
-            let hydrated = data;
-            try {
-                hydrated = await this._hydrateTabSecrets(data);
-            } catch {
+            if (this._tabsCache === null) {
+                this._tabsCache = [this._createDefaultTab()];
             }
-            this._tabsCache = hydrated;
-            if (this.secretStore && data.some(hasPlaintextSecrets)) {
-                this._queueStoreWrite(this.STORE_KEY, hydrated).catch(() => { });
-            }
-            return [...hydrated];
-        } catch {
-            return [this._createDefaultTab()];
+            return [...this._tabsCache];
         }
+        this._loadFailed = false;
+
+        if (!Array.isArray(data) || data.length === 0) {
+            const defaultTabs = [this._createDefaultTab()];
+            await this.saveTabs(defaultTabs).catch(() => { });
+            return [...defaultTabs];
+        }
+
+        let hydrated = data;
+        try {
+            hydrated = await this._hydrateTabSecrets(data);
+        } catch (error) {
+            logger.scope('workspaceTabs').warn('Failed to hydrate tab secrets', error);
+        }
+        this._tabsCache = hydrated;
+        if (this.secretStore && data.some(hasPlaintextSecrets)) {
+            this._queueStoreWrite(this.STORE_KEY, hydrated).catch(() => { });
+        }
+        return [...hydrated];
     }
 
     /**
@@ -424,7 +457,8 @@ export class WorkspaceTabRepository {
         const tabs = await this.getTabs();
         const tabMap = new Map(tabs.map(t => [t.id, t]));
         const reordered = orderedTabIds.map(id => tabMap.get(id)).filter(Boolean);
-        await this.saveTabs(reordered);
+        const placed = new Set(reordered.map(t => t.id));
+        await this.saveTabs([...reordered, ...tabs.filter(t => !placed.has(t.id))]);
     }
 
     /** @returns {Object} */

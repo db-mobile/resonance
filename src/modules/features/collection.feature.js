@@ -7,6 +7,7 @@ import { CollectionRepository } from '../storage/CollectionRepository.js';
 import { VariableRepository } from '../storage/VariableRepository.js';
 import { SchemaProcessor } from '../schema/SchemaProcessor.js';
 import { VariableProcessor } from '../variables/VariableProcessor.js';
+import { VariableContext } from '../variables/VariableContext.js';
 import { CollectionService } from '../services/CollectionService.js';
 import { VariableService } from '../services/VariableService.js';
 import { DocGeneratorService } from '../services/DocGeneratorService.js';
@@ -132,7 +133,14 @@ export const collectionFeature = {
             moveRequestDialog: new MoveRequestDialog(),
             editTagsDialog: new EditTagsDialog(),
             variableManager: new VariableManager(ctx.backendAPI),
-            collectionAuthDialog: new CollectionAuthDialog(),
+            collectionAuthDialog: new CollectionAuthDialog({
+                createVariableContext: (collectionId) => new VariableContext({
+                    environmentService: ctx.get('environmentService'),
+                    variableService,
+                    getCurrentEndpoint: () => ({ collectionId }),
+                    eventTarget: null
+                })
+            }),
             formReader,
             searchInput: document.getElementById('collections-search-input')
         });

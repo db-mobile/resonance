@@ -2,6 +2,7 @@ import { updateTab } from '../state/activeTab.js';
 import { createLazyEditorProxy } from '../editors/editorLoader.js';
 import { textToBase64 } from '../utils/encoding.js';
 import { translate } from '../utils/translate.js';
+import { logger } from '../core/logger.js';
 
 const messages = {
     results: 'Results', expression: 'Query expression', apply: 'Apply', clear: 'Clear',
@@ -77,7 +78,7 @@ export class ResponseInspectionController {
 
     save() {
         // Snapshot before asynchronous persistence; derived output is deliberately excluded.
-        Promise.resolve(this.persist(JSON.parse(JSON.stringify(this.state)))).catch(error => console.error('Failed to save inspection state', error));
+        Promise.resolve(this.persist(JSON.parse(JSON.stringify(this.state)))).catch(error => logger.scope('responseInspection').error('Failed to save inspection state', error));
     }
 
     restore(state) {

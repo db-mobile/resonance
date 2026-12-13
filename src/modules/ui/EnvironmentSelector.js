@@ -1,6 +1,8 @@
 import { templateLoader } from '../core/templateLoader.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { applyEnvButtonColor, createEnvDropdownItem, positionEnvDropdown } from './envDropdown.js';
+import { logger } from '../core/logger.js';
+import { reportActionFailure } from '../core/errorReporting.js';
 
 export class EnvironmentSelector {
     constructor(environmentService, onEnvironmentSwitch, onManageClick) {
@@ -122,7 +124,9 @@ export class EnvironmentSelector {
             }
 
             this.positionDropdown();
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to open the environment dropdown', error);
+        }
     }
 
     closeDropdown() {
@@ -147,7 +151,9 @@ export class EnvironmentSelector {
     async selectEnvironment(environmentId) {
         try {
             await this.onEnvironmentSwitch?.(environmentId);
-        } catch {}
+        } catch (error) {
+            reportActionFailure('environments', 'Failed to switch environment', error);
+        }
     }
 
     setActiveEnvironment(environment) {
@@ -168,6 +174,8 @@ export class EnvironmentSelector {
             if (activeEnvironment) {
                 this.setActiveEnvironment(activeEnvironment);
             }
-        } catch {}
+        } catch (error) {
+            logger.scope('environments').warn('Failed to refresh the environment selector', error);
+        }
     }
 }

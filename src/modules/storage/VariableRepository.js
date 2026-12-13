@@ -3,6 +3,8 @@
  * @module storage/VariableRepository
  */
 
+import { logger } from '../core/logger.js';
+
 /** @type {WeakMap<Object, Map<string, Object>>} */
 const cachesByBackend = new WeakMap();
 
@@ -248,12 +250,14 @@ export class VariableRepository {
     async deleteAllVariablesForCollection(collectionId) {
         try {
             await this.backendAPI.collections.saveVariables(collectionId, []);
-        } catch {
+        } catch (error) {
+            logger.scope('variables').warn('Failed to clear collection variables', error);
         }
         if (this.secretStore) {
             try {
                 await this.secretStore.deleteScope(this.secretScope(collectionId));
-            } catch {
+            } catch (error) {
+                logger.scope('variables').warn('Failed to delete collection secrets', error);
             }
         }
         this._cache.delete(collectionId);

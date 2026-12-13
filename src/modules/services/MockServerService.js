@@ -5,6 +5,7 @@
 
 import { withErrorReporting } from './withErrorReporting.js';
 import { ChangeEmitter } from './ChangeEmitter.js';
+import { logger } from '../core/logger.js';
 
 export class MockServerService {
     /**
@@ -364,7 +365,8 @@ export class MockServerService {
             if (status.running) {
                 await this.backendAPI.mockServer.reloadSettings(await this.repository.getSettings());
             }
-        } catch {
+        } catch (error) {
+            logger.scope('mockServer').warn('Failed to reload mock server settings', error);
         }
     }
 }

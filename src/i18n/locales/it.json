@@ -11,6 +11,12 @@
     "history": "Cronologia",
     "import": "Importa",
     "pinned": "Fissate",
+    "git": {
+      "changes_one": "1 modifica non committata",
+      "changes_other": "{{count}} modifiche non committate",
+      "modified": "Modificato, non committato",
+      "added": "Nuovo, non committato"
+    },
     "empty": {
       "title": "Benvenuto in Resonance",
       "subtitle": "Crea o importa una collezione per iniziare",
@@ -223,6 +229,10 @@
     "body": "Corpo",
     "status": "Stato",
     "time": "Tempo",
+    "connect": "Connetti",
+    "disconnecting": "Disconnessione…",
+    "clear_response": "Cancella",
+    "clear_response_label": "Cancella risposta",
     "disconnect": "Disconnetti",
     "cancel": "Annulla"
   },
@@ -246,6 +256,45 @@
     "infer_btn": "Inferisci dalla Risposta",
     "clear_btn": "Cancella",
     "valid": "Schema Valido"
+  },
+  "variables": {
+    "scope": {
+      "environment": "Ambiente",
+      "collection": "Collezione",
+      "dynamic": "Dinamica",
+      "path_param": "Parametro di percorso",
+      "undefined": "Non definita"
+    },
+    "tooltip": {
+      "missing": "Non definita nell'ambiente o nella collezione correnti",
+      "loading": "Variabili non ancora caricate",
+      "secret": "segreto",
+      "empty": "(vuoto)"
+    },
+    "dynamic_groups": {
+      "time": "Date e orari",
+      "number": "Numeri e ID",
+      "sample": "Dati di esempio"
+    },
+    "dynamic": {
+      "timestamp": "Timestamp Unix, in secondi",
+      "timestampMs": "Timestamp Unix, in millisecondi",
+      "isoTimestamp": "Data e ora ISO 8601",
+      "randomDate": "Data entro ±N giorni (predefinito 365)",
+      "randomDatePast": "Data negli ultimi N giorni",
+      "randomDateFuture": "Data nei prossimi N giorni",
+      "uuid": "UUID v4",
+      "randomInt": "Intero in un intervallo (predefinito 0–1000)",
+      "randomPrice": "Prezzo con 2 decimali (predefinito 1–1000)",
+      "randomBoolean": "true o false",
+      "randomString": "Stringa alfanumerica (predefinito 8 caratteri)",
+      "randomLoremWords": "Parole lorem ipsum",
+      "randomEmail": "Indirizzo e-mail",
+      "randomName": "Nome completo",
+      "randomPhoneNumber": "Numero di telefono",
+      "randomIPv4": "Indirizzo IPv4",
+      "randomUrl": "URL https"
+    }
   },
   "settings": {
     "title": "Impostazioni",
@@ -281,6 +330,8 @@
     "history_limit_unit": "voci",
     "history_limit_description": "Numero massimo di richieste memorizzate nella cronologia",
     "accent_color": "Colore di accento",
+    "layout": "Layout",
+    "layout_description": "Dove appare la risposta rispetto alla richiesta.",
     "proxy": "Configurazione Proxy",
     "proxy_enabled": "Abilita Proxy",
     "proxy_use_system": "Usa Proxy di Sistema",
@@ -294,7 +345,7 @@
     "proxy_bypass": "Lista di Esclusione",
     "proxy_test": "Testa Connessione",
     "save": "Salva",
-    "tab_updates": "Aggiornamenti",
+    "tab_about": "Informazioni",
     "check_updates_on_launch": "Controlla aggiornamenti all'avvio",
     "check_updates_on_launch_description": "Cerca automaticamente nuove versioni all'avvio dell'applicazione.",
     "manual_update": "Aggiornamento Manuale",
@@ -314,12 +365,23 @@
     "certs_save_failed": "Impossibile salvare i certificati: {{error}}",
     "certs_remove_title": "Rimuovi certificato",
     "certs_remove_confirm": "Rimuovere il certificato per \"{{host}}\"?",
-    "save_failed": "Impossibile salvare l'impostazione: {{error}}"
+    "save_failed": "Impossibile salvare l'impostazione: {{error}}",
+    "diagnostics": "Diagnostica",
+    "diagnostics_description": "Esamina un rapporto da allegare a una segnalazione di bug o apri la cartella dei log.",
+    "diagnostics_open": "Apri…",
+    "app_data": "Dati dell'applicazione",
+    "app_data_description": "Apri la cartella in cui Resonance conserva impostazioni, cronologia e altri dati.",
+    "app_data_open": "Apri cartella",
+    "app_data_open_failed": "Impossibile aprire la cartella dei dati: {{error}}"
   },
   "theme": {
     "light": "Chiaro",
     "dark": "Scuro",
     "system": "Sistema"
+  },
+  "layout": {
+    "stacked": "Impilato",
+    "side_by_side": "Affiancato"
   },
   "http_version": {
     "auto": "Automatico",
@@ -645,6 +707,20 @@
     "format": "Formatta",
     "format_title": "Formatta JSON (Maiusc+Alt+F)"
   },
+  "status_bar": {
+    "http_auto": "HTTP auto",
+    "http_hint": "Versione HTTP usata per le richieste. Fai clic per cambiarla.",
+    "mock_running": "Mock :{{port}}",
+    "mock_hint": "Server mock in esecuzione. Fai clic per gestirlo.",
+    "proxy_host": "Proxy {{host}}:{{port}}",
+    "proxy_system": "Proxy di sistema",
+    "proxy_hint": "Tutte le richieste passano da questo proxy. Fai clic per configurarlo.",
+    "live_connections_one": "{{count}} connessione attiva",
+    "live_connections_other": "{{count}} connessioni attive",
+    "live_hint": "Connessioni di streaming aperte. Fai clic per passare a una scheda.",
+    "keychain_unavailable": "Segreti non cifrati",
+    "keychain_hint": "Nessun portachiavi di sistema disponibile. I segreti vengono salvati in locale senza cifratura."
+  },
   "environment_manager": {
     "create_default_name": "Nuovo ambiente",
     "create_title": "Crea ambiente",
@@ -684,5 +760,49 @@
     "boolean": "Booleano",
     "number": "Numero",
     "string": "Stringa"
+  },
+  "examples": {
+    "title": "Esempi salvati",
+    "empty": "Nessun esempio salvato. Invia la richiesta e usa il pulsante segnalibro nella barra degli strumenti della risposta per conservare una risposta come esempio.",
+    "count_one": "{{count}} esempio",
+    "count_other": "{{count}} esempi",
+    "save_button_label": "Salva come esempio",
+    "save_dialog_title": "Salva come esempio",
+    "name_label": "Nome dell'esempio:",
+    "save_confirm": "Salva",
+    "saved": "Esempio \"{{name}}\" salvato",
+    "save_failed": "Impossibile salvare l'esempio: {{message}}",
+    "cannot_save_unbound": "Salva la richiesta in una collezione prima di aggiungere esempi",
+    "cannot_save_protocol": "Gli esempi sono disponibili per le richieste HTTP e GraphQL",
+    "cannot_save_no_response": "Invia prima la richiesta per ottenere una risposta",
+    "cannot_save_truncated": "Questa risposta era troppo grande per essere conservata per intero",
+    "cannot_save_too_large": "Il corpo di questa risposta è troppo grande per essere salvato come esempio",
+    "view": "Visualizza esempio",
+    "rename": "Rinomina esempio",
+    "delete": "Elimina esempio",
+    "rename_title": "Rinomina esempio",
+    "delete_title": "Elimina esempio",
+    "delete_confirm": "Eliminare l'esempio \"{{name}}\"? Questa azione non può essere annullata.",
+    "renamed": "Esempio rinominato",
+    "deleted": "Esempio eliminato",
+    "preview_binary": "Corpo binario ({{bytes}} byte, base64)",
+    "load_failed": "Impossibile caricare gli esempi: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnostica",
+    "intro": "Questo rapporto contiene dettagli sull'app e sul sistema e le voci di log recenti. Controllalo prima di condividerlo.",
+    "copy": "Copia rapporto",
+    "copied": "Rapporto copiato",
+    "copy_failed": "Impossibile copiare negli appunti",
+    "open_log_folder": "Apri cartella dei log",
+    "open_failed": "Impossibile aprire la cartella dei log: {{error}}",
+    "loading": "Raccolta in corso…",
+    "load_failed": "Impossibile generare il rapporto: {{error}}"
+  },
+  "errors": {
+    "save_failed": "Impossibile salvare le modifiche. I dettagli sono stati scritti nel log.",
+    "action_failed": "L'azione non è riuscita. I dettagli sono stati scritti nel log.",
+    "feature_init_failed": "Una parte dell'app non è stata avviata. I dettagli sono stati scritti nel log.",
+    "tabs_load_failed": "Impossibile caricare le schede aperte. Le modifiche alle schede non vengono salvate finché il caricamento non torna a funzionare."
   }
 }

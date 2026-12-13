@@ -55,6 +55,19 @@ describe('WorkspaceTabRepository', () => {
             expect(result[0].name).toBe('New Request');
         });
 
+        test('seeds and persists a default tab when the stored list is empty', async () => {
+            mockBackendAPI.store.get.mockResolvedValue([]);
+
+            const result = await repository.getTabs();
+            const again = await repository.getTabs();
+
+            expect(result).toHaveLength(1);
+            expect(result[0].name).toBe('New Request');
+            expect(mockBackendAPI.store.set).toHaveBeenCalledWith('workspace-tabs', [result[0]]);
+            expect(again.map(tab => tab.id)).toEqual([result[0].id]);
+            expect(mockBackendAPI.store.get).toHaveBeenCalledTimes(1);
+        });
+
         test('should return shallow copy of array (callers should not mutate)', async () => {
             const tabs = [{ id: 'tab-1', name: 'Test', request: { url: 'http://api.com' } }];
             mockBackendAPI.store.get.mockResolvedValue(tabs);
@@ -368,6 +381,30 @@ describe('WorkspaceTabRepository', () => {
 
             const setCall = mockBackendAPI.store.set.mock.calls[0];
             expect(setCall[1]).toHaveLength(2);
+        });
+    });
+
+    describe('reorderTabs keeps every tab', () => {
+        beforeEach(() => {
+            mockBackendAPI.store.get.mockResolvedValue([
+                { id: 'tab-1', name: 'First' },
+                { id: 'tab-2', name: 'Second' },
+                { id: 'tab-3', name: 'Third' }
+            ]);
+        });
+
+        test('appends tabs the ordered list does not name', async () => {
+            await repository.reorderTabs(['tab-3']);
+
+            const written = mockBackendAPI.store.set.mock.calls[0][1];
+            expect(written.map(tab => tab.id)).toEqual(['tab-3', 'tab-1', 'tab-2']);
+        });
+
+        test('leaves all tabs in place for an empty ordered list', async () => {
+            await repository.reorderTabs([]);
+
+            const written = mockBackendAPI.store.set.mock.calls[0][1];
+            expect(written.map(tab => tab.id)).toEqual(['tab-1', 'tab-2', 'tab-3']);
         });
     });
 

@@ -54,6 +54,11 @@ import { initPrimaryMenu } from './modules/shell/primaryMenu.js';
 import { UrlAutocomplete } from './modules/ui/UrlAutocomplete.js';
 import { toast } from './modules/ui/Toast.js';
 import { setTranslator, translate } from './modules/utils/translate.js';
+import { installGlobalErrorHandlers, setErrorNotifier } from './modules/core/errorReporting.js';
+import { logger } from './modules/core/logger.js';
+
+installGlobalErrorHandlers();
+setErrorNotifier((message) => toast.error(message));
 
 const statusDisplayAdapter = new StatusDisplayAdapter(updateStatusDisplay);
 
@@ -240,7 +245,9 @@ window.addEventListener('beforeunload', async (_e) => {
             const currentState = await workspaceTabStateManager.captureCurrentState();
             await workspaceTabService.updateTab(activeTabId, currentState);
         }
-    } catch {}
+    } catch (error) {
+        logger.scope('app').warn('Failed to persist tab state on close', error);
+    }
 });
 
 async function checkForUpdatesOnLaunch() {
@@ -263,5 +270,7 @@ async function checkForUpdatesOnLaunch() {
         if (update?.available) {
             toast.info(translate('settings.update_available', 'Update available: v{{version}}', { version: update.version }));
         }
-    } catch {}
+    } catch (error) {
+        logger.scope('app').warn('Update check failed', error);
+    }
 }

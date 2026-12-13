@@ -216,6 +216,33 @@ describe('refresh', () => {
 
         expect(pills(input)).toEqual([['{{base}}', 'var-token unresolved', 'base']]);
     });
+
+    test('an input with its own context is classified by it instead of the shared lookup', () => {
+        const scoped = {
+            lookup: (name) => (name === 'only_here'
+                ? { status: 'resolved', name, scope: 'collection', value: 'x', secret: false, envName: null }
+                : { status: 'unresolved', name, scope: null, value: null, secret: false, envName: null }),
+            list: () => []
+        };
+        const own = makeInput({ value: '{{only_here}} {{base}}' });
+        const shared = makeInput({ value: '{{only_here}} {{base}}' });
+        decorateInput(own, { context: scoped });
+        decorateInput(shared);
+
+        expect(pills(own).map(([, className]) => className)).toEqual(['var-token resolved', 'var-token unresolved']);
+        expect(pills(shared).map(([, className]) => className)).toEqual(['var-token unresolved', 'var-token resolved']);
+        expect(lookupVariable('only_here', own).status).toBe('resolved');
+        expect(lookupVariable('only_here', shared).status).toBe('unresolved');
+    });
+
+    test('decorating again without a context keeps the one already attached', () => {
+        const scoped = { lookup: () => LOOKUP.key, list: () => [] };
+        const input = makeInput({ value: '{{anything}}' });
+        decorateInput(input, { context: scoped });
+        decorateInput(input);
+
+        expect(getDecoration(input).context).toBe(scoped);
+    });
 });
 
 describe('decorateInputsIn', () => {

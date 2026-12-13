@@ -4,11 +4,17 @@
  */
 
 import { BaseModal } from './BaseModal.js';
+import { refreshAll } from './inputDecorator.js';
 
 /** @augments */
 export class CollectionAuthDialog extends BaseModal {
-    constructor() {
+    /**
+     * @param {Object} [options]
+     * @param {function(string): {refresh: function(): Promise<void>, lookup: function(string): Object, list: function(): Object[]}} [options.createVariableContext]
+     */
+    constructor({ createVariableContext = null } = {}) {
         super();
+        this.createVariableContext = createVariableContext;
         /** @type {Function|null} */
         this.resolve = null;
         /** @type {AuthManager|null} */
@@ -65,11 +71,14 @@ export class CollectionAuthDialog extends BaseModal {
             inheritOption.textContent = 'Inherit from Collection';
             typeSelect.insertBefore(inheritOption, typeSelect.firstChild);
         }
+        const variableContext = this.createVariableContext?.(collection.id) ?? null;
+        variableContext?.refresh().then(refreshAll).catch(() => {});
         this.dialogAuth = new AuthManager({
             typeSelect,
             fieldsContainer,
             idPrefix: 'colauth-',
             collectionId: collection.id,
+            variableContext,
             inheritSummary: 'Falls back to the collection\'s auth configuration.'
         });
 

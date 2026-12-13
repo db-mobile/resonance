@@ -9,6 +9,7 @@ import { normalizeKeyValueRows } from '../utils/keyValueRows.js';
 import { buildEndpointUrl } from '../collections/endpointUrl.js';
 import { normalizeMqttData } from '../mqtt/mqttFields.js';
 import { normalizeWebSocketData } from '../websocket/websocketFields.js';
+import { reportActionFailure } from '../core/errorReporting.js';
 
 /**
  * @param {Object} headers
@@ -70,7 +71,8 @@ export class WorkspaceTabEndpointLoaderService {
             }
 
             await this.loadScriptsForEndpoint(endpoint);
-        } catch {
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to load a request into the tab', error);
         }
     }
 
@@ -88,7 +90,8 @@ export class WorkspaceTabEndpointLoaderService {
             if (tab) {
                 await this.activateLoadedTab(tab, targetTabId, tabUpdate.name);
             }
-        } catch {
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to load a history entry into the tab', error);
         }
     }
 

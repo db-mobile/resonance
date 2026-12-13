@@ -9,6 +9,7 @@ import { ConfirmDialog } from './ConfirmDialog.js';
 import { toast } from './Toast.js';
 import { updateSetting } from '../state/settingsCache.js';
 import { translate } from '../utils/translate.js';
+import { logger } from '../core/logger.js';
 
 const TEMPLATE_PATH = './src/templates/settings/settingsModal.html';
 
@@ -31,6 +32,7 @@ export class SettingsModal extends BaseModal {
      * @param {Object|null} [deps.certificateController]
      * @param {Object|null} [deps.layoutManager]
      * @param {Object|null} [deps.backendAPI]
+     * @param {{show: function(): Promise<void>}|null} [deps.diagnosticsDialog]
      */
     constructor({
         themeManager,
@@ -40,10 +42,12 @@ export class SettingsModal extends BaseModal {
         proxyController = null,
         certificateController = null,
         layoutManager = null,
-        backendAPI = null
+        backendAPI = null,
+        diagnosticsDialog = null
     } = {}) {
         super();
         this.backendAPI = backendAPI;
+        this.diagnosticsDialog = diagnosticsDialog;
         this.themeManager = themeManager;
         this.layoutManager = layoutManager;
         this.i18nManager = i18nManager;
@@ -95,7 +99,9 @@ export class SettingsModal extends BaseModal {
             currentFollowRedirects = settings.followRedirects !== false;
             currentHistoryLimit = settings.historyLimit || 100;
             currentCheckUpdatesOnLaunch = settings.checkUpdatesOnLaunch === true;
-        } catch {}
+        } catch (error) {
+            logger.scope('settings').warn('Failed to load settings', error);
+        }
 
         const proxySection = this.proxyController ? await this.createProxySectionDOM() : null;
         const certsSection = this.certificateController ? await this.createCertsSectionDOM() : null;
@@ -332,7 +338,9 @@ export class SettingsModal extends BaseModal {
         let items = [];
         try {
             items = await this.certificateController.getItems();
-        } catch {}
+        } catch (error) {
+            logger.scope('settings').warn('Failed to load certificates', error);
+        }
 
         items.forEach(item => this._certsListEl.appendChild(this._renderCertEntry(item)));
         this._updateCertsEmpty(section);
@@ -387,7 +395,9 @@ export class SettingsModal extends BaseModal {
                         this._validateRow(row);
                         this._saveCerts();
                     }
-                } catch {}
+                } catch (error) {
+                    logger.scope('settings').warn('Certificate file picker failed', error);
+                }
             });
         });
 
@@ -601,6 +611,46 @@ export class SettingsModal extends BaseModal {
         }
 
         this._attachUpdateChecker(dialog, checkUpdatesOnLaunchCheckbox);
+        this._attachDiagnostics(dialog);
+        this._attachAppData(dialog);
+    }
+
+    /**
+     * @param {HTMLElement} dialog
+     * @returns {void}
+     */
+    _attachDiagnostics(dialog) {
+        const button = dialog.querySelector('#open-diagnostics-btn');
+        if (!button) {
+            return;
+        }
+        if (!this.diagnosticsDialog) {
+            button.closest('.row').hidden = true;
+            return;
+        }
+        button.addEventListener('click', () => this.diagnosticsDialog.show());
+    }
+
+    /**
+     * @param {HTMLElement} dialog
+     * @returns {void}
+     */
+    _attachAppData(dialog) {
+        const button = dialog.querySelector('#open-app-data-btn');
+        if (!button) {
+            return;
+        }
+        if (!this.backendAPI?.diagnostics?.openDataDir) {
+            button.closest('.row').hidden = true;
+            return;
+        }
+        button.addEventListener('click', async () => {
+            try {
+                await this.backendAPI.diagnostics.openDataDir();
+            } catch (error) {
+                toast.error(translate('settings.app_data_open_failed', 'Could not open the data folder: {{error}}', { error: formatUpdateError(error) }));
+            }
+        });
     }
 
     /**
@@ -705,7 +755,9 @@ export class SettingsModal extends BaseModal {
             messageContent.appendChild(messageTitle);
             messageRow.appendChild(messageContent);
             versionRow.parentElement.insertBefore(messageRow, versionRow);
-        } catch {}
+        } catch (error) {
+            logger.scope('settings').warn('Failed to read install info', error);
+        }
     }
 
     attachProxyEventListeners(dialog) {

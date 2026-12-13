@@ -135,7 +135,7 @@ describe('VariableService', () => {
 
             await service.cleanupCollectionVariables('collection-1');
 
-            expect(consoleSpy).toHaveBeenCalledWith('Error cleaning up collection variables:', expect.any(Error));
+            expect(consoleSpy).toHaveBeenCalledWith('[variables] Failed to clean up collection variables', expect.any(Error));
             consoleSpy.mockRestore();
         });
     });

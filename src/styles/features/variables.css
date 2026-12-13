@@ -118,6 +118,7 @@
 .variable-autocomplete {
   position: fixed;
   min-width: 0;
+  z-index: calc(var(--z-dialog) + 1);
 }
 
 .variable-autocomplete-name {
@@ -197,7 +198,7 @@
 
 .var-tooltip-floating {
   position: fixed;
-  z-index: var(--z-popover);
+  z-index: calc(var(--z-dialog) + 1);
   background-color: var(--popover-bg-color);
   color: var(--popover-fg-color);
   border-radius: var(--radius-small);

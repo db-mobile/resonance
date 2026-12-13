@@ -1,6 +1,7 @@
 import { STREAM_STATE_EVENT, listLiveConnections } from '../streaming/streamState.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { ContextMenu } from './ContextMenu.js';
+import { logger } from '../core/logger.js';
 
 export class StatusBar {
     /**
@@ -69,7 +70,9 @@ export class StatusBar {
             if (version && this._versionEl) {
                 this._versionEl.textContent = `v${version}`;
             }
-        } catch (_e) { }
+        } catch (error) {
+            logger.scope('statusBar').warn('Failed to load the app version', error);
+        }
     }
 
     async _loadHttpVersion() {
@@ -97,7 +100,9 @@ export class StatusBar {
         if (!this._proxyService) { return; }
         try {
             this._renderProxy(await this._proxyService.getSettings());
-        } catch (_e) { }
+        } catch (error) {
+            logger.scope('statusBar').warn('Failed to load proxy settings', error);
+        }
     }
 
     async _loadKeychain() {
@@ -109,7 +114,9 @@ export class StatusBar {
                 usingKeychain ? null : translate('status_bar.keychain_unavailable', 'Secrets unencrypted'),
                 translate('status_bar.keychain_hint', 'No OS keychain available. Secrets are stored locally without encryption at rest.')
             );
-        } catch (_e) { }
+        } catch (error) {
+            logger.scope('statusBar').warn('Failed to read the keychain state', error);
+        }
     }
 
     /** @param {{running?: boolean, port?: number|null}|null} status */

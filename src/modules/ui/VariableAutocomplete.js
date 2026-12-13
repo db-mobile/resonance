@@ -4,7 +4,7 @@
  */
 
 import { pushEscapeHandler } from './modalEscape.js';
-import { isDecorated } from './inputDecorator.js';
+import { getDecoration, isDecorated } from './inputDecorator.js';
 import { describeScope, describeValue, scopeBadgeClass } from './variableLabels.js';
 import { filterEntries } from '../variables/variableTokens.js';
 
@@ -101,7 +101,8 @@ export class VariableAutocomplete {
             }
             return;
         }
-        const entries = filterEntries(this.getContext()?.list?.() ?? [], match.query);
+        const context = getDecoration(input)?.context ?? this.getContext();
+        const entries = filterEntries(context?.list?.() ?? [], match.query);
         if (entries.length === 0) {
             this._close();
             return;

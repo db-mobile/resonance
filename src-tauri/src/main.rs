@@ -20,6 +20,10 @@ use commands::{
         collections_get_path, collections_git_branches, collections_git_status, collections_list,
         collections_load_errors, collections_open_existing, collections_pick_directory,
     },
+    diagnostics::{
+        MigrationIssues, diagnostics_open_data_dir, diagnostics_open_log_dir, diagnostics_report,
+        log_write,
+    },
     graphql_subscription::{
         GraphqlSubscriptionState, graphql_subscription_close, graphql_subscription_send,
     },
@@ -59,6 +63,8 @@ use commands::{
 };
 
 fn main() {
+    commands::diagnostics::install_panic_hook();
+
     // Install ring as the process-wide rustls provider before anything builds
     // a TLS client (rumqttc's TLS config, tauri-plugin-updater's reqwest, and
     // the app's own reqwest clients all resolve the process default).
@@ -100,24 +106,35 @@ fn main() {
         })
         .setup(|app| {
             use tauri::Manager;
+            commands::diagnostics::init_logging(app.handle());
             #[cfg(target_os = "linux")]
             if let Err(error) = window_state::restore_main_window(app) {
                 tracing::warn!(%error, "Failed to restore main window state");
             }
-            if let Ok(dir) = app.path().app_data_dir() {
-                let _ = std::fs::create_dir_all(&dir);
-                commands::fs_secure::restrict_dir(&dir);
+            let mut migration_issues = Vec::new();
+            match app.path().app_data_dir() {
+                Ok(dir) => {
+                    if let Err(error) = std::fs::create_dir_all(&dir) {
+                        tracing::error!(%error, "Failed to create the app data directory");
+                    }
+                    commands::fs_secure::restrict_dir(&dir);
 
-                // Data migrations run before anything reads the store: the
-                // webview loads theme, tabs and collections during boot.
-                for issue in commands::data_migrations::run(&dir) {
-                    eprintln!("data migration issue: {:?}", issue);
+                    // Data migrations run before anything reads the store: the
+                    // webview loads theme, tabs and collections during boot.
+                    migration_issues = commands::data_migrations::run(&dir);
+                    for issue in &migration_issues {
+                        tracing::error!(?issue, "Data migration issue");
+                    }
+
+                    for file in commands::store_files::ALL_STORES {
+                        commands::fs_secure::restrict_file(&dir.join(file));
+                    }
                 }
-
-                for file in commands::store_files::ALL_STORES {
-                    commands::fs_secure::restrict_file(&dir.join(file));
+                Err(error) => {
+                    tracing::error!(%error, "Failed to resolve the app data directory");
                 }
             }
+            app.manage(MigrationIssues(migration_issues));
             commands::proxy::hydrate_from_store(app.handle());
             Ok(())
         })
@@ -209,6 +226,11 @@ fn main() {
             oauth2_get_pkce_verifier,
             oauth2_build_authorization_url,
             oauth2_get_token,
+            // Diagnostics
+            log_write,
+            diagnostics_report,
+            diagnostics_open_log_dir,
+            diagnostics_open_data_dir,
             // Updater
             updater_check,
             updater_download_and_install,

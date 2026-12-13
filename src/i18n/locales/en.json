@@ -345,7 +345,7 @@
     "proxy_bypass": "Bypass List",
     "proxy_test": "Test Connection",
     "save": "Save",
-    "tab_updates": "Updates",
+    "tab_about": "About",
     "check_updates_on_launch": "Check for updates on launch",
     "check_updates_on_launch_description": "Automatically check for new versions when the application starts.",
     "manual_update": "Manual Update",
@@ -365,7 +365,14 @@
     "certs_save_failed": "Failed to save certificates: {{error}}",
     "certs_remove_title": "Remove Certificate",
     "certs_remove_confirm": "Remove the certificate for \"{{host}}\"?",
-    "save_failed": "Failed to save setting: {{error}}"
+    "save_failed": "Failed to save setting: {{error}}",
+    "diagnostics": "Diagnostics",
+    "diagnostics_description": "Review a report to attach to a bug report, or open the log folder.",
+    "diagnostics_open": "Open…",
+    "app_data": "Application Data",
+    "app_data_description": "Open the folder where Resonance keeps its settings, history and other data.",
+    "app_data_open": "Open Folder",
+    "app_data_open_failed": "Could not open the data folder: {{error}}"
   },
   "theme": {
     "light": "Light",
@@ -780,5 +787,22 @@
     "deleted": "Example deleted",
     "preview_binary": "Binary body ({{bytes}} bytes, base64)",
     "load_failed": "Failed to load examples: {{message}}"
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "intro": "This report contains app and system details and recent log entries. Review it before sharing.",
+    "copy": "Copy report",
+    "copied": "Report copied",
+    "copy_failed": "Failed to copy to clipboard",
+    "open_log_folder": "Open log folder",
+    "open_failed": "Could not open the log folder: {{error}}",
+    "loading": "Collecting…",
+    "load_failed": "Could not build the report: {{error}}"
+  },
+  "errors": {
+    "save_failed": "Could not save your changes. Details were written to the log.",
+    "action_failed": "That action failed. Details were written to the log.",
+    "feature_init_failed": "Part of the app failed to start. Details were written to the log.",
+    "tabs_load_failed": "Your open tabs could not be loaded. Tab changes are not saved until loading works again."
   }
 }

@@ -4,6 +4,7 @@ pub mod cancel_registry;
 pub mod certificates;
 pub mod collections;
 pub mod data_migrations;
+pub mod diagnostics;
 pub mod execution;
 pub mod fs_secure;
 pub mod graphql_subscription;

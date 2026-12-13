@@ -10,6 +10,7 @@ import { translate, translateCount, translateUI } from '../utils/translate.js';
 import { fileNameFromPath } from '../utils/fileName.js';
 import { getProtocol } from '../protocols/protocolRegistry.js';
 import { normalizeTags } from '../utils/requestTags.js';
+import { logger } from '../core/logger.js';
 
 const MAX_VISIBLE_TAGS = 2;
 
@@ -709,7 +710,9 @@ export class CollectionRenderer {
         try {
             const currentState = this.getExpansionState();
             await this.expansionStore.save(currentState);
-        } catch {}
+        } catch (error) {
+            logger.scope('collections').warn('Failed to save the tree expansion state', error);
+        }
     }
 
     /** @returns {Promise<void>} */
@@ -721,7 +724,9 @@ export class CollectionRenderer {
         try {
             const savedState = await this.expansionStore.load();
             this.restoreExpansionState(savedState);
-        } catch {}
+        } catch (error) {
+            logger.scope('collections').warn('Failed to restore the tree expansion state', error);
+        }
     }
 
     /**
