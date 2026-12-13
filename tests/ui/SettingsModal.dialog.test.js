@@ -153,6 +153,30 @@ describe('SettingsModal dialog behaviour', () => {
         expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('denied'));
     });
 
+    test('the application data button opens the data folder and reports a failure', async () => {
+        const openDataDir = jest.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce('no file manager');
+        window.backendAPI.diagnostics = { openDataDir };
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
+        await modal.show();
+
+        const button = document.querySelector('#open-app-data-btn');
+        button.click();
+        await flush();
+        expect(openDataDir).toHaveBeenCalledTimes(1);
+        expect(toast.error).not.toHaveBeenCalled();
+
+        button.click();
+        await flush();
+        expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('no file manager'));
+    });
+
+    test('the application data row is hidden without a backend to open it', async () => {
+        modal = new SettingsModal({ themeManager, backendAPI: window.backendAPI });
+        await modal.show();
+
+        expect(document.querySelector('#open-app-data-btn').closest('.row').hidden).toBe(true);
+    });
+
     describe('certificates', () => {
         let certificateController;
 

@@ -345,7 +345,7 @@
     "proxy_bypass": "Liste de Contournement",
     "proxy_test": "Tester la Connexion",
     "save": "Enregistrer",
-    "tab_updates": "Mises à jour",
+    "tab_about": "À propos",
     "check_updates_on_launch": "Vérifier les mises à jour au démarrage",
     "check_updates_on_launch_description": "Rechercher automatiquement les nouvelles versions au démarrage de l'application.",
     "manual_update": "Mise à jour manuelle",
@@ -368,7 +368,11 @@
     "save_failed": "Impossible d'enregistrer le paramètre : {{error}}",
     "diagnostics": "Diagnostic",
     "diagnostics_description": "Consultez un rapport à joindre à un signalement de bogue ou ouvrez le dossier des journaux.",
-    "diagnostics_open": "Ouvrir…"
+    "diagnostics_open": "Ouvrir…",
+    "app_data": "Données de l'application",
+    "app_data_description": "Ouvrez le dossier où Resonance conserve ses paramètres, son historique et ses autres données.",
+    "app_data_open": "Ouvrir le dossier",
+    "app_data_open_failed": "Impossible d'ouvrir le dossier de données : {{error}}"
   },
   "theme": {
     "light": "Clair",

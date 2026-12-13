@@ -612,6 +612,7 @@ export class SettingsModal extends BaseModal {
 
         this._attachUpdateChecker(dialog, checkUpdatesOnLaunchCheckbox);
         this._attachDiagnostics(dialog);
+        this._attachAppData(dialog);
     }
 
     /**
@@ -628,6 +629,28 @@ export class SettingsModal extends BaseModal {
             return;
         }
         button.addEventListener('click', () => this.diagnosticsDialog.show());
+    }
+
+    /**
+     * @param {HTMLElement} dialog
+     * @returns {void}
+     */
+    _attachAppData(dialog) {
+        const button = dialog.querySelector('#open-app-data-btn');
+        if (!button) {
+            return;
+        }
+        if (!this.backendAPI?.diagnostics?.openDataDir) {
+            button.closest('.row').hidden = true;
+            return;
+        }
+        button.addEventListener('click', async () => {
+            try {
+                await this.backendAPI.diagnostics.openDataDir();
+            } catch (error) {
+                toast.error(translate('settings.app_data_open_failed', 'Could not open the data folder: {{error}}', { error: formatUpdateError(error) }));
+            }
+        });
     }
 
     /**

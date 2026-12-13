@@ -38,8 +38,12 @@
   gap: var(--space-3);
 }
 
+.settings-tab-content .list-group-title {
+  margin-bottom: calc(var(--space-2) - var(--space-5));
+}
+
 .settings-tab-content .boxed-list + .list-group-title {
-  margin-top: var(--space-5);
+  margin-top: var(--space-2);
 }
 
 .settings-tab-content .list-group-title:first-child {

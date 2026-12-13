@@ -345,7 +345,7 @@
     "proxy_bypass": "Lista di Esclusione",
     "proxy_test": "Testa Connessione",
     "save": "Salva",
-    "tab_updates": "Aggiornamenti",
+    "tab_about": "Informazioni",
     "check_updates_on_launch": "Controlla aggiornamenti all'avvio",
     "check_updates_on_launch_description": "Cerca automaticamente nuove versioni all'avvio dell'applicazione.",
     "manual_update": "Aggiornamento Manuale",
@@ -368,7 +368,11 @@
     "save_failed": "Impossibile salvare l'impostazione: {{error}}",
     "diagnostics": "Diagnostica",
     "diagnostics_description": "Esamina un rapporto da allegare a una segnalazione di bug o apri la cartella dei log.",
-    "diagnostics_open": "Apri…"
+    "diagnostics_open": "Apri…",
+    "app_data": "Dati dell'applicazione",
+    "app_data_description": "Apri la cartella in cui Resonance conserva impostazioni, cronologia e altri dati.",
+    "app_data_open": "Apri cartella",
+    "app_data_open_failed": "Impossibile aprire la cartella dei dati: {{error}}"
   },
   "theme": {
     "light": "Chiaro",

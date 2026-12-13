@@ -370,8 +370,22 @@ pub fn diagnostics_open_log_dir(app: AppHandle) -> Result<(), String> {
         .path()
         .app_log_dir()
         .map_err(|error| error.to_string())?;
-    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
-    open::that_detached(&dir).map_err(|error| error.to_string())
+    open_dir(&dir)
+}
+
+/// Opens the application data directory in the platform file manager.
+#[tauri::command]
+pub fn diagnostics_open_data_dir(app: AppHandle) -> Result<(), String> {
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?;
+    open_dir(&dir)
+}
+
+fn open_dir(dir: &Path) -> Result<(), String> {
+    fs::create_dir_all(dir).map_err(|error| error.to_string())?;
+    open::that_detached(dir).map_err(|error| error.to_string())
 }
 
 #[cfg(test)]

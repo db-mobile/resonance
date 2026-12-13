@@ -43,7 +43,8 @@ if (isTauri) {
         },
         diagnostics: {
             report: () => invoke('diagnostics_report'),
-            openLogDir: () => invoke('diagnostics_open_log_dir')
+            openLogDir: () => invoke('diagnostics_open_log_dir'),
+            openDataDir: () => invoke('diagnostics_open_data_dir')
         },
         app: {
             getVersion: () => invoke('app_get_version'),

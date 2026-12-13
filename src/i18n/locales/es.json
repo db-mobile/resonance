@@ -345,7 +345,7 @@
     "proxy_bypass": "Lista de Omisión",
     "proxy_test": "Probar Conexión",
     "save": "Guardar",
-    "tab_updates": "Actualizaciones",
+    "tab_about": "Acerca de",
     "check_updates_on_launch": "Buscar actualizaciones al iniciar",
     "check_updates_on_launch_description": "Buscar automáticamente nuevas versiones cuando se inicia la aplicación.",
     "manual_update": "Actualización Manual",
@@ -368,7 +368,11 @@
     "save_failed": "No se pudo guardar el ajuste: {{error}}",
     "diagnostics": "Diagnóstico",
     "diagnostics_description": "Revisa un informe para adjuntarlo a un reporte de error o abre la carpeta de registros.",
-    "diagnostics_open": "Abrir…"
+    "diagnostics_open": "Abrir…",
+    "app_data": "Datos de la aplicación",
+    "app_data_description": "Abre la carpeta donde Resonance guarda sus ajustes, el historial y otros datos.",
+    "app_data_open": "Abrir carpeta",
+    "app_data_open_failed": "No se pudo abrir la carpeta de datos: {{error}}"
   },
   "theme": {
     "light": "Claro",

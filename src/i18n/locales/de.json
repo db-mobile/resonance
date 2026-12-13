@@ -345,7 +345,7 @@
     "proxy_bypass": "Umgehungsliste",
     "proxy_test": "Verbindung testen",
     "save": "Speichern",
-    "tab_updates": "Updates",
+    "tab_about": "Info",
     "check_updates_on_launch": "Beim Start nach Updates suchen",
     "check_updates_on_launch_description": "Automatisch nach neuen Versionen suchen, wenn die Anwendung startet.",
     "manual_update": "Manuelles Update",
@@ -368,7 +368,11 @@
     "save_failed": "Einstellung konnte nicht gespeichert werden: {{error}}",
     "diagnostics": "Diagnose",
     "diagnostics_description": "Einen Bericht für eine Fehlermeldung prüfen oder den Protokollordner öffnen.",
-    "diagnostics_open": "Öffnen…"
+    "diagnostics_open": "Öffnen…",
+    "app_data": "Anwendungsdaten",
+    "app_data_description": "Den Ordner öffnen, in dem Resonance Einstellungen, Verlauf und weitere Daten speichert.",
+    "app_data_open": "Ordner öffnen",
+    "app_data_open_failed": "Der Datenordner konnte nicht geöffnet werden: {{error}}"
   },
   "theme": {
     "light": "Hell",

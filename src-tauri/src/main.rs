@@ -20,7 +20,10 @@ use commands::{
         collections_get_path, collections_git_branches, collections_git_status, collections_list,
         collections_load_errors, collections_open_existing, collections_pick_directory,
     },
-    diagnostics::{MigrationIssues, diagnostics_open_log_dir, diagnostics_report, log_write},
+    diagnostics::{
+        MigrationIssues, diagnostics_open_data_dir, diagnostics_open_log_dir, diagnostics_report,
+        log_write,
+    },
     graphql_subscription::{
         GraphqlSubscriptionState, graphql_subscription_close, graphql_subscription_send,
     },
@@ -227,6 +230,7 @@ fn main() {
             log_write,
             diagnostics_report,
             diagnostics_open_log_dir,
+            diagnostics_open_data_dir,
             // Updater
             updater_check,
             updater_download_and_install,

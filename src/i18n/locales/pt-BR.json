@@ -345,7 +345,7 @@
     "proxy_bypass": "Lista de Bypass",
     "proxy_test": "Testar Conexão",
     "save": "Salvar",
-    "tab_updates": "Atualizações",
+    "tab_about": "Sobre",
     "check_updates_on_launch": "Verificar atualizações ao iniciar",
     "check_updates_on_launch_description": "Verificar automaticamente novas versões quando o aplicativo iniciar.",
     "manual_update": "Atualização Manual",
@@ -368,7 +368,11 @@
     "save_failed": "Falha ao salvar a configuração: {{error}}",
     "diagnostics": "Diagnóstico",
     "diagnostics_description": "Revise um relatório para anexar a um relato de bug ou abra a pasta de logs.",
-    "diagnostics_open": "Abrir…"
+    "diagnostics_open": "Abrir…",
+    "app_data": "Dados do aplicativo",
+    "app_data_description": "Abra a pasta onde o Resonance guarda suas configurações, o histórico e outros dados.",
+    "app_data_open": "Abrir pasta",
+    "app_data_open_failed": "Não foi possível abrir a pasta de dados: {{error}}"
   },
   "theme": {
     "light": "Claro",

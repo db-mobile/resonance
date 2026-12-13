@@ -345,7 +345,7 @@
     "proxy_bypass": "Bypass List",
     "proxy_test": "Test Connection",
     "save": "Save",
-    "tab_updates": "Updates",
+    "tab_about": "About",
     "check_updates_on_launch": "Check for updates on launch",
     "check_updates_on_launch_description": "Automatically check for new versions when the application starts.",
     "manual_update": "Manual Update",
@@ -368,7 +368,11 @@
     "save_failed": "Failed to save setting: {{error}}",
     "diagnostics": "Diagnostics",
     "diagnostics_description": "Review a report to attach to a bug report, or open the log folder.",
-    "diagnostics_open": "Open…"
+    "diagnostics_open": "Open…",
+    "app_data": "Application Data",
+    "app_data_description": "Open the folder where Resonance keeps its settings, history and other data.",
+    "app_data_open": "Open Folder",
+    "app_data_open_failed": "Could not open the data folder: {{error}}"
   },
   "theme": {
     "light": "Light",
