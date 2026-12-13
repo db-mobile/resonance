@@ -251,7 +251,7 @@ export class WorkspaceTabRepository {
         }
         this._loadFailed = false;
 
-        if (!data || !Array.isArray(data)) {
+        if (!Array.isArray(data) || data.length === 0) {
             const defaultTabs = [this._createDefaultTab()];
             await this.saveTabs(defaultTabs).catch(() => { });
             return [...defaultTabs];
@@ -457,7 +457,8 @@ export class WorkspaceTabRepository {
         const tabs = await this.getTabs();
         const tabMap = new Map(tabs.map(t => [t.id, t]));
         const reordered = orderedTabIds.map(id => tabMap.get(id)).filter(Boolean);
-        await this.saveTabs(reordered);
+        const placed = new Set(reordered.map(t => t.id));
+        await this.saveTabs([...reordered, ...tabs.filter(t => !placed.has(t.id))]);
     }
 
     /** @returns {Object} */
