@@ -4803,7 +4803,7 @@ dependencies = [
 
 [[package]]
 name = "resonance"
-version = "3.6.6"
+version = "3.6.7"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -4862,7 +4862,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-cli"
-version = "3.6.6"
+version = "3.6.7"
 dependencies = [
  "axum",
  "clap",
@@ -4877,7 +4877,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-collections"
-version = "3.6.6"
+version = "3.6.7"
 dependencies = [
  "resonance-core",
  "serde",
@@ -4891,7 +4891,7 @@ dependencies = [
 
 [[package]]
 name = "resonance-core"
-version = "3.6.6"
+version = "3.6.7"
 dependencies = [
  "axum",
  "base64 0.23.1",

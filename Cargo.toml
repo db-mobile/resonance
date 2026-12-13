@@ -16,7 +16,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "3.6.6"
+version = "3.6.7"
 edition = "2024"
 license = "MIT"
 authors = ["Dennis Blümer <dennis.bluemer@ducart.de>"]
