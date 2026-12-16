@@ -73,6 +73,7 @@ if (isTauri) {
         websocket: {
             connect: (request) => invoke('websocket_connect', { request }),
             send: (request) => invoke('websocket_send', { request }),
+            emit: (request) => invoke('websocket_emit', { request }),
             close: (tabId, connectionId) => invoke('websocket_close', { tabId, connectionId })
         },
         graphqlSubscription: {

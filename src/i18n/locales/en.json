@@ -691,7 +691,22 @@
     "no_messages": "No saved messages yet. Compose one in the Body tab and save it here.",
     "load": "Load",
     "send": "Send",
-    "delete": "Delete"
+    "delete": "Delete",
+    "transport_label": "Protocol",
+    "transport_aria": "WebSocket protocol",
+    "transport_raw": "Raw WebSocket",
+    "transport_socketio": "Socket.IO",
+    "socketio_auth_label": "Auth (JSON)",
+    "socketio_auth_aria": "Socket.IO auth payload",
+    "socketio_hint": "The URL path is the namespace. Auth is sent when joining it and read by the server as socket.handshake.auth. Variables are resolved.",
+    "socketio_event_placeholder": "event",
+    "socketio_event_aria": "Socket.IO event name",
+    "socketio_ack_label": "Ack",
+    "socketio_ack_title": "Ask the server to acknowledge this event",
+    "socketio_ack_aria": "Request acknowledgement",
+    "socketio_args_invalid": "The body must be valid JSON to emit it as event arguments: {{error}}",
+    "socketio_auth_invalid": "Socket.IO auth must be valid JSON: {{error}}",
+    "socketio_event_required": "Enter an event name to emit"
   },
   "folder": {
     "new_title": "New Folder",

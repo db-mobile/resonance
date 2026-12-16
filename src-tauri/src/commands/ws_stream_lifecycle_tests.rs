@@ -100,6 +100,7 @@ fn request(url: &str, id: &str, timeout_ms: Option<u64>) -> WsConnectRequest {
             message: None,
             verify_ssl: None,
             client_cert: None,
+            socketio: None,
         },
         connection_id: id.into(),
         connect_timeout_ms: timeout_ms,
@@ -624,4 +625,244 @@ fn omitted_timeout_defaults_to_thirty_seconds_and_null_disables_it() {
         "connectTimeoutMs": null, "tabId": "tab-1", "connectionId": "one", "url": "ws://localhost/socket"
     })).unwrap();
     assert_eq!(request.connect_timeout_ms, None);
+}
+
+fn socketio_request(url: &str, id: &str, auth: Option<Value>) -> WsConnectRequest {
+    let mut request = request(url.trim_end_matches("/socket"), id, Some(2_000));
+    request.options.socketio = Some(SocketIoOptions { auth });
+    request
+}
+
+type ServerSocket = tokio_tungstenite::WebSocketStream<TcpStream>;
+
+/// Accepts one socket as a Socket.IO server would: records the request URI and sends the engine open packet.
+async fn accept_engine(
+    listener: &TcpListener,
+    heartbeat_ms: (u64, u64),
+    uri: mpsc::UnboundedSender<String>,
+) -> ServerSocket {
+    use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
+    let (tcp, _) = listener.accept().await.unwrap();
+    #[allow(clippy::result_large_err)]
+    let callback = move |request: &Request, response: Response| {
+        let _ = uri.send(request.uri().to_string());
+        Ok(response)
+    };
+    let mut socket = tokio_tungstenite::accept_hdr_async(tcp, callback)
+        .await
+        .unwrap();
+    let open = format!(
+        r#"0{{"sid":"engine-sid","upgrades":[],"pingInterval":{},"pingTimeout":{},"maxPayload":1000000}}"#,
+        heartbeat_ms.0, heartbeat_ms.1
+    );
+    socket.send(Message::text(open)).await.unwrap();
+    socket
+}
+
+async fn next_text(socket: &mut ServerSocket) -> String {
+    loop {
+        match timeout(Duration::from_secs(5), socket.next())
+            .await
+            .expect("expected a frame from the client")
+        {
+            Some(Ok(Message::Text(text))) => return text.to_string(),
+            Some(Ok(_)) => continue,
+            other => panic!("expected a text frame, got {other:?}"),
+        }
+    }
+}
+
+async fn drain_until_close(mut socket: ServerSocket) {
+    while let Some(Ok(message)) = socket.next().await {
+        if message.is_close() {
+            let _ = socket.flush().await;
+            break;
+        }
+    }
+}
+
+#[tokio::test]
+async fn socketio_joins_the_namespace_answers_pings_and_round_trips_events_and_acks() {
+    let (listener, _) = listener().await;
+    let addr = listener.local_addr().unwrap();
+    let (uri_tx, mut uri) = mpsc::unbounded_channel();
+    let (seen_tx, mut seen) = mpsc::unbounded_channel::<String>();
+    let server = tokio::spawn(async move {
+        let mut socket = accept_engine(&listener, (25_000, 20_000), uri_tx).await;
+        let connect = next_text(&mut socket).await;
+        let _ = seen_tx.send(connect);
+        socket
+            .send(Message::text(r#"40/admin,{"sid":"ns-sid"}"#))
+            .await
+            .unwrap();
+        socket.send(Message::text("2")).await.unwrap();
+        let _ = seen_tx.send(next_text(&mut socket).await);
+        socket
+            .send(Message::text(r#"42/other,["elsewhere"]"#))
+            .await
+            .unwrap();
+        socket
+            .send(Message::text(r#"42/admin,["news",{"a":1}]"#))
+            .await
+            .unwrap();
+        let emitted = next_text(&mut socket).await;
+        let _ = seen_tx.send(emitted);
+        socket
+            .send(Message::text(r#"43/admin,0["hi back"]"#))
+            .await
+            .unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    client
+        .connect(socketio_request(
+            &format!("ws://{addr}/admin?token=x"),
+            "sio",
+            Some(serde_json::json!({ "token": "t" })),
+        ))
+        .await;
+    let open = client.expect_event("open", "sio").await;
+    assert_eq!(open["sessionId"], "ns-sid");
+    assert_eq!(
+        uri.recv().await.unwrap(),
+        "/socket.io/?token=x&EIO=4&transport=websocket"
+    );
+    assert_eq!(seen.recv().await.unwrap(), r#"40/admin,{"token":"t"}"#);
+    assert_eq!(seen.recv().await.unwrap(), "3");
+
+    let event = client.expect_event("message", "sio").await;
+    assert_eq!(event["event"], "news");
+    assert_eq!(event["message"], r#"[{"a":1}]"#);
+    assert!(event.get("ackId").is_none());
+
+    assert_eq!(
+        client.send("sio", "raw").await.unwrap_err(),
+        "Use emit on a Socket.IO connection"
+    );
+    let ack = emit(
+        &client.connections,
+        WsEmitRequest {
+            tab_id: "tab-1".into(),
+            connection_id: "sio".into(),
+            event: "echo".into(),
+            args: vec![serde_json::json!("hi")],
+            ack: true,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(ack.ack_id, Some(0));
+    assert_eq!(seen.recv().await.unwrap(), r#"42/admin,0["echo","hi"]"#);
+    let reply = client.expect_event("ack", "sio").await;
+    assert_eq!(reply["ackId"], 0);
+    assert_eq!(reply["message"], r#"["hi back"]"#);
+
+    client.close("sio").await;
+    client.expect_event("close", "sio").await;
+    client.assert_removed().await;
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_refused_socketio_connect_is_a_terminal_error_without_open() {
+    let (listener, url) = listener().await;
+    let (uri_tx, _uri) = mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        let mut socket = accept_engine(&listener, (25_000, 20_000), uri_tx).await;
+        assert_eq!(next_text(&mut socket).await, "40");
+        socket
+            .send(Message::text(r#"44{"message":"Not authorized"}"#))
+            .await
+            .unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    client.connect(socketio_request(&url, "denied", None)).await;
+    let error = client.expect_event("error", "denied").await;
+    assert_eq!(
+        error["message"],
+        "Socket.IO connection refused: Not authorized"
+    );
+    client.assert_removed().await;
+}
+
+#[tokio::test]
+async fn a_silent_socketio_server_fails_the_heartbeat() {
+    let (listener, url) = listener().await;
+    let (uri_tx, _uri) = mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        let mut socket = accept_engine(&listener, (100, 100), uri_tx).await;
+        next_text(&mut socket).await;
+        socket.send(Message::text("40")).await.unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    client.connect(socketio_request(&url, "quiet", None)).await;
+    client.expect_event("open", "quiet").await;
+    let error = client.expect_event("error", "quiet").await;
+    assert_eq!(error["message"], "Socket.IO heartbeat timed out");
+    let close = client.expect_event("close", "quiet").await;
+    assert_eq!(close["reason"], "Socket.IO heartbeat timed out");
+    client.assert_removed().await;
+}
+
+#[tokio::test]
+async fn a_server_side_disconnect_closes_cleanly() {
+    let (listener, url) = listener().await;
+    let (uri_tx, _uri) = mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        let mut socket = accept_engine(&listener, (25_000, 20_000), uri_tx).await;
+        next_text(&mut socket).await;
+        socket.send(Message::text("40")).await.unwrap();
+        socket.send(Message::text("41")).await.unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    client.connect(socketio_request(&url, "kicked", None)).await;
+    client.expect_event("open", "kicked").await;
+    let close = client.expect_event("close", "kicked").await;
+    assert_eq!(close["code"], 1000);
+    assert_eq!(close["reason"], "Socket.IO server ended the session");
+    client.assert_removed().await;
+}
+
+#[tokio::test]
+async fn a_server_without_an_engine_open_stalls_into_the_connect_timeout() {
+    let (listener, url) = listener().await;
+    tokio::spawn(async move {
+        let (tcp, _) = listener.accept().await.unwrap();
+        let socket = tokio_tungstenite::accept_async(tcp).await.unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    let mut request = socketio_request(&url, "stalled", None);
+    request.connect_timeout_ms = Some(300);
+    client.connect(request).await;
+    let error = client.expect_event("error", "stalled").await;
+    assert_eq!(error["message"], "Connection timed out after 300 ms");
+    client.assert_removed().await;
+}
+
+#[tokio::test]
+async fn cancelling_during_the_socketio_handshake_emits_cancelled_without_open() {
+    let (listener, url) = listener().await;
+    tokio::spawn(async move {
+        let (tcp, _) = listener.accept().await.unwrap();
+        let socket = tokio_tungstenite::accept_async(tcp).await.unwrap();
+        drain_until_close(socket).await;
+    });
+
+    let mut client = Client::new();
+    let mut request = socketio_request(&url, "pending", None);
+    request.connect_timeout_ms = None;
+    client.connect(request).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    client.close("pending").await;
+    client.expect_event("cancelled", "pending").await;
+    client.assert_removed().await;
 }

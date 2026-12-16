@@ -9,6 +9,7 @@ import { activateTab, setResponseTabsForProtocol } from '../shell/tabManager.js'
 import { notifyStreamStateChanged } from '../streaming/streamState.js';
 import { createMirroredUrlSection, syncMirroredUrlInput } from '../ui/mirroredUrlSection.js';
 import { logger } from '../core/logger.js';
+import { syncSocketIoControls } from '../websocket/websocketFields.js';
 
 export { RequestMode };
 
@@ -83,6 +84,7 @@ function updateUIForMode(mode) {
         }
     }
     setDisplay(bodyModeContainer, ui.showBodyModeSelector);
+    syncSocketIoControls(mode);
 
     if (ui.workbench === 'off') {
         app.graphqlBodyManager?.setGraphQLModeEnabled(false);

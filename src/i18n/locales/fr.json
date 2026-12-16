@@ -691,7 +691,22 @@
     "no_messages": "Aucun message enregistré. Rédigez-en un dans l'onglet Body et enregistrez-le ici.",
     "load": "Charger",
     "send": "Envoyer",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "transport_label": "Protocole",
+    "transport_aria": "Protocole WebSocket",
+    "transport_raw": "WebSocket brut",
+    "transport_socketio": "Socket.IO",
+    "socketio_auth_label": "Auth (JSON)",
+    "socketio_auth_aria": "Données d'authentification Socket.IO",
+    "socketio_hint": "Le chemin de l'URL est le namespace. L'authentification est envoyée en le rejoignant et lue par le serveur comme socket.handshake.auth. Les variables sont résolues.",
+    "socketio_event_placeholder": "événement",
+    "socketio_event_aria": "Nom de l'événement Socket.IO",
+    "socketio_ack_label": "Ack",
+    "socketio_ack_title": "Demander au serveur d'accuser réception de cet événement",
+    "socketio_ack_aria": "Demander un accusé de réception",
+    "socketio_args_invalid": "Le corps doit être du JSON valide pour être émis comme arguments de l'événement : {{error}}",
+    "socketio_auth_invalid": "L'authentification Socket.IO doit être du JSON valide : {{error}}",
+    "socketio_event_required": "Saisissez un nom d'événement à émettre"
   },
   "folder": {
     "new_title": "Nouveau dossier",

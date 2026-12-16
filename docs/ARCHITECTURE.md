@@ -33,7 +33,7 @@ src/
     ├── graphql/        # Body manager, explorer, introspection, subscriptions (graphql-transport-ws)
     ├── grpc/           # gRPC unary/streaming handlers and history
     ├── mqtt/           # MQTT handler and form fields
-    ├── websocket/      # WebSocket handler, form fields and presets
+    ├── websocket/      # WebSocket and Socket.IO handler, form fields (transport toggle) and presets
     ├── auth/           # AuthManager, auth types, inheritance, secrets, OAuth refresh
     ├── collections/    # Collection tree helpers; endpointSidecars.js is the single writer of a new request's sidecars
     ├── examples/       # Saved response examples
@@ -68,7 +68,9 @@ src-tauri/
         ├── grpc_reflection.rs    # gRPC server reflection (v1/v1alpha negotiation)
         ├── grpc_streaming.rs     # gRPC unary and streaming calls
         ├── grpc_proto.rs         # Proto descriptor handling
-        ├── websocket.rs          # WebSocket connections
+        ├── websocket.rs          # WebSocket commands (connect/send/emit/close)
+        ├── ws_stream.rs          # Shared WebSocket lifecycle for raw sockets, Socket.IO and GraphQL subscriptions
+        ├── socketio.rs           # Engine.IO v4 / Socket.IO framing and handshake
         ├── sse.rs                # Server-Sent Events streaming
         ├── mqtt.rs               # MQTT broker connections
         ├── graphql_subscription.rs  # GraphQL subscriptions (graphql-transport-ws)
@@ -202,6 +204,31 @@ each, handed to every runner tab as `runnerDeps`) and
 `RunnerBookkeeping`, which clears local state when a collection is deleted. The runner tab binds to the
 collection of its first queued request; the palette then offers only that
 collection and the saved-runner dropdown groups runners by collection.
+
+## Streaming connections
+
+WebSocket, SSE, MQTT, gRPC streaming and GraphQL subscriptions do not go through
+`resonance-core`. Each has a command module in `src-tauri/src/commands/` and a JS
+handler built on `streaming/StreamSession`.
+
+Raw WebSocket and GraphQL subscriptions share `ws_stream.rs`: proxy tunnelling, TLS,
+the connect timeout, cancellation and the close handshake live there once. Sessions
+are keyed by tab, and every event carries the connection id, so a late event from a
+replaced connection never reaches the tab. Socket.IO
+is a mode of the same lifecycle rather than a separate protocol. A connect request
+with `socketio` set dials `/socket.io/?EIO=4&transport=websocket` (the URL path is
+the namespace), runs the Engine.IO open and namespace CONNECT exchange inside the
+dial future (so timeout and Cancel cover it), and reports `open` only once the
+namespace has accepted. The pump then decodes frames with `socketio.rs`: pings are
+answered without reaching the renderer, a missed heartbeat closes the connection,
+and events and acknowledgements are emitted as `message`/`ack` events carrying
+`event` and `ackId`. `websocket_emit` encodes outgoing events and allocates ack ids;
+`websocket_send` is refused on a Socket.IO connection so raw frames cannot break the
+framing. The Rust Socket.IO crates are not used because they link OpenSSL.
+
+In the renderer the choice is part of the request's `websocketData`
+(`transport: socketio` plus `socketio: { auth, event, ack }`); both keys are omitted
+for raw WebSocket requests, so their saved files are unchanged.
 
 ## Key Technologies
 

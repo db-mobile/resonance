@@ -2,6 +2,7 @@
 use super::api_request::ClientCertConfig;
 use super::proxy::{ProxySettings, WsProxyAction};
 use super::proxy_tunnel::connect_through_proxy;
+use super::socketio::{self, Inbound, SessionInfo, SocketIoOptions};
 use super::tab_sessions::{CommandAck, Session, TabSessions, require_tab_id};
 use super::tls::{build_ws_connector, ws_uri_is_secure};
 use futures_util::{Sink, SinkExt, Stream, StreamExt};
@@ -46,6 +47,8 @@ pub(crate) struct WsConnection {
     client_cert: Option<ClientCertConfig>,
     open: bool,
     closing: bool,
+    socketio_namespace: Option<String>,
+    next_ack_id: u64,
 }
 impl WsConnection {
     fn begin_close(&mut self) {
@@ -88,6 +91,9 @@ pub struct WsSendRequest {
     pub verify_ssl: Option<bool>,
     #[serde(default)]
     pub client_cert: Option<ClientCertConfig>,
+    /// Speak Socket.IO over this socket instead of passing raw frames through.
+    #[serde(default)]
+    pub socketio: Option<SocketIoOptions>,
 }
 fn default_connect_timeout() -> Option<u64> {
     Some(30_000)
@@ -108,6 +114,24 @@ pub struct WsMessageRequest {
     pub connection_id: String,
     pub message: String,
 }
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WsEmitRequest {
+    pub tab_id: String,
+    pub connection_id: String,
+    pub event: String,
+    #[serde(default)]
+    pub args: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub ack: bool,
+}
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EmitAck {
+    pub success: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ack_id: Option<u64>,
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -126,6 +150,15 @@ struct WsEventPayload {
     /// The sub-protocol the server selected during the handshake.
     #[serde(skip_serializing_if = "Option::is_none")]
     protocol: Option<String>,
+    /// Socket.IO event name of a received event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    event: Option<String>,
+    /// Socket.IO acknowledgement id: the server's request on an event, ours on an `ack`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ack_id: Option<u64>,
+    /// Socket.IO session id of the joined namespace.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session_id: Option<String>,
 }
 impl WsEventPayload {
     fn new(tab_id: &str, url: &str, event_type: &str) -> Self {
@@ -138,6 +171,9 @@ impl WsEventPayload {
             code: None,
             reason: None,
             protocol: None,
+            event: None,
+            ack_id: None,
+            session_id: None,
         }
     }
     fn open(tab_id: &str, url: &str, protocol: Option<String>) -> Self {
@@ -152,6 +188,26 @@ impl WsEventPayload {
         Self {
             message: Some(message),
             ..Self::new(tab_id, url, "message")
+        }
+    }
+    fn socketio_event(
+        tab_id: &str,
+        url: &str,
+        event: String,
+        args: Vec<serde_json::Value>,
+        ack_id: Option<u64>,
+    ) -> Self {
+        Self {
+            event: Some(event),
+            ack_id,
+            ..Self::message(tab_id, url, serde_json::Value::Array(args).to_string())
+        }
+    }
+    fn socketio_ack(tab_id: &str, url: &str, id: u64, args: Vec<serde_json::Value>) -> Self {
+        Self {
+            message: Some(serde_json::Value::Array(args).to_string()),
+            ack_id: Some(id),
+            ..Self::new(tab_id, url, "ack")
         }
     }
     fn error(tab_id: &str, url: &str, message: String) -> Self {
@@ -351,6 +407,13 @@ async fn start<R: Runtime>(
     let headers = request.headers.unwrap_or_default();
     let protocols = request.protocols.unwrap_or_default();
     let verify_ssl = request.verify_ssl != Some(false);
+    let socketio = match request.socketio {
+        Some(options) => {
+            let (engine, namespace) = socketio::engine_url(&request.url)?;
+            Some((engine, namespace, options.auth))
+        }
+        None => None,
+    };
     let context = Lifecycle {
         app,
         channel,
@@ -380,20 +443,37 @@ async fn start<R: Runtime>(
                     client_cert: request.client_cert.clone(),
                     open: false,
                     closing: false,
+                    socketio_namespace: socketio
+                        .as_ref()
+                        .map(|(_, namespace, _)| namespace.clone()),
+                    next_ack_id: 0,
                 },
             },
         );
     }
     tokio::spawn(async move {
-        let dial = establish_connection(
-            channel,
-            request.url,
-            headers,
-            protocols,
-            verify_ssl,
-            request.client_cert,
-            proxy,
-        );
+        let dial_url = socketio
+            .as_ref()
+            .map_or_else(|| request.url.clone(), |(engine, _, _)| engine.clone());
+        let dial = async {
+            let (mut socket, protocol) = establish_connection(
+                channel,
+                dial_url,
+                headers,
+                protocols,
+                verify_ssl,
+                request.client_cert,
+                proxy,
+            )
+            .await?;
+            let session = match &socketio {
+                Some((_, namespace, auth)) => {
+                    Some(socketio::handshake(&mut socket, namespace, auth.as_ref()).await?)
+                }
+                None => None,
+            };
+            Ok::<_, String>((socket, protocol, session))
+        };
         let handshake = async {
             match timeout_ms.filter(|ms| *ms > 0) {
                 Some(ms) => tokio::time::timeout(Duration::from_millis(ms), dial)
@@ -402,7 +482,7 @@ async fn start<R: Runtime>(
                 None => dial.await,
             }
         };
-        let (socket, protocol) = tokio::select! {
+        let (socket, protocol, session) = tokio::select! {
             biased;
             _ = async { let _ = stopped.wait_for(|value| *value).await; } => {
                 context.emit(WsEventPayload::new(&context.tab_id, &context.url, "cancelled"), true).await;
@@ -440,12 +520,22 @@ async fn start<R: Runtime>(
             entry.value.open = true;
             let mut payload = WsEventPayload::open(&context.tab_id, &context.url, protocol);
             payload.connection_id = context.connection_id.clone();
+            payload.session_id = session.as_ref().and_then(|info| info.sid.clone());
             emit_event(&context.app, channel, payload);
         }
         let _ = ready.send(Ok(sender.clone()));
-        pump(context, socket, sender, receiver, stopped).await;
+        let framing = socketio
+            .zip(session)
+            .map(|((_, namespace, _), info)| Framing { namespace, info });
+        pump(context, socket, sender, receiver, stopped, framing).await;
     });
     Ok(ready_rx)
+}
+
+/// Socket.IO state of an open connection: frames are decoded for this namespace.
+struct Framing {
+    namespace: String,
+    info: SessionInfo,
 }
 
 async fn pump<R: Runtime>(
@@ -454,6 +544,7 @@ async fn pump<R: Runtime>(
     sender: mpsc::UnboundedSender<WsCommand>,
     mut receiver: mpsc::UnboundedReceiver<WsCommand>,
     mut stopped: watch::Receiver<bool>,
+    framing: Option<Framing>,
 ) {
     let (mut writer, mut reader) = socket.split();
     let mut write_task = tokio::spawn(async move {
@@ -484,6 +575,12 @@ async fn pump<R: Runtime>(
     let mut failure = None;
     let mut code = 1006;
     let mut reason = "Connection closed without a close frame".to_string();
+    let heartbeat = framing
+        .as_ref()
+        .map_or(CLOSE_TIMEOUT, |framing| framing.info.heartbeat);
+    let pulse = tokio::time::sleep(heartbeat);
+    tokio::pin!(pulse);
+    let mut session_end: Option<&'static str> = None;
     loop {
         tokio::select! {
             biased;
@@ -493,6 +590,11 @@ async fn pump<R: Runtime>(
                 let _ = sender.send(WsCommand::Close);
             }
             _ = &mut deadline, if closing => { failure = Some("Close handshake timed out".to_string()); reason = "Close handshake timed out".into(); break; }
+            _ = &mut pulse, if framing.is_some() && !closing => {
+                failure = Some("Socket.IO heartbeat timed out".to_string());
+                reason = "Socket.IO heartbeat timed out".into();
+                break;
+            }
             result = &mut write_task, if !writer_done => {
                 writer_done = true;
                 if let Err(error) = result.unwrap_or_else(|error| Err(WsError::Io(std::io::Error::other(error.to_string())))) {
@@ -500,7 +602,29 @@ async fn pump<R: Runtime>(
                 }
             }
             message = reader.next() => match message {
-                Some(Ok(Message::Text(text))) => context.emit(WsEventPayload::message(&context.tab_id, &context.url, text.to_string()), false).await,
+                Some(Ok(Message::Text(text))) => match &framing {
+                    None => context.emit(WsEventPayload::message(&context.tab_id, &context.url, text.to_string()), false).await,
+                    Some(framing) => match socketio::decode(&text, &framing.namespace) {
+                        Inbound::Ping => {
+                            pulse.as_mut().reset(tokio::time::Instant::now() + heartbeat);
+                            let _ = sender.send(WsCommand::Send(socketio::PONG.to_string()));
+                        }
+                        Inbound::Event { event, args, ack_id } => context.emit(WsEventPayload::socketio_event(&context.tab_id, &context.url, event, args, ack_id), false).await,
+                        Inbound::Ack { id, args } => context.emit(WsEventPayload::socketio_ack(&context.tab_id, &context.url, id, args), false).await,
+                        Inbound::Binary => context.emit(WsEventPayload::message(&context.tab_id, &context.url, "[Binary Socket.IO packet: attachments are not supported]".to_string()), false).await,
+                        Inbound::Raw(raw) => context.emit(WsEventPayload::message(&context.tab_id, &context.url, raw), false).await,
+                        Inbound::ConnectError(message) => context.error(format!("Socket.IO error: {message}"), false).await,
+                        Inbound::Close | Inbound::Disconnect => {
+                            if !closing {
+                                closing = true;
+                                session_end = Some("Socket.IO server ended the session");
+                                deadline.as_mut().reset(tokio::time::Instant::now() + CLOSE_TIMEOUT);
+                                let _ = sender.send(WsCommand::Close);
+                            }
+                        }
+                        Inbound::Open(_) | Inbound::Connected(_) | Inbound::Ignore => {}
+                    },
+                },
                 Some(Ok(Message::Binary(bytes))) => context.emit(WsEventPayload::message(&context.tab_id, &context.url, format!("[Binary message received: {} bytes]", bytes.len())), false).await,
                 Some(Ok(Message::Close(frame))) => {
                     code = frame.as_ref().map(|f| f.code.into()).unwrap_or(1005);
@@ -514,8 +638,8 @@ async fn pump<R: Runtime>(
                     break;
                 }
                 Some(Ok(_)) => {}
-                Some(Err(error)) => { failure = Some(error.to_string()); break; }
-                None => { failure = Some(reason.clone()); break; }
+                Some(Err(error)) => { if session_end.is_none() { failure = Some(error.to_string()); } break; }
+                None => { if session_end.is_none() { failure = Some(reason.clone()); } break; }
             }
         }
     }
@@ -524,6 +648,11 @@ async fn pump<R: Runtime>(
         let _ = write_task.await;
     }
     drop(reader);
+    if let Some(ended) = session_end {
+        code = 1000;
+        reason = ended.to_string();
+        failure = None;
+    }
     if let Some(error) = failure {
         context.error(error, false).await;
     }
@@ -573,12 +702,58 @@ pub(crate) async fn send_message(
                 && !entry.value.closing
         })
         .ok_or("WebSocket is not connected")?;
+    if entry.value.socketio_namespace.is_some() {
+        return Err("Use emit on a Socket.IO connection".into());
+    }
     entry
         .value
         .sender
         .send(WsCommand::Send(request.message))
         .map_err(|_| "WebSocket is not connected")?;
     Ok(CommandAck::ok())
+}
+
+/// Encodes a Socket.IO event and queues it; with `ack` the server's reply arrives as an `ack` event.
+pub(crate) async fn emit(
+    connections: &WsConnections,
+    request: WsEmitRequest,
+) -> Result<EmitAck, String> {
+    require_tab_id(&request.tab_id)?;
+    if request.event.trim().is_empty() {
+        return Err("Socket.IO event name is required".into());
+    }
+    let mut guard = connections.lock().await;
+    let connection = &mut guard
+        .get_mut(&request.tab_id)
+        .filter(|entry| {
+            entry.value.connection_id.as_deref() == Some(request.connection_id.as_str())
+                && entry.value.open
+                && !entry.value.closing
+        })
+        .ok_or("Socket.IO is not connected")?
+        .value;
+    let namespace = connection
+        .socketio_namespace
+        .clone()
+        .ok_or("This connection is not a Socket.IO connection")?;
+    let ack_id = request.ack.then(|| {
+        let id = connection.next_ack_id;
+        connection.next_ack_id += 1;
+        id
+    });
+    connection
+        .sender
+        .send(WsCommand::Send(socketio::encode_event(
+            &namespace,
+            &request.event,
+            &request.args,
+            ack_id,
+        )))
+        .map_err(|_| "Socket.IO is not connected")?;
+    Ok(EmitAck {
+        success: true,
+        ack_id,
+    })
 }
 
 /// GraphQL keeps its connect-or-reuse-and-send contract.
@@ -847,6 +1022,7 @@ mod tests {
             message: None,
             verify_ssl: None,
             client_cert: None,
+            socketio: None,
         };
         let settle = || tokio::time::sleep(Duration::from_millis(200));
 

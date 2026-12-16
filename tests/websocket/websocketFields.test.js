@@ -120,3 +120,63 @@ describe('WebSocket form read/write', () => {
         expect(() => writeWebSocketForm({ protocols: ['chat'] })).not.toThrow();
     });
 });
+
+describe('Socket.IO fields', () => {
+    test('a raw request keeps its saved shape without Socket.IO keys', () => {
+        expect(normalizeWebSocketData({ transport: 'raw', protocols: 'chat', socketio: { auth: '', event: '', ack: false } }))
+            .toEqual({ protocols: ['chat'], messages: [] });
+    });
+
+    test('Socket.IO transport and settings round-trip and unknown transports fall back to raw', () => {
+        const data = normalizeWebSocketData({
+            transport: 'socketio',
+            socketio: { auth: '{"token":"{{t}}"}', event: ' chat ', ack: true, extra: 1 }
+        });
+
+        expect(data).toEqual({
+            transport: 'socketio',
+            protocols: [],
+            socketio: { auth: '{"token":"{{t}}"}', event: 'chat', ack: true },
+            messages: []
+        });
+        expect(normalizeWebSocketData({ transport: 'mqtt' }).transport).toBeUndefined();
+    });
+
+    test('presets keep a trimmed event and a strict ack flag', () => {
+        const { messages } = normalizeWebSocketData({
+            messages: [
+                { id: 'a', name: 'A', content: '[]', event: ' chat ', ack: 'yes' },
+                { id: 'b', name: 'B', content: '[]', event: '  ', ack: true }
+            ]
+        });
+
+        expect(messages[0]).toEqual({ id: 'a', name: 'A', mode: 'json', content: '[]', event: 'chat', ack: false });
+        expect(messages[1]).toEqual({ id: 'b', name: 'B', mode: 'json', content: '[]' });
+    });
+
+    test('the form writes, shows and reads back the Socket.IO controls', () => {
+        document.body.innerHTML = `
+            <select id="websocket-transport-select"><option value="raw"></option><option value="socketio"></option></select>
+            <div id="websocket-protocols-group"><input id="websocket-protocols-input"></div>
+            <div id="websocket-socketio-fields" hidden><textarea id="websocket-socketio-auth-input"></textarea></div>
+            <div id="websocket-socketio-actions" hidden>
+                <input id="websocket-socketio-event-input"><input type="checkbox" id="websocket-socketio-ack-input">
+            </div>`;
+        app.websocketPresets = null;
+
+        writeWebSocketForm({ transport: 'socketio', socketio: { auth: '{"a":1}', event: 'ping', ack: true } });
+
+        expect(document.getElementById('websocket-protocols-group').hidden).toBe(true);
+        expect(document.getElementById('websocket-socketio-fields').hidden).toBe(false);
+        expect(readWebSocketForm()).toEqual({
+            transport: 'socketio', protocols: [], socketio: { auth: '{"a":1}', event: 'ping', ack: true }, messages: []
+        });
+
+        writeWebSocketForm(null);
+
+        expect(document.getElementById('websocket-protocols-group').hidden).toBe(false);
+        expect(document.getElementById('websocket-socketio-fields').hidden).toBe(true);
+        expect(readWebSocketForm()).toEqual({ protocols: [], messages: [] });
+        document.body.innerHTML = '';
+    });
+});

@@ -691,7 +691,22 @@
     "no_messages": "Noch keine gespeicherten Nachrichten. Eine Nachricht im Tab „Body“ verfassen und hier speichern.",
     "load": "Laden",
     "send": "Senden",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "transport_label": "Protokoll",
+    "transport_aria": "WebSocket-Protokoll",
+    "transport_raw": "Reiner WebSocket",
+    "transport_socketio": "Socket.IO",
+    "socketio_auth_label": "Auth (JSON)",
+    "socketio_auth_aria": "Socket.IO-Auth-Payload",
+    "socketio_hint": "Der URL-Pfad ist der Namespace. Auth wird beim Beitreten gesendet und vom Server als socket.handshake.auth gelesen. Variablen werden aufgelöst.",
+    "socketio_event_placeholder": "Event",
+    "socketio_event_aria": "Socket.IO-Eventname",
+    "socketio_ack_label": "Ack",
+    "socketio_ack_title": "Den Server um Bestätigung dieses Events bitten",
+    "socketio_ack_aria": "Bestätigung anfordern",
+    "socketio_args_invalid": "Der Body muss gültiges JSON sein, um als Event-Argumente gesendet zu werden: {{error}}",
+    "socketio_auth_invalid": "Socket.IO-Auth muss gültiges JSON sein: {{error}}",
+    "socketio_event_required": "Zuerst einen Eventnamen zum Senden eingeben"
   },
   "folder": {
     "new_title": "Neuer Ordner",
