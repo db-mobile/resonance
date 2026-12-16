@@ -113,13 +113,13 @@ describe('WebSocketPresetList', () => {
         expect(deps.notifyChanged).not.toHaveBeenCalled();
     });
 
-    test('Send transmits only the preset content and never touches the composer', () => {
+    test('Send hands over a copy of the preset and never touches the composer', () => {
         const { list, deps } = build();
         list.setMessages([{ id: 'a', name: 'Ping', mode: 'json', content: '{"type":"ping"}' }]);
 
         click('send', 'a');
 
-        expect(deps.sendMessage).toHaveBeenCalledWith('{"type":"ping"}');
+        expect(deps.sendMessage).toHaveBeenCalledWith({ id: 'a', name: 'Ping', mode: 'json', content: '{"type":"ping"}' });
         expect(deps.loadMessage).not.toHaveBeenCalled();
         expect(deps.readComposer).not.toHaveBeenCalled();
     });
@@ -155,5 +155,24 @@ describe('WebSocketPresetList', () => {
         expect(deps.loadMessage).not.toHaveBeenCalled();
         expect(deps.sendMessage).not.toHaveBeenCalled();
         expect(list.getMessages()).toHaveLength(1);
+    });
+
+    test('a Socket.IO composer saves its event and ack, and the badge names the event', async () => {
+        const { list } = build({
+            readComposer: jest.fn(() => ({ mode: 'json', content: '[1]', event: 'chat', ack: true }))
+        });
+
+        await list.saveCurrent();
+
+        expect(list.getMessages()[0]).toMatchObject({ mode: 'json', content: '[1]', event: 'chat', ack: true });
+        expect(rows()[0].querySelector('.websocket-message-mode').textContent).toBe('chat · ack');
+    });
+
+    test('a raw composer saves no event keys', async () => {
+        const { list } = build();
+
+        await list.saveCurrent();
+
+        expect(Object.keys(list.getMessages()[0]).sort()).toEqual(['content', 'id', 'mode', 'name']);
     });
 });

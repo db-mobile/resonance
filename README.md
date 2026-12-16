@@ -28,7 +28,7 @@ No account. No cloud sync. No telemetry. Your collections are plain YAML files o
 
 - **Local-first, zero-account** — everything works offline, forever. Collections, environments, history, and settings live as human-readable files that you can version, diff, and share with git.
 - **Genuinely lightweight** — built with Tauri and a Rust backend: ~15 MB bundle size, ~50 MB memory footprint.
-- **Every protocol you need** — REST, GraphQL (incl. subscriptions), gRPC (with server reflection), WebSocket, Server-Sent Events, and MQTT in one client.
+- **Every protocol you need** — REST, GraphQL (incl. subscriptions), gRPC (with server reflection), WebSocket (incl. Socket.IO), Server-Sent Events, and MQTT in one client.
 - **Secrets stay secret** — credentials and secret variables are stored in your OS keychain (GNOME Keyring / KWallet, macOS Keychain, Windows Credential Manager), never in the collection files you commit.
 - **Batteries included** — OpenAPI/Swagger, Postman, Insomnia, HAR & cURL import, mock server, pre-request/test scripting, data-driven collection runner, a headless CLI for CI, response schema validation, code generation in 9 languages, API docs generation, mTLS.
 
@@ -40,6 +40,7 @@ No account. No cloud sync. No telemetry. Your collections are plain YAML files o
 - **GraphQL** — dedicated query and variables editors with syntax highlighting, auto-format, schema introspection and an interactive query explorer, and live subscriptions over WebSocket (`graphql-transport-ws`)
 - **gRPC** — server reflection (v1/v1alpha) with automatic service discovery, local `.proto` file loading, all four RPC kinds (unary, server-, client-, and bidirectional streaming), TLS/mTLS options, metadata and trailers display
 - **WebSocket** — explicit Connect/Send/Disconnect controls, JSON and Text message modes with formatting available for JSON, persistent connections per tab, handshake headers, sub-protocol negotiation (`Sec-WebSocket-Protocol`, with the server's choice shown in the transcript; a server that ignores an offered list fails the handshake), named message presets saved with the request (load one into the composer or send it directly with variables resolved), and newest-first message transcripts. Clear the response log while keeping the connection open. The Request Timeout setting limits connection setup only (0 disables it); open sockets stay connected until disconnected or closed by the server. Try `wss://echo.websocket.org`.
+- **Socket.IO** — a Socket.IO mode on WebSocket requests that talks to Socket.IO v3 and v4 servers (Engine.IO v4) over the same transport: the URL path selects the namespace, an auth payload (with `{{variables}}`) is sent on connect, events are emitted with the body as their arguments, optional acknowledgements show up in the transcript next to received events, and the server's heartbeat is answered automatically. WebSocket transport only (no long-polling); binary attachments are shown as a placeholder.
 - **Server-Sent Events** — newest-first message transcripts with a Clear control that keeps the stream connected, automatic reconnection honoring `retry`, `Last-Event-ID` resumption, live connection lifecycle status
 - **MQTT** — plaintext and TLS brokers, topic subscribe/publish with wildcards, QoS 0/1/2, retain flag, live connection status
 
@@ -272,6 +273,7 @@ User documentation lives on the **[Resonance website](https://db-mobile.github.i
 - [x] Tauri v2 migration for smaller bundle and better performance
 - [x] gRPC support with server reflection and all four RPC kinds (unary, server/client/bidirectional streaming)
 - [x] WebSocket support with native backend transport and handshake headers
+- [x] Socket.IO over WebSocket with namespaces, auth payloads and acknowledgements
 - [x] Server-Sent Events (SSE) support with automatic reconnection and Last-Event-ID resumption
 - [x] MQTT support with topic subscribe/publish, QoS levels, retain, and TLS brokers
 - [x] Collection runner with variable chaining, data-driven iterations, run history, and JSON/JUnit reports

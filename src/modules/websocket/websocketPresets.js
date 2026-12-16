@@ -18,8 +18,8 @@ export const SAVE_MESSAGE_BUTTON_ID = 'websocket-save-message-btn';
  * @typedef {Object} WebSocketPresetListDeps
  * @property {(defaultName: string) => Promise<string|null|undefined>} promptName
  * @property {(preset: WebSocketMessagePreset) => void} loadMessage
- * @property {(content: string) => Promise<*>} sendMessage
- * @property {() => {mode: 'json'|'text', content: string}} readComposer
+ * @property {(preset: WebSocketMessagePreset) => Promise<*>} sendMessage
+ * @property {() => {mode: 'json'|'text', content: string, event?: string, ack?: boolean}} readComposer
  * @property {() => void} notifyChanged
  * @property {(message: string) => void} [warn]
  */
@@ -70,7 +70,7 @@ export class WebSocketPresetList {
 
     /** @returns {Promise<void>} */
     async saveCurrent() {
-        const { mode, content } = this.readComposer();
+        const { mode, content, event, ack } = this.readComposer();
         if (!content.trim()) {
             this.warn(translate('websocket.nothing_to_save', 'Type a message in the Body tab first'));
             return;
@@ -80,7 +80,10 @@ export class WebSocketPresetList {
         if (!name) {
             return;
         }
-        this.messages.push({ id: crypto.randomUUID(), name: name.trim() || defaultName, mode, content });
+        this.messages.push({
+            id: crypto.randomUUID(), name: name.trim() || defaultName, mode, content,
+            ...(event ? { event, ack: Boolean(ack) } : {})
+        });
         this.render();
         this.notifyChanged();
     }
@@ -137,7 +140,7 @@ export class WebSocketPresetList {
         suffix.className = 'suffix';
         const mode = document.createElement('span');
         mode.className = 'badge neutral caption websocket-message-mode';
-        mode.textContent = message.mode;
+        mode.textContent = message.event ? `${message.event}${message.ack ? ' · ack' : ''}` : message.mode;
         suffix.append(
             mode,
             this._button('load', translate('websocket.load', 'Load'), message),
@@ -184,7 +187,7 @@ export class WebSocketPresetList {
         if (target.dataset.action === 'load') {
             this.loadMessage({ ...message });
         } else if (target.dataset.action === 'send') {
-            void this.sendMessage(message.content);
+            void this.sendMessage({ ...message });
         } else if (target.dataset.action === 'delete') {
             this.remove(message.id);
         }

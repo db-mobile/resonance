@@ -691,7 +691,22 @@
     "no_messages": "Nenhuma mensagem salva ainda. Escreva uma na aba Body e salve-a aqui.",
     "load": "Carregar",
     "send": "Enviar",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "transport_label": "Protocolo",
+    "transport_aria": "Protocolo WebSocket",
+    "transport_raw": "WebSocket puro",
+    "transport_socketio": "Socket.IO",
+    "socketio_auth_label": "Auth (JSON)",
+    "socketio_auth_aria": "Payload de autenticação do Socket.IO",
+    "socketio_hint": "O caminho da URL é o namespace. A autenticação é enviada ao entrar nele e lida pelo servidor como socket.handshake.auth. As variáveis são resolvidas.",
+    "socketio_event_placeholder": "evento",
+    "socketio_event_aria": "Nome do evento do Socket.IO",
+    "socketio_ack_label": "Ack",
+    "socketio_ack_title": "Pedir ao servidor que confirme este evento",
+    "socketio_ack_aria": "Solicitar confirmação",
+    "socketio_args_invalid": "O body precisa ser JSON válido para ser emitido como argumentos do evento: {{error}}",
+    "socketio_auth_invalid": "A autenticação do Socket.IO precisa ser JSON válido: {{error}}",
+    "socketio_event_required": "Digite um nome de evento para emitir"
   },
   "folder": {
     "new_title": "Nova pasta",

@@ -22,7 +22,7 @@ import { resolveRequestSettings } from '../../src/modules/state/settingsCache.js
 import { getRequestBodyContent } from '../../src/modules/request/requestBodyHelper.js';
 import { toast } from '../../src/modules/ui/Toast.js';
 import {
-    handleWebSocketConnect, handleWebSocketSend, handleWebSocketCancel,
+    handleWebSocketConnect, handleWebSocketSend, handleWebSocketCancel, handleSocketIoEmit,
     clearWebSocketState, clearWebSocketTranscript, getWebSocketState, isWebSocketLive
 } from '../../src/modules/websocket/websocketHandler.js';
 import { bindTabController } from '../helpers/activeTab.js';
@@ -86,6 +86,7 @@ describe('WebSocket connection lifecycle', () => {
                     return { success: true };
                 }),
                 send: jest.fn().mockResolvedValue({ success: true }),
+                emit: jest.fn().mockResolvedValue({ success: true, ackId: 0 }),
                 close: jest.fn().mockResolvedValue({ success: true })
             }
         };
@@ -402,5 +403,47 @@ describe('WebSocket connection lifecycle', () => {
         expect(updateStatusDisplay).toHaveBeenLastCalledWith(`WebSocket closed (${code})`, null);
         expect(await transcript()).toContain(`CLOSED ${code} Server reason`);
         expect(isWebSocketLive('tab-1')).toBe(false);
+    });
+
+    test('a Socket.IO connect sends the auth payload and no sub-protocols', async () => {
+        await connect({
+            transport: 'socketio', protocols: ['chat'],
+            prepare: async () => ({ url, headers: {}, protocols: ['chat'], socketio: { auth: { token: 't' } } })
+        });
+
+        expect(window.backendAPI.websocket.connect).toHaveBeenCalledWith({
+            tabId: 'tab-1', url, connectionId: expect.any(String), headers: {},
+            socketio: { auth: { token: 't' } }, verifySsl: true, connectTimeoutMs: 30000
+        });
+    });
+
+    test('Socket.IO open, events, emits and acks are written to the transcript', async () => {
+        await connect({ transport: 'socketio' });
+        await emit('open', { sessionId: 'sid-1' });
+        await emit('message', { event: 'news', message: '[{"a":1}]' });
+        await emit('message', { event: 'ask', ackId: 4, message: '[]' });
+        await handleSocketIoEmit('tab-1', async () => ({ event: 'echo', args: ['hi'], ack: true }));
+        await emit('ack', { ackId: 0, message: '["hi back"]' });
+
+        expect(window.backendAPI.websocket.emit).toHaveBeenCalledWith({
+            tabId: 'tab-1', connectionId: connection.connectionId, event: 'echo', args: ['hi'], ack: true
+        });
+        const text = await transcript();
+        expect(text).toContain(`CONNECTED ${url} [Socket.IO sid sid-1]`);
+        expect(text).toContain('EVENT news\n[\n  {\n    "a": 1\n  }\n]');
+        expect(text).toContain('EVENT ask [ack #4 requested]');
+        expect(text).toContain('EMIT echo [ack #0]\n[\n  "hi"\n]');
+        expect(text).toContain('ACK #0\n[\n  "hi back"\n]');
+        expect(updateStatusDisplay).toHaveBeenLastCalledWith('Socket.IO message received', 101);
+    });
+
+    test('a failed emit preparation is reported without calling the backend', async () => {
+        await connect({ transport: 'socketio' });
+        await emit('open');
+        await handleSocketIoEmit('tab-1', async () => { throw new Error('bad args'); });
+
+        expect(window.backendAPI.websocket.emit).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledWith('Socket.IO error: bad args');
+        expect(getWebSocketState('tab-1')).toBe('open');
     });
 });

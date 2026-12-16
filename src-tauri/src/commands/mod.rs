@@ -22,6 +22,7 @@ pub mod response_inspection;
 pub mod schema;
 pub mod scripts;
 pub mod secrets;
+pub mod socketio;
 pub mod sse;
 pub mod store;
 pub mod store_files;

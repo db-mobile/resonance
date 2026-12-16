@@ -35,6 +35,7 @@ async function loadApiHandler({ resolveVariablesError = null, variables = null }
         getWebSocketBodyContent: jest.requireActual('../../src/modules/websocket/websocketHandler.js').getWebSocketBodyContent,
         handleWebSocketConnect: connectWebSocket,
         getWebSocketState: () => liveness.websocket() ? 'open' : 'closed',
+        getWebSocketTransport: () => 'raw',
         isWebSocketSending: () => false,
         handleWebSocketSend: handlers.websocket,
         handleWebSocketCancel: cancels.websocket,

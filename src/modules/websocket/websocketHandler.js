@@ -20,17 +20,47 @@ function owns(tabId, attempt) {
     return session.get(tabId)?.attempt === attempt;
 }
 
+/**
+ * @param {?Object} entry
+ * @returns {string}
+ */
+function transportName(entry) {
+    return entry?.transport === 'socketio' ? 'Socket.IO' : 'WebSocket';
+}
+
+/**
+ * @param {string} tabId
+ * @returns {string}
+ */
+function nameFor(tabId) {
+    return transportName(session.get(tabId));
+}
+
+/**
+ * @param {*} args
+ * @returns {string}
+ */
+export function formatSocketIoArgs(args) {
+    let values = args;
+    if (typeof args === 'string') {
+        try { values = JSON.parse(args); } catch { return args; }
+    }
+    if (Array.isArray(values) && values.length === 0) { return ''; }
+    return JSON.stringify(values, null, 2);
+}
+
 async function reportError(tabId, attempt, error, terminal = true, transportFailure = true) {
     if (!owns(tabId, attempt) || attempt.cancelled || (transportFailure && attempt.errorReported)) { return; }
     if (transportFailure) { attempt.errorReported = true; }
-    const message = error?.message || String(error || 'WebSocket connection failed');
+    const name = nameFor(tabId);
+    const message = error?.message || String(error || `${name} connection failed`);
     const current = session.get(tabId);
     if (terminal) { session.transition(tabId, current, { state: 'closed' }); }
-    toast.error(`WebSocket error: ${message}`);
+    toast.error(`${name} error: ${message}`);
     await session.append(tabId, 'ERROR', message);
     if (owns(tabId, attempt)) {
         const open = getWebSocketState(tabId) === 'open';
-        await session.updateStatus(tabId, open ? 'WebSocket connected' : 'WebSocket disconnected', open ? 101 : null);
+        await session.updateStatus(tabId, open ? `${name} connected` : `${name} disconnected`, open ? 101 : null);
     }
 }
 
@@ -39,7 +69,7 @@ async function recordCancellation(tabId, attempt) {
     attempt.cancelRecorded = true;
     session.transition(tabId, session.get(tabId), { state: 'closed' });
     await session.append(tabId, 'CANCELLED');
-    if (owns(tabId, attempt)) { await session.updateStatus(tabId, 'WebSocket disconnected', null); }
+    if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${nameFor(tabId)} disconnected`, null); }
 }
 
 async function handleBackendEvent({ payload = {} }) {
@@ -47,15 +77,26 @@ async function handleBackendEvent({ payload = {} }) {
     const current = session.get(tabId);
     if (!current || current.connectionId !== connectionId) { return; }
     const { attempt } = current;
+    const name = transportName(current);
     if (eventType === 'open') {
         if (current.state !== 'connecting' || attempt.stopRequested) { return; }
         session.transition(tabId, current, { state: 'open' });
-        await session.append(tabId, `CONNECTED ${current.url}${payload.protocol ? ` [${payload.protocol}]` : ''}`);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, 'WebSocket connected', 101); }
-    } else if (eventType === 'message') {
+        const detail = current.transport === 'socketio'
+            ? ` [Socket.IO${payload.sessionId ? ` sid ${payload.sessionId}` : ''}]`
+            : (payload.protocol ? ` [${payload.protocol}]` : '');
+        await session.append(tabId, `CONNECTED ${current.url}${detail}`);
+        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} connected`, 101); }
+    } else if (eventType === 'message' || eventType === 'ack') {
         if (current.state !== 'open' || attempt.stopRequested) { return; }
-        await session.append(tabId, 'RECEIVED', payload.message || '');
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, 'WebSocket message received', 101); }
+        if (eventType === 'ack') {
+            await session.append(tabId, `ACK #${payload.ackId}`, formatSocketIoArgs(payload.message || '[]'));
+        } else if (payload.event !== undefined) {
+            const requested = payload.ackId !== undefined ? ` [ack #${payload.ackId} requested]` : '';
+            await session.append(tabId, `EVENT ${payload.event}${requested}`, formatSocketIoArgs(payload.message || '[]'));
+        } else {
+            await session.append(tabId, 'RECEIVED', payload.message || '');
+        }
+        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} message received`, 101); }
     } else if (eventType === 'cancelled') {
         await recordCancellation(tabId, attempt);
     } else if (eventType === 'error') {
@@ -69,7 +110,7 @@ async function handleBackendEvent({ payload = {} }) {
         }
         if (!owns(tabId, attempt)) { return; }
         await session.append(tabId, `CLOSED ${code}${payload.reason ? ` ${payload.reason}` : ''}`);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `WebSocket closed (${code})`, null); }
+        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} closed (${code})`, null); }
     }
 }
 
@@ -78,33 +119,38 @@ export const initWebSocketHandler = createBackendEventListener(
 );
 
 /** Start preparation immediately so Cancel can invalidate work before any IPC call. */
-export async function handleWebSocketConnect({ tabId, url, headers = {}, protocols = [], prepare }) {
+export async function handleWebSocketConnect({ tabId, url, headers = {}, protocols = [], transport = 'raw', prepare }) {
     if (!tabId) { tabId = await getActiveTabId(); }
     if (isWebSocketLive(tabId)) { return; }
     const previous = session.get(tabId);
     const attempt = { stopRequested: false, cancelled: false, registration: null, errorReported: false };
     const connectionId = crypto.randomUUID();
-    session.set(tabId, { url, connectionId, attempt, state: 'connecting', transcript: previous?.transcript || '' });
+    const socketio = transport === 'socketio';
+    session.set(tabId, {
+        url, connectionId, attempt, state: 'connecting', transcript: previous?.transcript || '',
+        transport: socketio ? 'socketio' : 'raw'
+    });
     try {
         await initWebSocketHandler();
         if (!window.backendAPI?.websocket) { throw new Error('WebSocket backend is not available'); }
         const prepared = prepare ? await prepare() : { url, headers, protocols };
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
         const normalizedUrl = normalizeWsUrl(prepared.url?.trim());
-        if (!normalizedUrl) { throw new Error('WebSocket URL is required'); }
+        if (!normalizedUrl) { throw new Error(`${nameFor(tabId)} URL is required`); }
         const parsed = new URL(normalizedUrl);
-        if (!['ws:', 'wss:'].includes(parsed.protocol)) { throw new Error('WebSocket URL must use ws:// or wss://'); }
+        if (!['ws:', 'wss:'].includes(parsed.protocol)) { throw new Error(`${nameFor(tabId)} URL must use ws:// or wss://`); }
         const changedUrl = previous?.url !== normalizedUrl;
         session.transition(tabId, session.get(tabId), { url: normalizedUrl, ...(changedUrl ? { transcript: '' } : {}) });
         if (changedUrl) { clearResponseDisplayForTab(tabId); }
         const [tls, settings] = await Promise.all([resolveTlsOptions(normalizedUrl), resolveRequestSettings()]);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
-        await session.updateStatus(tabId, 'WebSocket connecting...', null);
+        await session.updateStatus(tabId, `${nameFor(tabId)} connecting...`, null);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
-        const offered = Array.isArray(prepared.protocols) ? prepared.protocols.filter(Boolean) : [];
+        const offered = !socketio && Array.isArray(prepared.protocols) ? prepared.protocols.filter(Boolean) : [];
         attempt.registration = window.backendAPI.websocket.connect({
             tabId, connectionId, url: normalizedUrl, headers: prepared.headers || {},
             ...(offered.length ? { protocols: offered } : {}),
+            ...(socketio ? { socketio: { auth: prepared.socketio?.auth ?? null } } : {}),
             ...tls, connectTimeoutMs: settings.timeout
         });
         await attempt.registration;
@@ -120,12 +166,16 @@ export function getWebSocketBodyContent() {
         : getRequestBodyContent();
 }
 
-/** Send only on the captured connection; preparing a message must never reconnect. */
-export async function handleWebSocketSend(message = getWebSocketBodyContent(), tabId, prepare) {
-    if (!tabId) { tabId = await getActiveTabId(); }
+/**
+ * @param {string} tabId
+ * @param {() => Promise<*>} prepare
+ * @param {(prepared: *, connectionId: string) => Promise<{label: string, content: string}>} deliver
+ * @returns {Promise<void>}
+ */
+async function transmit(tabId, prepare, deliver) {
     const current = session.get(tabId);
     if (!current || current.state !== 'open') {
-        toast.error('WebSocket is not connected');
+        toast.error(`${transportName(current)} is not connected`);
         return;
     }
     const { attempt, connectionId } = current;
@@ -135,19 +185,49 @@ export async function handleWebSocketSend(message = getWebSocketBodyContent(), t
     notifyStreamStateChanged();
     let preparing = true;
     try {
-        const body = prepare ? await prepare(message) : message;
+        const prepared = await prepare();
         preparing = false;
         if (!owns(tabId, attempt) || attempt.stopRequested || getWebSocketState(tabId) !== 'open') { return; }
-        await window.backendAPI.websocket.send({ tabId, connectionId, message: body });
+        const { label, content } = await deliver(prepared, connectionId);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
-        await session.append(tabId, 'SENT', body);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, 'WebSocket message sent', 101); }
+        await session.append(tabId, label, content);
+        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${transportName(current)} message sent`, 101); }
     } catch (error) {
         await reportError(tabId, attempt, error, false, !preparing);
     } finally {
         attempt.sending = false;
         notifyStreamStateChanged();
     }
+}
+
+/** Send only on the captured connection; preparing a message must never reconnect. */
+export async function handleWebSocketSend(message = getWebSocketBodyContent(), tabId, prepare) {
+    if (!tabId) { tabId = await getActiveTabId(); }
+    return transmit(
+        tabId,
+        async () => (prepare ? prepare(message) : message),
+        async (body, connectionId) => {
+            await window.backendAPI.websocket.send({ tabId, connectionId, message: body });
+            return { label: 'SENT', content: body };
+        }
+    );
+}
+
+/**
+ * @param {?string} tabId
+ * @param {() => Promise<{event: string, args: Array<*>, ack: boolean}>} prepare
+ * @returns {Promise<void>}
+ */
+export async function handleSocketIoEmit(tabId, prepare) {
+    if (!tabId) { tabId = await getActiveTabId(); }
+    return transmit(tabId, prepare, async ({ event, args, ack }, connectionId) => {
+        const result = await window.backendAPI.websocket.emit({ tabId, connectionId, event, args, ack });
+        const ackId = result?.ackId;
+        return {
+            label: `EMIT ${event}${ackId !== undefined && ackId !== null ? ` [ack #${ackId}]` : ''}`,
+            content: formatSocketIoArgs(args)
+        };
+    });
 }
 
 async function stopBackend(tabId, entry) {
@@ -201,5 +281,6 @@ export async function clearWebSocketTranscript(tabId) {
 }
 
 export function getWebSocketState(tabId) { return session.get(tabId)?.state || 'closed'; }
+export function getWebSocketTransport(tabId) { return session.get(tabId)?.transport || 'raw'; }
 export function isWebSocketSending(tabId) { return Boolean(session.get(tabId)?.attempt.sending); }
 export function isWebSocketLive(tabId) { return isLiveEntry(session.get(tabId)); }

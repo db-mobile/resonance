@@ -6,7 +6,9 @@ use tauri::{AppHandle, State};
 
 use super::proxy::ProxyState;
 use super::tab_sessions::CommandAck;
-use super::ws_stream::{self, WsChannel, WsConnectRequest, WsConnections, WsMessageRequest};
+use super::ws_stream::{
+    self, EmitAck, WsChannel, WsConnectRequest, WsConnections, WsEmitRequest, WsMessageRequest,
+};
 
 pub(crate) static WEBSOCKET_CHANNEL: WsChannel = WsChannel {
     event_name: "websocket-event",
@@ -45,6 +47,14 @@ pub async fn websocket_send(
     request: WsMessageRequest,
 ) -> Result<CommandAck, String> {
     ws_stream::send_message(&state.connections, request).await
+}
+
+#[tauri::command]
+pub async fn websocket_emit(
+    state: State<'_, WebSocketState>,
+    request: WsEmitRequest,
+) -> Result<EmitAck, String> {
+    ws_stream::emit(&state.connections, request).await
 }
 
 #[tauri::command]
