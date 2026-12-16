@@ -4,7 +4,7 @@
  */
 
 import { toast } from '../ui/Toast.js';
-import { findRequest, flattenRequests } from '../collections/collectionTree.js';
+import { findRequest, flattenRequests, walkFolders } from '../collections/collectionTree.js';
 import { translate } from '../utils/translate.js';
 import { logger } from '../core/logger.js';
 import { reportSaveFailure } from '../core/errorReporting.js';
@@ -163,6 +163,7 @@ export class CollectionImportExportService {
                 environments = [],
                 skippedRequests = 0,
                 skippedAssets = 0,
+                skippedFiles = 0,
                 deduped = 0
             } = result;
             if (!collection) {
@@ -183,19 +184,15 @@ export class CollectionImportExportService {
                 await this.importEnvironment?.(environment);
             }
 
-            const suffixes = [];
-            if (environments.length > 0) {
-                suffixes.push(`+${environments.length} environment(s)`);
-            }
-            if (skippedRequests > 0) {
-                suffixes.push(`${skippedRequests} non-HTTP request(s) skipped`);
-            }
-            if (skippedAssets > 0) {
-                suffixes.push(`${skippedAssets} asset(s) skipped`);
-            }
-            if (deduped > 0) {
-                suffixes.push(`${deduped} duplicate(s) merged`);
-            }
+            const suffixes = [
+                [environments.length, 'import.suffix_environments', '+{{count}} environment(s)'],
+                [skippedRequests, 'import.suffix_skipped_requests', '{{count}} non-HTTP request(s) skipped'],
+                [skippedAssets, 'import.suffix_skipped_assets', '{{count}} asset(s) skipped'],
+                [skippedFiles, 'import.suffix_skipped_files', '{{count}} file attachment(s) not imported'],
+                [deduped, 'import.suffix_duplicates', '{{count}} duplicate(s) merged']
+            ]
+                .filter(([count]) => count > 0)
+                .map(([count, key, fallback]) => translate(key, fallback, { count }));
             const suffix = suffixes.length > 0 ? ` (${suffixes.join(', ')})` : '';
             toast.success(`Imported "${collection.name}"${suffix}`);
             return collection;
@@ -215,7 +212,7 @@ export class CollectionImportExportService {
             if (collection?.authConfig) {
                 await this.repository.saveCollectionAuthConfig(collection.id, collection.authConfig);
             }
-            for (const folder of collection?.folders || []) {
+            for (const folder of walkFolders(collection)) {
                 if (folder?.authConfig && folder.id) {
                     await this.repository.saveFolderAuthConfig(collection.id, folder.id, folder.authConfig);
                 }

@@ -2,7 +2,7 @@
 
 use super::common::{
     CollectionBuilder, ParsedBody, derive_base_url, example_header_value, example_headers,
-    grouped_params, imported_example, param_map_entry,
+    grouped_params, imported_example, key_value_row, param_map_entry,
 };
 use super::{Collection, Endpoint, VariableEntry};
 use crate::commands::scripts::ScriptData;
@@ -38,7 +38,15 @@ impl InheritedScripts {
     }
 }
 
-pub(crate) fn parse_postman_collection(postman: Value) -> Result<Collection, String> {
+/// A parsed Postman collection plus what the importer could not carry over.
+pub(crate) struct PostmanImport {
+    pub collection: Collection,
+    /// File form fields and binary bodies, which reference files on the
+    /// exporting machine and are left out.
+    pub skipped_files: usize,
+}
+
+pub(crate) fn parse_postman_collection(postman: Value) -> Result<PostmanImport, String> {
     let info = postman
         .get("info")
         .ok_or("Missing 'info' in Postman collection")?;
@@ -58,36 +66,47 @@ pub(crate) fn parse_postman_collection(postman: Value) -> Result<Collection, Str
     inherited.push_labeled(&postman, "collection-level");
 
     let mut builder = CollectionBuilder::default();
+    let mut skipped_files = 0usize;
     if let Some(items) = postman.get("item").and_then(|i| i.as_array()) {
-        collect_items(items, &[], &inherited, None, &mut builder);
+        collect_items(
+            items,
+            &[],
+            &inherited,
+            None,
+            &mut builder,
+            &mut skipped_files,
+        );
     }
     let (endpoints, folders) = builder.finish();
 
     let base_url = extract_postman_base_url(&postman, &endpoints);
     let variables = extract_postman_variables(&postman, base_url.as_deref());
 
-    Ok(Collection {
-        id: uuid::Uuid::new_v4().to_string(),
-        name,
-        description,
-        base_url,
-        endpoints,
-        folders,
-        variables,
-        auth_config: extract_postman_auth(postman.get("auth")),
+    Ok(PostmanImport {
+        collection: Collection {
+            id: uuid::Uuid::new_v4().to_string(),
+            name,
+            description,
+            base_url,
+            endpoints,
+            folders,
+            variables,
+            auth_config: extract_postman_auth(postman.get("auth")),
+        },
+        skipped_files,
     })
 }
 
-/// Walk Postman items recursively. Nested folders are preserved as single-level
-/// folders with composite names ("Parent / Child"); every endpoint is pushed to
-/// both its folder and the flat `endpoints` list (the storage model expects
-/// that duplication).
+/// Walk Postman items recursively. Nested folders stay nested; every endpoint
+/// is pushed to both its folder and the flat `endpoints` list (the storage
+/// model expects that duplication).
 fn collect_items(
     items: &[Value],
     name_chain: &[String],
     inherited: &InheritedScripts,
     folder_auth: Option<&Value>,
     builder: &mut CollectionBuilder,
+    skipped_files: &mut usize,
 ) {
     for item in items {
         if let Some(nested_items) = item.get("item").and_then(|i| i.as_array()) {
@@ -104,14 +123,20 @@ fn collect_items(
             child_inherited.push_labeled(item, &format!("folder-level ({})", folder_name));
 
             // Nearest folder auth wins; nested folders without their own auth
-            // materialize the ancestor's (the flattened folder model cannot
-            // walk parent folders at request time).
+            // materialize the ancestor's.
             let own_auth = extract_postman_auth(item.get("auth"));
             let child_auth = own_auth.as_ref().or(folder_auth);
 
-            collect_items(nested_items, &chain, &child_inherited, child_auth, builder);
+            collect_items(
+                nested_items,
+                &chain,
+                &child_inherited,
+                child_auth,
+                builder,
+                skipped_files,
+            );
         } else if let Some(request) = item.get("request")
-            && let Some(endpoint) = parse_postman_request(item, request, inherited)
+            && let Some(endpoint) = parse_postman_request(item, request, inherited, skipped_files)
         {
             builder.place(endpoint, name_chain, folder_auth);
         }
@@ -268,6 +293,7 @@ fn parse_postman_request(
     item: &Value,
     request: &Value,
     inherited: &InheritedScripts,
+    skipped_files: &mut usize,
 ) -> Option<Endpoint> {
     let name = item
         .get("name")
@@ -284,11 +310,13 @@ fn parse_postman_request(
     let url = request.get("url");
     let path = extract_postman_url(url);
     let parameters = extract_postman_parameters(url, request);
-    let (request_body, graphql_data) = match extract_postman_body(request.get("body")) {
-        ParsedBody::RequestBody(body) => (Some(body), None),
-        ParsedBody::GraphQL(graphql) => (None, Some(graphql)),
-        ParsedBody::Empty => (None, None),
-    };
+    let (query_rows, header_rows) = extract_postman_rows(url, request);
+    let (request_body, graphql_data) =
+        match extract_postman_body(request.get("body"), skipped_files) {
+            ParsedBody::RequestBody(body) => (Some(body), None),
+            ParsedBody::GraphQL(graphql) => (None, Some(graphql)),
+            ParsedBody::Empty => (None, None),
+        };
     let security = extract_postman_auth(request.get("auth"));
     let scripts = build_request_scripts(item, inherited);
 
@@ -306,6 +334,8 @@ fn parse_postman_request(
         security,
         scripts,
         graphql_data,
+        query_rows,
+        header_rows,
         examples: extract_postman_examples(item.get("response")),
         ..Default::default()
     })
@@ -469,7 +499,8 @@ fn extract_postman_oauth2(params: Option<&Vec<Value>>) -> Value {
 /// Raw bodies become { example: "..." }.
 /// Form bodies become { type: "formdata"|"urlencoded", fields: [{ key, value, enabled, ... }] }.
 /// GraphQL bodies become a `graphql_data` payload { mode, query, variables }.
-fn extract_postman_body(body: Option<&Value>) -> ParsedBody {
+/// File form fields and binary bodies are left out and counted in `skipped_files`.
+fn extract_postman_body(body: Option<&Value>, skipped_files: &mut usize) -> ParsedBody {
     let Some(body_obj) = body.and_then(|b| b.as_object()) else {
         return ParsedBody::Empty;
     };
@@ -488,9 +519,16 @@ fn extract_postman_body(body: Option<&Value>) -> ParsedBody {
             }))
         }
         "formdata" | "urlencoded" => {
-            let fields: Vec<Value> = body_obj.get(mode).and_then(Value::as_array)
-                .into_iter().flatten()
-                .filter(|item| item.get("type").and_then(Value::as_str) != Some("file"))
+            let items: Vec<&Value> = body_obj
+                .get(mode)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .collect();
+            let is_file = |item: &Value| item.get("type").and_then(Value::as_str) == Some("file");
+            *skipped_files += items.iter().filter(|item| is_file(item)).count();
+            let fields: Vec<Value> = items.into_iter()
+                .filter(|item| !is_file(item))
                 .filter_map(|item| {
                     let key = item.get("key")?.as_str()?;
                     let value = item.get("value").and_then(Value::as_str).unwrap_or("");
@@ -522,6 +560,10 @@ fn extract_postman_body(body: Option<&Value>) -> ParsedBody {
                 "query": query,
                 "variables": variables
             }))
+        }
+        "file" => {
+            *skipped_files += 1;
+            ParsedBody::Empty
         }
         _ => ParsedBody::Empty,
     }
@@ -663,6 +705,34 @@ fn extract_postman_parameters(url: Option<&Value>, request: &Value) -> Option<Va
     grouped_params(path_params, query_params, header_params)
 }
 
+/// The request's query and header rows as the editor shows them: every entry
+/// with a key, in source order, duplicates and disabled ones included.
+fn extract_postman_rows(url: Option<&Value>, request: &Value) -> (Vec<Value>, Vec<Value>) {
+    let rows = |entries: Option<&Value>| -> Vec<Value> {
+        entries
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let key = entry.get("key").and_then(Value::as_str)?;
+                if key.is_empty() {
+                    return None;
+                }
+                let value = entry
+                    .get("value")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let enabled = entry.get("disabled").and_then(Value::as_bool) != Some(true);
+                Some(key_value_row(key, value, enabled))
+            })
+            .collect()
+    };
+    (
+        rows(url.and_then(|u| u.get("query"))),
+        rows(request.get("header")),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -789,7 +859,9 @@ mod tests {
 
     fn parse_fixture() -> Collection {
         let postman: Value = serde_json::from_str(FIXTURE).expect("fixture parses");
-        parse_postman_collection(postman).expect("collection parses")
+        parse_postman_collection(postman)
+            .expect("collection parses")
+            .collection
     }
 
     fn find_endpoint<'a>(collection: &'a Collection, name: &str) -> &'a Endpoint {
@@ -826,23 +898,32 @@ mod tests {
     }
 
     #[test]
-    fn folders_get_composite_names_and_unique_ids() {
+    fn nested_folders_stay_nested_with_unique_ids() {
         let collection = parse_fixture();
 
-        let names: Vec<&str> = collection.folders.iter().map(|f| f.name.as_str()).collect();
-        assert_eq!(names, vec!["A - B", "A / B", "Users", "Users / Admin"]);
+        let names = |folders: &[crate::commands::import_export::Folder]| -> Vec<String> {
+            folders.iter().map(|f| f.name.clone()).collect()
+        };
+        assert_eq!(names(&collection.folders), vec!["A", "A - B", "Users"]);
+        let find = |name: &str| collection.folders.iter().find(|f| f.name == name).unwrap();
+        assert_eq!(names(&find("A").folders), vec!["B"]);
+        assert_eq!(names(&find("Users").folders), vec!["Admin"]);
 
-        let ids: HashSet<&str> = collection.folders.iter().map(|f| f.id.as_str()).collect();
-        assert_eq!(ids.len(), collection.folders.len());
+        let ids: HashSet<&str> = [
+            find("A").id.as_str(),
+            find("A").folders[0].id.as_str(),
+            find("A - B").id.as_str(),
+            find("Users").id.as_str(),
+            find("Users").folders[0].id.as_str(),
+        ]
+        .into_iter()
+        .collect();
+        assert_eq!(ids.len(), 5);
         assert!(ids.contains("folder_A___B"));
         assert!(ids.contains("folder_A___B_2"));
 
         assert_eq!(collection.endpoints.len(), 7);
-        let admin_folder = collection
-            .folders
-            .iter()
-            .find(|f| f.name == "Users / Admin")
-            .unwrap();
+        let admin_folder = &find("Users").folders[0];
         assert_eq!(admin_folder.endpoints[0].name, "Delete User");
         assert!(
             collection
@@ -998,6 +1079,83 @@ mod tests {
     }
 
     #[test]
+    fn rows_keep_disabled_and_duplicate_entries_in_source_order() {
+        let url = serde_json::json!({
+            "query": [
+                { "key": "on", "value": "1" },
+                { "key": "off", "value": "2", "disabled": true },
+                { "key": "", "value": "ignored" }
+            ]
+        });
+        let request = serde_json::json!({
+            "header": [
+                { "key": "Accept", "value": "text/plain" },
+                { "key": "X-Off", "value": "x", "disabled": true },
+                { "key": "Accept", "value": "application/json" }
+            ]
+        });
+        let (query, headers) = extract_postman_rows(Some(&url), &request);
+        assert_eq!(
+            query,
+            vec![
+                key_value_row("on", "1", true),
+                key_value_row("off", "2", false)
+            ]
+        );
+        assert_eq!(
+            headers,
+            vec![
+                key_value_row("Accept", "text/plain", true),
+                key_value_row("X-Off", "x", false),
+                key_value_row("Accept", "application/json", true),
+            ]
+        );
+    }
+
+    #[test]
+    fn file_fields_and_binary_bodies_are_counted_not_imported() {
+        let postman = serde_json::json!({
+            "info": {
+                "name": "Files",
+                "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+            },
+            "item": [
+                {
+                    "name": "Upload",
+                    "request": {
+                        "method": "POST",
+                        "url": "https://api.example.com/upload",
+                        "body": { "mode": "formdata", "formdata": [
+                            { "key": "note", "value": "hello", "type": "text" },
+                            { "key": "a", "type": "file", "src": "/tmp/a.png" },
+                            { "key": "b", "type": "file", "src": "/tmp/b.png" }
+                        ] }
+                    }
+                },
+                {
+                    "name": "Folder",
+                    "item": [{
+                        "name": "Binary",
+                        "request": {
+                            "method": "PUT",
+                            "url": "https://api.example.com/blob",
+                            "body": { "mode": "file", "file": { "src": "/tmp/blob.bin" } }
+                        }
+                    }]
+                }
+            ]
+        });
+        let import = parse_postman_collection(postman).expect("collection parses");
+        assert_eq!(import.skipped_files, 3);
+        let upload = find_endpoint(&import.collection, "Upload");
+        let fields = upload.request_body.as_ref().unwrap()["fields"]
+            .as_array()
+            .unwrap();
+        assert_eq!(fields.len(), 1);
+        assert_eq!(fields[0]["key"], "note");
+    }
+
+    #[test]
     fn basic_and_digest_auth_keep_their_own_type() {
         for kind in ["basic", "digest"] {
             let auth = serde_json::json!({
@@ -1028,7 +1186,7 @@ mod disabled_form_regressions {
                 {"key":"a", "value":"", "disabled":true},
                 {"key":"a", "value":"second", "contentType":"text/plain"}
             ]});
-            let ParsedBody::RequestBody(parsed) = extract_postman_body(Some(&body)) else {
+            let ParsedBody::RequestBody(parsed) = extract_postman_body(Some(&body), &mut 0) else {
                 panic!("form missing");
             };
             assert_eq!(parsed["fields"][0]["enabled"], false);

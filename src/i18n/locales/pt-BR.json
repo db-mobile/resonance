@@ -48,7 +48,12 @@
   "import": {
     "collection": "Arquivo de coleção ou ambiente",
     "curl": "Comando cURL",
-    "open_existing": "Pasta existente"
+    "open_existing": "Pasta existente",
+    "suffix_environments": "+{{count}} ambiente(s)",
+    "suffix_skipped_requests": "{{count}} requisição(ões) não HTTP ignorada(s)",
+    "suffix_skipped_assets": "{{count}} recurso(s) ignorado(s)",
+    "suffix_duplicates": "{{count}} duplicata(s) mesclada(s)",
+    "suffix_skipped_files": "{{count}} anexo(s) de arquivo não importado(s)"
   },
   "cookies": {
     "title": "Cookies",
@@ -127,7 +132,10 @@
     "confirm_delete": "Tem certeza de que deseja excluir a coleção \"{{name}}\"?\n\nEsta ação não pode ser desfeita.",
     "close_title": "Fechar coleção",
     "confirm_close": "Remover \"{{name}}\" da lista?\n\nA pasta e seus arquivos permanecem no disco, e as credenciais salvas são mantidas. Você pode abri-la novamente depois.",
-    "reveal_failed": "Não foi possível mostrar a pasta da coleção: {{message}}"
+    "reveal_failed": "Não foi possível mostrar a pasta da coleção: {{message}}",
+    "export_skipped_non_http": "Não exportadas, o OpenAPI não consegue descrevê-las: {{names}}.",
+    "export_skipped_duplicate": "Não exportadas, outra requisição já usa o mesmo método e o mesmo caminho: {{names}}.",
+    "export_skipped_more": "e mais {{count}}"
   },
   "endpoint": {
     "delete_title": "Excluir Requisição",

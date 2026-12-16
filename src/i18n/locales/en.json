@@ -48,7 +48,12 @@
   "import": {
     "collection": "Collection or Environment File",
     "curl": "cURL Command",
-    "open_existing": "Existing Folder"
+    "open_existing": "Existing Folder",
+    "suffix_environments": "+{{count}} environment(s)",
+    "suffix_skipped_requests": "{{count}} non-HTTP request(s) skipped",
+    "suffix_skipped_assets": "{{count}} asset(s) skipped",
+    "suffix_duplicates": "{{count}} duplicate(s) merged",
+    "suffix_skipped_files": "{{count}} file attachment(s) not imported"
   },
   "cookies": {
     "title": "Cookie Jar",
@@ -127,7 +132,10 @@
     "confirm_delete": "Are you sure you want to delete the collection \"{{name}}\"?\n\nThis action cannot be undone.",
     "close_title": "Close Collection",
     "confirm_close": "Remove \"{{name}}\" from the list?\n\nThe folder and its files stay on disk, and stored credentials are kept. You can open it again later.",
-    "reveal_failed": "Could not show the collection folder: {{message}}"
+    "reveal_failed": "Could not show the collection folder: {{message}}",
+    "export_skipped_non_http": "Not exported, OpenAPI cannot describe them: {{names}}.",
+    "export_skipped_duplicate": "Not exported, another request already uses the same method and path: {{names}}.",
+    "export_skipped_more": "and {{count}} more"
   },
   "endpoint": {
     "delete_title": "Delete Request",

@@ -92,8 +92,8 @@ pub(crate) fn imported_example(
 }
 
 /// Accumulates imported endpoints. Each one goes into the flat list and, when
-/// it sits under a folder chain, into that chain's composite-named folder
-/// ("Parent / Child") as well — the storage model expects the duplication.
+/// it sits under a folder chain, into the nested folder that chain names as
+/// well — the storage model expects the duplication.
 #[derive(Default)]
 pub(crate) struct CollectionBuilder {
     endpoints: Vec<Endpoint>,
@@ -102,7 +102,9 @@ pub(crate) struct CollectionBuilder {
 }
 
 impl CollectionBuilder {
-    /// `folder_auth` is recorded only when this call creates the folder.
+    /// `folder_auth` is the auth in effect for the chain's last folder. It is
+    /// recorded there once; folders created on the way down stay without auth
+    /// until a request of their own is placed.
     pub(crate) fn place(
         &mut self,
         endpoint: Endpoint,
@@ -113,23 +115,47 @@ impl CollectionBuilder {
             self.endpoints.push(endpoint);
             return;
         }
-        let composite_name = name_chain.join(" / ");
         self.endpoints.push(endpoint.clone());
-        if let Some(folder) = self.folders.iter_mut().find(|f| f.name == composite_name) {
-            folder.endpoints.push(endpoint);
-        } else {
-            self.folders.push(Folder {
-                id: unique_folder_id(&composite_name, &mut self.used_folder_ids),
-                name: composite_name,
-                endpoints: vec![endpoint],
-                auth_config: folder_auth.cloned(),
-            });
+        let mut siblings = &mut self.folders;
+        for depth in 1..=name_chain.len() {
+            let name = &name_chain[depth - 1];
+            let index = match siblings.iter().position(|f| &f.name == name) {
+                Some(index) => index,
+                None => {
+                    siblings.push(Folder {
+                        id: unique_folder_id(
+                            &name_chain[..depth].join(" / "),
+                            &mut self.used_folder_ids,
+                        ),
+                        name: name.clone(),
+                        endpoints: Vec::new(),
+                        auth_config: None,
+                        folders: Vec::new(),
+                    });
+                    siblings.len() - 1
+                }
+            };
+            let folder = &mut siblings[index];
+            if depth == name_chain.len() {
+                if folder.auth_config.is_none() {
+                    folder.auth_config = folder_auth.cloned();
+                }
+                folder.endpoints.push(endpoint);
+                return;
+            }
+            siblings = &mut folder.folders;
         }
     }
 
-    /// The flat endpoint list and the folders, sorted by name.
+    /// The flat endpoint list and the folder tree, each level sorted by name.
     pub(crate) fn finish(mut self) -> (Vec<Endpoint>, Vec<Folder>) {
-        self.folders.sort_by(|a, b| a.name.cmp(&b.name));
+        fn sort(folders: &mut [Folder]) {
+            folders.sort_by(|a, b| a.name.cmp(&b.name));
+            for folder in folders {
+                sort(&mut folder.folders);
+            }
+        }
+        sort(&mut self.folders);
         (self.endpoints, self.folders)
     }
 }
@@ -143,8 +169,9 @@ pub(crate) enum ParsedBody {
 }
 
 /// Folder ids follow the frontend convention (`folder_<sanitized name>`,
-/// see CollectionService.js). Distinct composite names can sanitize to the
-/// same id ("A - B" vs "A / B"), so collisions get a numeric suffix.
+/// see CollectionService.js). A nested folder's id comes from its full chain
+/// ("Parent / Child"). Distinct names can sanitize to the same id ("A - B"
+/// vs "A / B"), so collisions get a numeric suffix.
 pub(crate) fn unique_folder_id(name: &str, used: &mut HashSet<String>) -> String {
     let base = format!(
         "folder_{}",
@@ -191,6 +218,11 @@ pub(crate) fn param_map_entry(value: &str, description: Option<&str>) -> Value {
         obj.insert("description".to_string(), Value::String(desc.to_string()));
     }
     Value::Object(obj)
+}
+
+/// One editable key-value row in the shape the request's saved state uses.
+pub(crate) fn key_value_row(key: &str, value: &str, enabled: bool) -> Value {
+    serde_json::json!({ "key": key, "value": value, "enabled": enabled })
 }
 
 /// The endpoint's `{ path?, query?, header? }` parameter groups, keeping only

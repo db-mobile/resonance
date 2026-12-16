@@ -6,8 +6,8 @@
 //! both counts so nothing disappears silently.
 
 use super::common::{
-    example_header_value, example_headers, grouped_params, imported_example, param_map_entry,
-    unique_folder_id,
+    example_header_value, example_headers, grouped_params, imported_example, key_value_row,
+    param_map_entry, unique_folder_id,
 };
 use super::{Collection, Endpoint, Folder};
 use resonance_collections::model::ExampleDoc;
@@ -194,13 +194,17 @@ fn build_endpoint(
         format!("{} ({})", base_name, count)
     };
 
+    let (query_rows, header_rows) = extract_rows(request);
+
     Endpoint {
         id: uuid::Uuid::new_v4().to_string(),
         name,
         method: method.to_string(),
         path: raw_url.to_string(),
-        parameters: extract_parameters(request),
+        parameters: rows_to_parameters(&query_rows, &header_rows),
         request_body: extract_body(request.get("postData")),
+        query_rows,
+        header_rows,
         examples: extract_har_example(response),
         ..Default::default()
     }
@@ -242,63 +246,73 @@ fn extract_har_example(response: Option<&Value>) -> Vec<ExampleDoc> {
     .collect()
 }
 
-fn extract_parameters(request: &Value) -> Option<Value> {
-    let mut query_params = serde_json::Map::new();
-    let mut header_params = serde_json::Map::new();
+/// The recorded query and header rows in source order, duplicates included.
+/// Transport headers the client sets itself are left out.
+fn extract_rows(request: &Value) -> (Vec<Value>, Vec<Value>) {
+    let named = |entries: Option<&Value>| -> Vec<(String, String)> {
+        entries
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let name = entry.get("name").and_then(Value::as_str)?;
+                let value = entry.get("value").and_then(Value::as_str).unwrap_or("");
+                (!name.is_empty()).then(|| (name.to_string(), value.to_string()))
+            })
+            .collect()
+    };
 
-    if let Some(query) = request.get("queryString").and_then(|q| q.as_array()) {
-        for param in query {
-            let Some(name) = param.get("name").and_then(|n| n.as_str()) else {
-                continue;
-            };
-            if name.is_empty() {
-                continue;
-            }
-            let value = param.get("value").and_then(|v| v.as_str()).unwrap_or("");
-            query_params.insert(name.to_string(), param_map_entry(value, None));
-        }
-    }
+    let query_rows = named(request.get("queryString"))
+        .iter()
+        .map(|(name, value)| key_value_row(name, value, true))
+        .collect();
 
-    if let Some(headers) = request.get("headers").and_then(|h| h.as_array()) {
-        for header in headers {
-            let Some(name) = header.get("name").and_then(|n| n.as_str()) else {
-                continue;
-            };
-            if name.is_empty() || name.starts_with(':') {
-                continue;
-            }
-            if SKIPPED_HEADERS.contains(&name.to_ascii_lowercase().as_str()) {
-                continue;
-            }
-            let value = header.get("value").and_then(|v| v.as_str()).unwrap_or("");
-            header_params.insert(name.to_string(), param_map_entry(value, None));
-        }
-    }
+    let mut header_rows: Vec<Value> = named(request.get("headers"))
+        .iter()
+        .filter(|(name, _)| {
+            !name.starts_with(':') && !SKIPPED_HEADERS.contains(&name.to_ascii_lowercase().as_str())
+        })
+        .map(|(name, value)| key_value_row(name, value, true))
+        .collect();
 
     // HAR carries cookies both as a Cookie header and a parsed cookies[] list.
     // When only the list survives (some proxies strip the header), synthesize
     // one; the app's environment-scoped cookie jar is deliberately not touched.
-    let has_cookie_header = header_params
-        .keys()
-        .any(|k| k.eq_ignore_ascii_case("cookie"));
-    if !has_cookie_header && let Some(cookies) = request.get("cookies").and_then(|c| c.as_array()) {
-        let pairs: Vec<String> = cookies
+    let has_cookie_header = header_rows.iter().any(|row| {
+        row.get("key")
+            .and_then(Value::as_str)
+            .is_some_and(|key| key.eq_ignore_ascii_case("cookie"))
+    });
+    if !has_cookie_header {
+        let pairs: Vec<String> = named(request.get("cookies"))
             .iter()
-            .filter_map(|c| {
-                let name = c.get("name").and_then(|n| n.as_str())?;
-                let value = c.get("value").and_then(|v| v.as_str()).unwrap_or("");
-                Some(format!("{}={}", name, value))
-            })
+            .map(|(name, value)| format!("{}={}", name, value))
             .collect();
         if !pairs.is_empty() {
-            header_params.insert(
-                "Cookie".to_string(),
-                param_map_entry(&pairs.join("; "), None),
-            );
+            header_rows.push(key_value_row("Cookie", &pairs.join("; "), true));
         }
     }
 
-    grouped_params(serde_json::Map::new(), query_params, header_params)
+    (query_rows, header_rows)
+}
+
+/// The spec-shaped parameter groups for a request's rows; a repeated name
+/// keeps its last value.
+fn rows_to_parameters(query_rows: &[Value], header_rows: &[Value]) -> Option<Value> {
+    let group = |rows: &[Value]| -> serde_json::Map<String, Value> {
+        rows.iter()
+            .filter_map(|row| {
+                let key = row.get("key").and_then(Value::as_str)?;
+                let value = row.get("value").and_then(Value::as_str).unwrap_or("");
+                Some((key.to_string(), param_map_entry(value, None)))
+            })
+            .collect()
+    };
+    grouped_params(
+        serde_json::Map::new(),
+        group(query_rows),
+        group(header_rows),
+    )
 }
 
 fn extract_body(post_data: Option<&Value>) -> Option<Value> {
@@ -369,6 +383,7 @@ fn build_host_folders(endpoints: &[Endpoint], hosts: &[String]) -> Vec<Folder> {
                 name: host.clone(),
                 endpoints: vec![endpoint.clone()],
                 auth_config: None,
+                folders: Vec::new(),
             });
         }
     }
@@ -379,6 +394,58 @@ fn build_host_folders(endpoints: &[Endpoint], hosts: &[String]) -> Vec<Folder> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn rows_keep_recorded_order_and_duplicates_without_transport_headers() {
+        let request = json!({
+            "queryString": [
+                { "name": "tag", "value": "a" },
+                { "name": "tag", "value": "b" },
+                { "name": "", "value": "ignored" }
+            ],
+            "headers": [
+                { "name": ":authority", "value": "api.example.com" },
+                { "name": "Host", "value": "api.example.com" },
+                { "name": "Accept", "value": "text/plain" },
+                { "name": "Accept", "value": "application/json" }
+            ],
+            "cookies": [{ "name": "sid", "value": "1" }, { "name": "theme", "value": "dark" }]
+        });
+
+        let (query, headers) = extract_rows(&request);
+
+        assert_eq!(
+            query,
+            vec![
+                key_value_row("tag", "a", true),
+                key_value_row("tag", "b", true)
+            ]
+        );
+        assert_eq!(
+            headers,
+            vec![
+                key_value_row("Accept", "text/plain", true),
+                key_value_row("Accept", "application/json", true),
+                key_value_row("Cookie", "sid=1; theme=dark", true),
+            ]
+        );
+        let parameters = rows_to_parameters(&query, &headers).unwrap();
+        assert_eq!(parameters["query"]["tag"]["example"], "b");
+        assert_eq!(
+            parameters["header"]["Accept"]["example"],
+            "application/json"
+        );
+    }
+
+    #[test]
+    fn a_recorded_cookie_header_is_not_duplicated_from_the_cookie_list() {
+        let request = json!({
+            "headers": [{ "name": "cookie", "value": "sid=1" }],
+            "cookies": [{ "name": "sid", "value": "1" }]
+        });
+        let (_, headers) = extract_rows(&request);
+        assert_eq!(headers, vec![key_value_row("cookie", "sid=1", true)]);
+    }
 
     fn fixture() -> Value {
         json!({

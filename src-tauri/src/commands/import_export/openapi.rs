@@ -1,6 +1,6 @@
 //! OpenAPI specification parsing: converts a spec `Value` into a `Collection`.
 
-use super::common::{grouped_params, unique_folder_id};
+use super::common::{grouped_params, key_value_row, unique_folder_id};
 use super::{Collection, Endpoint, Folder, VariableEntry};
 use resonance_core::tags::normalize;
 use serde_json::Value;
@@ -125,6 +125,12 @@ pub(crate) fn parse_openapi_spec(spec: Value) -> Result<Collection, String> {
                         continue;
                     }
 
+                    let parameters = parse_parameters(
+                        merged_parameters(shared_parameters, operation.get("parameters")).as_ref(),
+                        &spec,
+                    );
+                    let (query_rows, header_rows) = parameter_rows(parameters.as_ref());
+
                     let endpoint = Endpoint {
                         id: uuid::Uuid::new_v4().to_string(),
                         name: operation
@@ -144,11 +150,9 @@ pub(crate) fn parse_openapi_spec(spec: Value) -> Result<Collection, String> {
                             .and_then(Value::as_array)
                             .map(|tags| normalize(tags.iter().filter_map(Value::as_str)))
                             .unwrap_or_default(),
-                        parameters: parse_parameters(
-                            merged_parameters(shared_parameters, operation.get("parameters"))
-                                .as_ref(),
-                            &spec,
-                        ),
+                        parameters,
+                        query_rows,
+                        header_rows,
                         request_body: extract_openapi_request_body(
                             operation.get("requestBody"),
                             &spec,
@@ -177,6 +181,7 @@ pub(crate) fn parse_openapi_spec(spec: Value) -> Result<Collection, String> {
             name: base_path,
             endpoints,
             auth_config: None,
+            folders: Vec::new(),
         })
         .collect();
 
@@ -624,6 +629,26 @@ fn generate_example_with_depth(schema: &Value, spec: &Value, depth: usize) -> Va
         "null" => Value::Null,
         _ => Value::Null,
     }
+}
+
+/// The query and header rows to seed for an operation's parameters. A
+/// parameter without a value starts disabled unless the spec requires it, so
+/// a run does not send every optional parameter empty.
+fn parameter_rows(parameters: Option<&Value>) -> (Vec<Value>, Vec<Value>) {
+    let rows = |location: &str| -> Vec<Value> {
+        parameters
+            .and_then(|groups| groups.get(location))
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+            .map(|(name, param)| {
+                let value = param.get("example").and_then(Value::as_str).unwrap_or("");
+                let required = param.get("required").and_then(Value::as_bool) == Some(true);
+                key_value_row(name, value, required || !value.is_empty())
+            })
+            .collect()
+    };
+    (rows("query"), rows("header"))
 }
 
 /// Parse OpenAPI parameters array into grouped object: { path: {...}, query: {...}, header: {...} }
@@ -1515,6 +1540,28 @@ mod tests {
         assert_eq!(resolve_ref(&missing, &spec), &missing);
         let external = json!({ "$ref": "other.yaml#/Body" });
         assert_eq!(resolve_ref(&external, &spec), &external);
+    }
+
+    #[test]
+    fn parameters_without_a_value_seed_disabled_rows_unless_required() {
+        let parameters = json!({
+            "path": { "id": { "example": "7" } },
+            "query": {
+                "limit": { "example": "10" },
+                "filter": { "example": "" },
+                "tenant": { "example": "", "required": true }
+            },
+            "header": { "X-Trace": { "example": "" } }
+        });
+
+        let (query, headers) = parameter_rows(Some(&parameters));
+
+        assert_eq!(query.len(), 3);
+        assert!(query.contains(&key_value_row("limit", "10", true)));
+        assert!(query.contains(&key_value_row("filter", "", false)));
+        assert!(query.contains(&key_value_row("tenant", "", true)));
+        assert_eq!(headers, vec![key_value_row("X-Trace", "", false)]);
+        assert_eq!(parameter_rows(None), (Vec::new(), Vec::new()));
     }
 
     #[test]
