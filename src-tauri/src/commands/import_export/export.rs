@@ -4,6 +4,7 @@
 use super::storage::is_http_method;
 use super::{Collection, Endpoint, Folder, VariableEntry};
 use crate::commands::collections as storage_collections;
+use serde::Serialize;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
 use tauri::AppHandle;
@@ -71,10 +72,10 @@ fn attach_endpoint_data(
         fill(endpoint);
     }
 
-    for folder in folders.iter_mut() {
-        for endpoint in folder.endpoints.iter_mut() {
-            fill(endpoint);
-        }
+    let mut pending: Vec<&mut Folder> = folders.iter_mut().collect();
+    while let Some(folder) = pending.pop() {
+        folder.endpoints.iter_mut().for_each(fill);
+        pending.extend(folder.folders.iter_mut());
     }
 }
 
@@ -311,14 +312,36 @@ fn path_template_names(path: &str) -> Vec<&str> {
         .collect()
 }
 
-pub(crate) fn collection_to_openapi(collection: &Collection) -> (Value, Vec<String>) {
+/// A request the OpenAPI export left out. `reason` is `non_http` (the
+/// document has no place for the protocol) or `duplicate_path` (an earlier
+/// request already holds this method and path).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(crate) struct SkippedExport {
+    pub name: String,
+    pub reason: &'static str,
+}
+
+pub(crate) fn collection_to_openapi(collection: &Collection) -> (Value, Vec<SkippedExport>) {
     let mut paths: HashMap<String, HashMap<String, Value>> = HashMap::new();
-    let mut skipped: Vec<String> = Vec::new();
+    let mut skipped: Vec<SkippedExport> = Vec::new();
     let mut tag_names: Vec<String> = Vec::new();
 
     for endpoint in &collection.endpoints {
         if !is_http_method(&endpoint.method) {
-            skipped.push(endpoint.name.clone());
+            skipped.push(SkippedExport {
+                name: endpoint.name.clone(),
+                reason: "non_http",
+            });
+            continue;
+        }
+        let duplicate = paths
+            .get(&openapi_path(endpoint))
+            .is_some_and(|methods| methods.contains_key(&endpoint.method.to_lowercase()));
+        if duplicate {
+            skipped.push(SkippedExport {
+                name: endpoint.name.clone(),
+                reason: "duplicate_path",
+            });
             continue;
         }
         for tag in &endpoint.tags {
@@ -562,6 +585,40 @@ mod tests {
             variables: None,
             auth_config: None,
         }
+    }
+
+    #[test]
+    fn requests_the_document_cannot_hold_are_reported_with_a_reason() {
+        let first = endpoint("List Items", "GET");
+        let mut second = endpoint("List Items Again", "get");
+        second.path = "/list-items?page=2".to_string();
+        let mut other_method = endpoint("Create Item", "POST");
+        other_method.path = "/list-items".to_string();
+        let mut collection = single(first, None);
+        collection
+            .endpoints
+            .extend([second, other_method, endpoint("Live Feed", "WEBSOCKET")]);
+
+        let (spec, skipped) = collection_to_openapi(&collection);
+
+        assert_eq!(
+            skipped,
+            vec![
+                SkippedExport {
+                    name: "List Items Again".to_string(),
+                    reason: "duplicate_path"
+                },
+                SkippedExport {
+                    name: "Live Feed".to_string(),
+                    reason: "non_http"
+                },
+            ]
+        );
+        assert_eq!(spec["paths"]["/list-items"]["get"]["summary"], "List Items");
+        assert_eq!(
+            spec["paths"]["/list-items"]["post"]["summary"],
+            "Create Item"
+        );
     }
 
     #[test]

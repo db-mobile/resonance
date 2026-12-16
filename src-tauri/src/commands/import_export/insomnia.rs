@@ -6,7 +6,7 @@
 //! body, headers, template rewrite) are shared between both walks.
 
 use super::common::{
-    CollectionBuilder, ParsedBody, derive_base_url, grouped_params, param_map_entry,
+    CollectionBuilder, ParsedBody, derive_base_url, grouped_params, key_value_row, param_map_entry,
 };
 use super::{Collection, Endpoint, VariableEntry};
 use crate::commands::scripts::ScriptData;
@@ -29,6 +29,16 @@ pub(crate) struct InsomniaImport {
     /// Non-HTTP requests (WebSocket, gRPC) present in the export but not
     /// imported; surfaced so the user learns nothing vanished silently.
     pub skipped_requests: usize,
+    /// File form fields and binary bodies, which reference files on the
+    /// exporting machine and are left out.
+    pub skipped_files: usize,
+}
+
+/// What a walk over the export left out, by kind.
+#[derive(Default)]
+struct Skipped {
+    requests: usize,
+    files: usize,
 }
 
 pub(crate) fn parse_insomnia_export(doc: Value) -> Result<InsomniaImport, String> {
@@ -129,19 +139,19 @@ fn parse_v4(doc: &Value) -> Result<InsomniaImport, String> {
     };
 
     let mut builder = CollectionBuilder::default();
-    let mut skipped_requests = 0usize;
+    let mut skipped = Skipped::default();
     let mut walk = V4Walk {
         children: &children,
         visited: HashSet::new(),
     };
 
-    walk.collect(root_id, &[], None, &mut builder, &mut skipped_requests);
+    walk.collect(root_id, &[], None, &mut builder, &mut skipped);
     // Resources whose parent is missing from the export (partial exports)
     // bucket under "" — surface them at the collection root rather than
     // dropping them. The workspace itself sits there too but is not a
     // request/request_group, so nothing is visited twice.
     if !root_id.is_empty() {
-        walk.collect("", &[], None, &mut builder, &mut skipped_requests);
+        walk.collect("", &[], None, &mut builder, &mut skipped);
     }
 
     let (endpoints, folders) = builder.finish();
@@ -194,12 +204,13 @@ fn parse_v4(doc: &Value) -> Result<InsomniaImport, String> {
             auth_config: None,
         },
         environments,
-        skipped_requests,
+        skipped_requests: skipped.requests,
+        skipped_files: skipped.files,
     })
 }
 
 /// Walk a v4 parent's children recursively, mirroring the Postman importer:
-/// nested groups flatten to composite-named folders ("Parent / Child"), the
+/// nested groups become nested folders, the
 /// nearest group auth wins, and endpoints land in both the folder and the flat
 /// list.
 /// Walks the v4 parent/child buckets. `visited` holds every folder already
@@ -218,7 +229,7 @@ impl V4Walk<'_> {
         name_chain: &[String],
         folder_auth: Option<&Value>,
         builder: &mut CollectionBuilder,
-        skipped_requests: &mut usize,
+        skipped: &mut Skipped,
     ) {
         for resource in self.children.get(parent_id).cloned().unwrap_or_default() {
             match resource.get("_type").and_then(|t| t.as_str()) {
@@ -238,13 +249,17 @@ impl V4Walk<'_> {
                     let own_auth = convert_auth(resource.get("authentication"));
                     let child_auth = own_auth.as_ref().or(folder_auth);
 
-                    self.collect(group_id, &chain, child_auth, builder, skipped_requests);
+                    self.collect(group_id, &chain, child_auth, builder, skipped);
                 }
                 Some("request") => {
-                    builder.place(convert_request(resource), name_chain, folder_auth);
+                    builder.place(
+                        convert_request(resource, &mut skipped.files),
+                        name_chain,
+                        folder_auth,
+                    );
                 }
                 Some("websocket_request") | Some("grpc_request") => {
-                    *skipped_requests += 1;
+                    skipped.requests += 1;
                 }
                 _ => {}
             }
@@ -269,9 +284,9 @@ fn parse_v5(doc: &Value) -> Result<InsomniaImport, String> {
         .to_string();
 
     let mut builder = CollectionBuilder::default();
-    let mut skipped_requests = 0usize;
+    let mut skipped = Skipped::default();
 
-    collect_v5_items(items, &[], None, &mut builder, &mut skipped_requests);
+    collect_v5_items(items, &[], None, &mut builder, &mut skipped);
 
     let (endpoints, folders) = builder.finish();
 
@@ -299,7 +314,8 @@ fn parse_v5(doc: &Value) -> Result<InsomniaImport, String> {
             auth_config: None,
         },
         environments,
-        skipped_requests,
+        skipped_requests: skipped.requests,
+        skipped_files: skipped.files,
     })
 }
 
@@ -308,7 +324,7 @@ fn collect_v5_items(
     name_chain: &[String],
     folder_auth: Option<&Value>,
     builder: &mut CollectionBuilder,
-    skipped_requests: &mut usize,
+    skipped: &mut Skipped,
 ) {
     for item in items {
         if let Some(nested) = item.get("children").and_then(|c| c.as_array()) {
@@ -323,13 +339,17 @@ fn collect_v5_items(
             let own_auth = convert_auth(item.get("authentication"));
             let child_auth = own_auth.as_ref().or(folder_auth);
 
-            collect_v5_items(nested, &chain, child_auth, builder, skipped_requests);
+            collect_v5_items(nested, &chain, child_auth, builder, skipped);
         } else if item.get("method").is_some() {
-            builder.place(convert_request(item), name_chain, folder_auth);
+            builder.place(
+                convert_request(item, &mut skipped.files),
+                name_chain,
+                folder_auth,
+            );
         } else if item.get("url").is_some() {
             // A url without an HTTP method is a realtime (WebSocket/gRPC)
             // request; importing it as a GET would misrepresent it.
-            *skipped_requests += 1;
+            skipped.requests += 1;
         }
     }
 }
@@ -338,7 +358,7 @@ fn collect_v5_items(
 // Shared request-level converters
 // ---------------------------------------------------------------------------
 
-fn convert_request(request: &Value) -> Endpoint {
+fn convert_request(request: &Value, skipped_files: &mut usize) -> Endpoint {
     let name = request
         .get("name")
         .and_then(|n| n.as_str())
@@ -350,7 +370,8 @@ fn convert_request(request: &Value) -> Endpoint {
         .unwrap_or("GET")
         .to_uppercase();
     let path = string_field(request, "url").unwrap_or_else(|| "/".to_string());
-    let (request_body, graphql_data) = match convert_body(request.get("body")) {
+    let (query_rows, header_rows) = convert_rows(request);
+    let (request_body, graphql_data) = match convert_body(request.get("body"), skipped_files) {
         ParsedBody::RequestBody(body) => (Some(body), None),
         ParsedBody::GraphQL(graphql) => (None, Some(graphql)),
         ParsedBody::Empty => (None, None),
@@ -371,6 +392,8 @@ fn convert_request(request: &Value) -> Endpoint {
         security: convert_auth(request.get("authentication")),
         scripts: convert_scripts(request),
         graphql_data,
+        query_rows,
+        header_rows,
         ..Default::default()
     }
 }
@@ -410,7 +433,39 @@ fn convert_parameters(request: &Value) -> Option<Value> {
     grouped_params(serde_json::Map::new(), query_params, header_params)
 }
 
-fn convert_body(body: Option<&Value>) -> ParsedBody {
+/// The request's query and header rows as the editor shows them: every named
+/// entry in source order, duplicates and disabled ones included.
+fn convert_rows(request: &Value) -> (Vec<Value>, Vec<Value>) {
+    let rows = |entries: Option<&Value>| -> Vec<Value> {
+        entries
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let name = entry.get("name").and_then(Value::as_str)?;
+                if name.is_empty() {
+                    return None;
+                }
+                let value = entry
+                    .get("value")
+                    .and_then(Value::as_str)
+                    .map(rewrite_templates)
+                    .unwrap_or_default();
+                let enabled = entry.get("disabled").and_then(Value::as_bool) != Some(true);
+                Some(key_value_row(name, &value, enabled))
+            })
+            .collect()
+    };
+    (
+        rows(request.get("parameters")),
+        rows(request.get("headers")),
+    )
+}
+
+/// Form bodies become `{ type, fields: [{ key, value, enabled, ... }] }`, the
+/// row shape the Postman importer emits. File params and binary bodies are
+/// left out and counted in `skipped_files`.
+fn convert_body(body: Option<&Value>, skipped_files: &mut usize) -> ParsedBody {
     let Some(body_obj) = body.and_then(|b| b.as_object()) else {
         return ParsedBody::Empty;
     };
@@ -430,15 +485,13 @@ fn convert_body(body: Option<&Value>) -> ParsedBody {
         } else {
             "urlencoded"
         };
-        let mut fields = serde_json::Map::new();
+        let mut fields: Vec<Value> = Vec::new();
         if let Some(params) = body_obj.get("params").and_then(|p| p.as_array()) {
             for param in params {
-                if param.get("disabled").and_then(|d| d.as_bool()) == Some(true) {
-                    continue;
-                }
                 if param.get("type").and_then(|t| t.as_str()) == Some("file")
                     || param.get("fileName").is_some()
                 {
+                    *skipped_files += 1;
                     continue;
                 }
                 let Some(name) = param.get("name").and_then(|n| n.as_str()) else {
@@ -449,7 +502,11 @@ fn convert_body(body: Option<&Value>) -> ParsedBody {
                     .and_then(|v| v.as_str())
                     .map(rewrite_templates)
                     .unwrap_or_default();
-                fields.insert(name.to_string(), Value::String(value));
+                fields.push(serde_json::json!({
+                    "key": name, "value": value, "type": "text", "filePath": "",
+                    "contentType": "",
+                    "enabled": param.get("disabled").and_then(Value::as_bool) != Some(true)
+                }));
             }
         }
         if fields.is_empty() {
@@ -457,11 +514,12 @@ fn convert_body(body: Option<&Value>) -> ParsedBody {
         }
         return ParsedBody::RequestBody(serde_json::json!({
             "type": body_type,
-            "fields": Value::Object(fields)
+            "fields": fields
         }));
     }
 
     if mime == "application/octet-stream" {
+        *skipped_files += 1;
         return ParsedBody::Empty;
     }
 
@@ -889,7 +947,9 @@ mod tests {
             .iter()
             .map(|f| f.name.as_str())
             .collect();
-        assert_eq!(folder_names, vec!["Users", "Users / Admin"]);
+        assert_eq!(folder_names, vec!["Users"]);
+        assert_eq!(import.collection.folders[0].folders.len(), 1);
+        assert_eq!(import.collection.folders[0].folders[0].name, "Admin");
         assert_eq!(import.collection.endpoints.len(), 5);
         assert!(
             import
@@ -989,6 +1049,21 @@ mod tests {
         assert!(params.pointer("/header/X-Off").is_none());
         assert_eq!(params.pointer("/query/page/example").unwrap(), &json!("1"));
 
+        assert!(
+            list.header_rows
+                .contains(&key_value_row("X-Off", "x", false))
+        );
+        assert!(
+            list.header_rows
+                .iter()
+                .any(|row| row["key"] == "Accept" && row["enabled"] == true)
+        );
+        assert!(
+            list.query_rows
+                .iter()
+                .any(|row| row["key"] == "page" && row["value"] == "1")
+        );
+
         let scripts: ScriptData = serde_json::from_value(list.scripts.clone().unwrap()).unwrap();
         assert!(scripts.pre_request_script.contains("console.log('pre');"));
         assert!(
@@ -1025,8 +1100,14 @@ mod tests {
         let login = find_endpoint(&import, "Login");
         let body = login.request_body.as_ref().unwrap();
         assert_eq!(body["type"], "urlencoded");
-        assert_eq!(body["fields"]["user"], "u");
-        assert!(body["fields"].get("file").is_none());
+        assert_eq!(
+            body["fields"],
+            json!([{
+                "key": "user", "value": "u", "type": "text", "filePath": "",
+                "contentType": "", "enabled": true
+            }])
+        );
+        assert_eq!(import.skipped_files, 1);
         assert_eq!(login.security.as_ref().unwrap()["type"], "basic");
     }
 

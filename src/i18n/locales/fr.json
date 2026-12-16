@@ -48,7 +48,12 @@
   "import": {
     "collection": "Fichier de collection ou d'environnement",
     "curl": "Commande cURL",
-    "open_existing": "Dossier existant"
+    "open_existing": "Dossier existant",
+    "suffix_environments": "+{{count}} environnement(s)",
+    "suffix_skipped_requests": "{{count}} requête(s) non HTTP ignorée(s)",
+    "suffix_skipped_assets": "{{count}} ressource(s) ignorée(s)",
+    "suffix_duplicates": "{{count}} doublon(s) fusionné(s)",
+    "suffix_skipped_files": "{{count}} pièce(s) jointe(s) non importée(s)"
   },
   "cookies": {
     "title": "Cookies",
@@ -127,7 +132,10 @@
     "confirm_delete": "Êtes-vous sûr de vouloir supprimer la collection \"{{name}}\" ?\n\nCette action ne peut pas être annulée.",
     "close_title": "Fermer la collection",
     "confirm_close": "Retirer \"{{name}}\" de la liste ?\n\nLe dossier et ses fichiers restent sur le disque, et les identifiants enregistrés sont conservés. Vous pourrez le rouvrir plus tard.",
-    "reveal_failed": "Impossible d’afficher le dossier de la collection : {{message}}"
+    "reveal_failed": "Impossible d’afficher le dossier de la collection : {{message}}",
+    "export_skipped_non_http": "Non exportées, OpenAPI ne peut pas les décrire : {{names}}.",
+    "export_skipped_duplicate": "Non exportées, une autre requête utilise déjà la même méthode et le même chemin : {{names}}.",
+    "export_skipped_more": "et {{count}} de plus"
   },
   "endpoint": {
     "delete_title": "Supprimer la requête",

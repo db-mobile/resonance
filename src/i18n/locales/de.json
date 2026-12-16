@@ -48,7 +48,12 @@
   "import": {
     "collection": "Sammlungs- oder Umgebungsdatei",
     "curl": "cURL-Befehl",
-    "open_existing": "Vorhandener Ordner"
+    "open_existing": "Vorhandener Ordner",
+    "suffix_environments": "+{{count}} Umgebung(en)",
+    "suffix_skipped_requests": "{{count}} Nicht-HTTP-Anfrage(n) übersprungen",
+    "suffix_skipped_assets": "{{count}} Asset(s) übersprungen",
+    "suffix_duplicates": "{{count}} Duplikat(e) zusammengeführt",
+    "suffix_skipped_files": "{{count}} Dateianhang/-anhänge nicht importiert"
   },
   "cookies": {
     "title": "Cookie-Sammlung",
@@ -127,7 +132,10 @@
     "confirm_delete": "Sind Sie sicher, dass Sie die Sammlung \"{{name}}\" löschen möchten?\n\nDiese Aktion kann nicht rückgängig gemacht werden.",
     "close_title": "Sammlung schließen",
     "confirm_close": "\"{{name}}\" aus der Liste entfernen?\n\nDer Ordner und seine Dateien bleiben erhalten, gespeicherte Zugangsdaten ebenfalls. Du kannst ihn später wieder öffnen.",
-    "reveal_failed": "Der Sammlungsordner konnte nicht angezeigt werden: {{message}}"
+    "reveal_failed": "Der Sammlungsordner konnte nicht angezeigt werden: {{message}}",
+    "export_skipped_non_http": "Nicht exportiert, da OpenAPI sie nicht beschreiben kann: {{names}}.",
+    "export_skipped_duplicate": "Nicht exportiert, da eine andere Anfrage dieselbe Methode und denselben Pfad verwendet: {{names}}.",
+    "export_skipped_more": "und {{count}} weitere"
   },
   "endpoint": {
     "delete_title": "Anfrage löschen",

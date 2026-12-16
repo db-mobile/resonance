@@ -39,6 +39,34 @@ describe('CollectionService exports, opening and row saves', () => {
             ]);
         });
 
+        test('skipped requests are named by reason in a warning toast', async () => {
+            const toast = { warning: jest.fn(), success: jest.fn() };
+            service = new CollectionService(repository, {}, statusDisplay, toast);
+            const duplicates = Array.from({ length: 7 }, (_, index) => ({ name: `Dup ${index + 1}`, reason: 'duplicate_path' }));
+            repository.exportOpenApi.mockResolvedValue({
+                success: true,
+                skipped: { count: 8, items: [{ name: 'Live Feed', reason: 'non_http' }, ...duplicates] }
+            });
+
+            await service.exportCollectionAsOpenApi('c1', 'json');
+
+            expect(toast.warning).toHaveBeenCalledTimes(1);
+            expect(toast.warning).toHaveBeenCalledWith(
+                'Not exported, OpenAPI cannot describe them: "Live Feed". '
+                + 'Not exported, another request already uses the same method and path: '
+                + '"Dup 1", "Dup 2", "Dup 3", "Dup 4", "Dup 5", and 2 more.'
+            );
+        });
+
+        test('an export without skipped requests raises no warning', async () => {
+            const toast = { warning: jest.fn(), success: jest.fn() };
+            service = new CollectionService(repository, {}, statusDisplay, toast);
+
+            await service.exportCollectionAsOpenApi('c1', 'json');
+
+            expect(toast.warning).not.toHaveBeenCalled();
+        });
+
         test('a cancelled export returns the cancelled shape', async () => {
             repository.exportOpenApi.mockResolvedValue({ cancelled: true });
 

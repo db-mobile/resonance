@@ -28,6 +28,36 @@ import { generateId } from '../utils/ids.js';
 import { normalizeTags } from '../utils/requestTags.js';
 import { writeNewEndpointSidecars } from '../collections/endpointSidecars.js';
 import { reportSaveFailure } from '../core/errorReporting.js';
+import { translate } from '../utils/translate.js';
+
+const EXPORT_SKIP_NAME_LIMIT = 5;
+
+const EXPORT_SKIP_REASONS = [
+    ['non_http', 'collection.export_skipped_non_http', 'Not exported, OpenAPI cannot describe them: {{names}}.'],
+    ['duplicate_path', 'collection.export_skipped_duplicate', 'Not exported, another request already uses the same method and path: {{names}}.']
+];
+
+/**
+ * @param {Array<{name: string, reason: string}>} [items]
+ * @returns {string}
+ */
+function describeSkippedExports(items = []) {
+    return EXPORT_SKIP_REASONS
+        .map(([reason, key, fallback]) => {
+            const names = items.filter((item) => item.reason === reason).map((item) => `"${item.name}"`);
+            if (names.length === 0) {
+                return '';
+            }
+            const shown = names.slice(0, EXPORT_SKIP_NAME_LIMIT);
+            const rest = names.length - shown.length;
+            if (rest > 0) {
+                shown.push(translate('collection.export_skipped_more', 'and {{count}} more', { count: rest }));
+            }
+            return translate(key, fallback, { names: shown.join(', ') });
+        })
+        .filter(Boolean)
+        .join(' ');
+}
 
 export class CollectionService {
     /**
@@ -147,6 +177,10 @@ export class CollectionService {
                 let message = successLabel;
                 if (result.skipped && result.skipped.count > 0) {
                     message = `${message} (${result.skipped.count} items skipped)`;
+                    const details = describeSkippedExports(result.skipped.items);
+                    if (details) {
+                        this.toast?.warning(details);
+                    }
                 }
                 this.statusDisplay.update(message, null);
                 return result;

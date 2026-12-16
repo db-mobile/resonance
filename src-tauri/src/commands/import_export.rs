@@ -67,6 +67,9 @@ pub struct Folder {
     /// endpoints in this folder whose own auth type is "inherit".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auth_config: Option<Value>,
+    /// Folders nested inside this one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folders: Vec<Folder>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -98,6 +101,13 @@ pub struct Endpoint {
     /// to the endpoint's data file, never serialized into collection.json.
     #[serde(skip_serializing, default)]
     pub graphql_data: Option<Value>,
+    /// Transient query rows ({ key, value, enabled }) in source order, disabled
+    /// ones included; seeded into the request's saved state on import.
+    #[serde(skip_serializing, default)]
+    pub query_rows: Vec<Value>,
+    /// Transient header rows, same shape and purpose as `query_rows`.
+    #[serde(skip_serializing, default)]
+    pub header_rows: Vec<Value>,
     /// Export-only: the absolute URL a request addresses instead of a path
     /// under the collection's base URL. Filled from the request's live state.
     #[serde(skip)]
@@ -141,6 +151,7 @@ pub struct CollectionImportResult {
     pub environments: Vec<ImportedEnvironmentResult>,
     pub skipped_requests: usize,
     pub skipped_assets: usize,
+    pub skipped_files: usize,
     pub deduped: usize,
 }
 
@@ -243,6 +254,7 @@ fn convert_import(doc: Value, source_name: &str) -> Result<CollectionImportResul
         environments: Vec::new(),
         skipped_requests: 0,
         skipped_assets: 0,
+        skipped_files: 0,
         deduped: 0,
     };
     let environments_only =
@@ -252,6 +264,7 @@ fn convert_import(doc: Value, source_name: &str) -> Result<CollectionImportResul
             environments,
             skipped_requests: 0,
             skipped_assets: 0,
+            skipped_files: 0,
             deduped: 0,
         };
     let insomnia_environment = |env: insomnia::ImportedEnvironment| ImportedEnvironmentResult {
@@ -262,7 +275,13 @@ fn convert_import(doc: Value, source_name: &str) -> Result<CollectionImportResul
 
     Ok(match detect_import_format(&doc)? {
         ImportFormat::OpenApi => collection_only("openapi", parse_openapi_spec(doc)?),
-        ImportFormat::Postman => collection_only("postman", parse_postman_collection(doc)?),
+        ImportFormat::Postman => {
+            let import = parse_postman_collection(doc)?;
+            CollectionImportResult {
+                skipped_files: import.skipped_files,
+                ..collection_only("postman", import.collection)
+            }
+        }
         ImportFormat::Insomnia => {
             let import = parse_insomnia_export(doc)?;
             CollectionImportResult {
@@ -275,6 +294,7 @@ fn convert_import(doc: Value, source_name: &str) -> Result<CollectionImportResul
                     .collect(),
                 skipped_requests: import.skipped_requests,
                 skipped_assets: 0,
+                skipped_files: import.skipped_files,
                 deduped: 0,
             }
         }
@@ -286,6 +306,7 @@ fn convert_import(doc: Value, source_name: &str) -> Result<CollectionImportResul
                 environments: Vec::new(),
                 skipped_requests: 0,
                 skipped_assets: import.skipped_assets,
+                skipped_files: 0,
                 deduped: import.deduped,
             }
         }

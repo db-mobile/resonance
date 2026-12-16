@@ -78,6 +78,19 @@ describe('CollectionImportExportService', () => {
             expect(toast.success).toHaveBeenCalledWith('Imported "Pets" (+1 environment(s), 2 non-HTTP request(s) skipped)');
         });
 
+        test('file attachments that were left out are counted in the toast', async () => {
+            const collection = { id: 'c1', name: 'Uploads', endpoints: [] };
+            deps.backendAPI.collections.importCollectionFile.mockResolvedValue({
+                format: 'postman',
+                collection,
+                skippedFiles: 3
+            });
+
+            await service.importCollectionFile();
+
+            expect(toast.success).toHaveBeenCalledWith('Imported "Uploads" (3 file attachment(s) not imported)');
+        });
+
         test('an environment-only result creates the environments without touching collections', async () => {
             deps.backendAPI.collections.importCollectionFile.mockResolvedValue({
                 format: 'postman_environment',
