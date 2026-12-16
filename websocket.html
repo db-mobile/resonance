@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Use WebSocket in Resonance — persistent ws:// and wss:// connections, handshake headers, and a live message transcript.">
+  <meta name="description" content="Use WebSocket and Socket.IO in Resonance — persistent ws:// and wss:// connections, handshake headers, sub-protocols, saved messages, Socket.IO events with acknowledgements, and a live message transcript.">
 
   <title>WebSocket — Resonance</title>
   <link rel="stylesheet" href="styles.css">
@@ -55,16 +55,19 @@
       <div class="doc-content-wrap">
         <div class="doc-page-label">// websocket</div>
         <h2>WebSocket</h2>
-        <p class="doc-lead">Resonance keeps a real WebSocket connection open in the background so you can send and receive messages interactively, with a full transcript of the exchange.</p>
+        <p class="doc-lead">Resonance keeps a real WebSocket connection open in the background so you can send and receive messages interactively, with a full transcript of the exchange. The same request can also talk to Socket.IO servers.</p>
 
         <h3>What It Does</h3>
         <ul class="doc-list">
           <li>Connects to <code>ws://</code> and <code>wss://</code> endpoints</li>
           <li>Keeps one reusable connection open per request tab</li>
-          <li>Sends custom handshake headers (auth tokens, subprotocols, and more)</li>
+          <li>Sends custom handshake headers (auth tokens, cookies, and more)</li>
+          <li>Offers sub-protocols in <code>Sec-WebSocket-Protocol</code> and shows which one the server chose</li>
           <li>Resolves <code>&#123;&#123;variables&#125;&#125;</code> in the URL, headers, and message</li>
           <li>Composes messages as JSON or plain text, with one-click formatting for JSON</li>
           <li>Shows a transcript of everything sent and received, newest first, with timestamps</li>
+          <li>Keeps named messages with the request, ready to load or send</li>
+          <li>Speaks Socket.IO: namespaces, an auth payload, events and acknowledgements</li>
           <li>Saves WebSocket requests alongside HTTP and gRPC requests</li>
         </ul>
 
@@ -72,11 +75,13 @@
         <ol class="doc-list">
           <li>Create a request with a <code>ws://</code> or <code>wss://</code> URL &mdash; Resonance switches to WebSocket mode</li>
           <li>Add any handshake headers the server requires</li>
+          <li>If the server expects a sub-protocol, list it on the <strong>WebSocket</strong> tab under <strong>Sub-protocols</strong>, comma-separated in order of preference</li>
           <li>Click <strong>Connect</strong>, the button left of <strong>Send</strong> &mdash; Resonance opens the connection without sending anything</li>
           <li>While the handshake is in progress the button reads <strong>Cancel</strong>; once the socket is open it reads <strong>Disconnect</strong></li>
           <li>The connection stays open until you disconnect or close the tab</li>
         </ol>
         <p>The <a href="settings.html">Request Timeout</a> setting limits the handshake only. An open socket is never timed out; it stays connected until you disconnect or the server closes it. Try <code>wss://echo.websocket.org</code> to see the transcript in action.</p>
+        <p>The server's chosen sub-protocol appears in brackets on the <code>CONNECTED</code> line of the transcript. A server that answers without picking one of the offered sub-protocols fails the handshake, as browsers do.</p>
 
         <h3>Sending &amp; Receiving</h3>
         <ul class="doc-list">
@@ -85,6 +90,57 @@
           <li>New messages, sent or received, appear at the top of the transcript</li>
           <li>The connection is reusable, so send as many messages as you need</li>
           <li>The trash button in the response header clears the transcript while leaving the connection open; the next message starts a fresh log</li>
+        </ul>
+
+        <h3>Saved Messages</h3>
+        <p>Messages you send often can be kept with the request. They are saved in the request file, so they travel with the collection.</p>
+        <ul class="doc-list">
+          <li>Compose a message in the <strong>Body</strong> tab, open the <strong>WebSocket</strong> tab and click <strong>Save current message</strong>, then give it a name</li>
+          <li><strong>Load</strong> puts a saved message back into the body editor, in the mode it was saved with</li>
+          <li><strong>Send</strong> sends it on the open connection straight away, with variables resolved, without touching the body editor</li>
+          <li><strong>Delete</strong> removes it from the request</li>
+        </ul>
+
+        <h3>Socket.IO</h3>
+        <p>Socket.IO servers wrap their messages in their own protocol on top of WebSocket. Switch a WebSocket request to Socket.IO and Resonance handles that protocol for you: the handshake, the heartbeat, namespaces and acknowledgements. It works with Socket.IO v3 and v4 servers.</p>
+
+        <h4>Connecting to a Socket.IO server</h4>
+        <ol class="doc-list">
+          <li>On the <strong>WebSocket</strong> tab, set <strong>Protocol</strong> to <strong>Socket.IO</strong></li>
+          <li>Enter the server address as the URL. <code>http://</code> and <code>https://</code> work as well as <code>ws://</code> and <code>wss://</code></li>
+          <li>The URL path is the <strong>namespace</strong>, as in the Socket.IO client: <code>http://localhost:3000</code> joins the main namespace and <code>http://localhost:3000/admin</code> joins <code>/admin</code>. Query parameters are passed to the server</li>
+          <li>If the server checks credentials, enter them in <strong>Auth (JSON)</strong>. They are sent when joining the namespace and the server reads them as <code>socket.handshake.auth</code></li>
+          <li>Click <strong>Connect</strong>. The connection counts as open once the namespace has accepted it; the transcript shows the session id</li>
+        </ol>
+        <pre><code>{ "token": "&#123;&#123;apiToken&#125;&#125;" }</code></pre>
+        <p>Variables in the auth payload are resolved when you connect. The auth payload is saved in the request file as typed, so keep secrets in a <a href="settings.html#secrets">secret variable</a> and reference it rather than pasting the token itself.</p>
+
+        <h4>Emitting events</h4>
+        <ul class="doc-list">
+          <li>In Socket.IO mode the body editor shows an <strong>Event</strong> field and an <strong>Ack</strong> switch next to the mode selector</li>
+          <li>The body is the event's arguments. In JSON mode an array is sent as several arguments and any other value as one argument; an empty body sends none. In Text mode the body is sent as one string</li>
+          <li>Turn on <strong>Ack</strong> to ask the server to acknowledge the event. Its reply appears in the transcript as <code>ACK #n</code>, matching the number on the <code>EMIT</code> line</li>
+          <li>Saved messages remember their event name and <strong>Ack</strong> setting, so one request can hold a whole set of events</li>
+        </ul>
+        <pre><code>// Body, JSON mode, event "chat:send"
+["lobby", { "text": "hello" }]
+
+// arrives on the server as
+socket.on("chat:send", (room, message) =&gt; { … })</code></pre>
+
+        <h4>Reading the transcript</h4>
+        <ul class="doc-list">
+          <li><code>EMIT &lt;event&gt;</code> &mdash; an event you sent, with its arguments; <code>[ack #n]</code> when you asked for an acknowledgement</li>
+          <li><code>EVENT &lt;event&gt;</code> &mdash; an event from the server; <code>[ack #n requested]</code> when the server asked you to acknowledge it (Resonance shows the request but does not reply)</li>
+          <li><code>ACK #n</code> &mdash; the server's acknowledgement of your event</li>
+        </ul>
+        <p>Heartbeat pings are answered automatically and are not shown. When the server ends the session, the transcript reports it and the connection closes normally.</p>
+
+        <h4>Limitations</h4>
+        <ul class="doc-list">
+          <li>Only the WebSocket transport is used; servers that allow HTTP long-polling only are not supported</li>
+          <li>The server must be mounted at the default <code>/socket.io/</code> path</li>
+          <li>Events with binary attachments are shown as a placeholder line</li>
         </ul>
 
         <h3>Closing the Connection</h3>
@@ -100,6 +156,22 @@
         <ul class="doc-list">
           <li>Add the required handshake headers or auth token</li>
           <li>For <code>wss://</code> with a private CA, configure custom CA trust in the certificate settings</li>
+        </ul>
+        <h4>Handshake failed after offering sub-protocols</h4>
+        <ul class="doc-list">
+          <li>The server did not accept any of the listed sub-protocols. Check the spelling against the server's documentation, or clear the field if the server does not use one</li>
+        </ul>
+        <h4>Socket.IO: connection refused</h4>
+        <ul class="doc-list">
+          <li>The message after &ldquo;Socket.IO connection refused:&rdquo; comes from the server, usually its auth middleware. Check <strong>Auth (JSON)</strong> and that the URL path names the right namespace</li>
+        </ul>
+        <h4>Socket.IO: 404 or no open packet</h4>
+        <ul class="doc-list">
+          <li>The server is not a Socket.IO v3/v4 server at <code>/socket.io/</code>, or it only allows long-polling. Socket.IO v2 servers are not supported</li>
+        </ul>
+        <h4>Socket.IO heartbeat timed out</h4>
+        <ul class="doc-list">
+          <li>The server stopped sending pings within its own interval and timeout, so the connection was treated as lost. Check the network path and any proxy in between</li>
         </ul>
 
         <h3>Next Steps</h3>
