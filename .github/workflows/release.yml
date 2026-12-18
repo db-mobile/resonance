@@ -116,7 +116,7 @@ jobs:
     - name: Install Linux dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev
+        sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev zsync
 
     - name: Install dependencies
       run: npm ci
@@ -128,7 +128,10 @@ jobs:
       env:
         TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      run: npm run build:tauri
+        LDAI_UPDATE_INFORMATION: 'gh-releases-zsync|db-mobile|resonance|latest|resonance_*_${{ matrix.arch }}.AppImage.zsync'
+      run: |
+        export LDAI_VERSION="${GITHUB_REF#refs/tags/v}"
+        npm run build:tauri
 
     - name: Prepare Linux artifacts
       run: |
@@ -147,6 +150,11 @@ jobs:
             mv "release-artifacts/${base}.AppImage.sig" "release-artifacts/resonance_${VERSION}_${{ matrix.arch }}.AppImage.sig"
           fi
         done
+        APPIMAGE="resonance_${VERSION}_${{ matrix.arch }}.AppImage"
+        (cd release-artifacts && zsyncmake -u "$APPIMAGE" -o "$APPIMAGE.zsync" "$APPIMAGE")
+        if ! readelf --string-dump=.upd_info "release-artifacts/$APPIMAGE" | grep -q 'gh-releases-zsync|'; then
+          echo "::warning::$APPIMAGE carries no embedded update information"
+        fi
         for f in release-artifacts/*.deb; do
           [ -f "$f" ] || continue
           mv "$f" "release-artifacts/resonance_${VERSION}_${{ matrix.arch }}.deb"
@@ -534,8 +542,10 @@ jobs:
 
         **Full Changelog**: https://github.com/${REPO}/compare/${{ steps.previous_tag.outputs.PREVIOUS_TAG }}...$TAG" \
           artifacts/release-linux-amd64/*.AppImage \
+          artifacts/release-linux-amd64/*.AppImage.zsync \
           artifacts/release-linux-amd64/*.deb \
           artifacts/release-linux-arm64/*.AppImage \
+          artifacts/release-linux-arm64/*.AppImage.zsync \
           artifacts/release-linux-arm64/*.deb \
           artifacts/release-mac/*.dmg \
           artifacts/release-windows-x64/*.exe \
