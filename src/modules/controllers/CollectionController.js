@@ -1080,6 +1080,7 @@ export class CollectionController {
             await app.runnerBookkeeping?.forgetCollection(collection.id);
             await this.service.deleteCollection(collection.id);
             await app.workspaceTabController?.service.detachCollection(collection.id);
+            app.workspaceTabController?.forgetClosedTabsForCollection?.(collection.id);
             if (getCurrentEndpoint()?.collectionId === collection.id) {
                 setCurrentEndpoint(null);
                 this.highlightEndpoint(null);

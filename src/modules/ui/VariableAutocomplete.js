@@ -5,6 +5,7 @@
 
 import { pushEscapeHandler } from './modalEscape.js';
 import { getDecoration, isDecorated } from './inputDecorator.js';
+import { positionBelowInput } from './anchoredDropdown.js';
 import { describeScope, describeValue, scopeBadgeClass } from './variableLabels.js';
 import { filterEntries } from '../variables/variableTokens.js';
 
@@ -15,10 +16,6 @@ export const VARIABLE_AUTOCOMPLETE_CLOSE_EVENT = 'variable-autocomplete:close';
 
 const TRIGGER_PATTERN = /\{\{\s*(\$?[A-Za-z0-9_.-]*)$/;
 const CLOSING_PATTERN = /^\s*\}\}/;
-const MIN_WIDTH = 240;
-const MAX_LIST_HEIGHT = 320;
-const MIN_LIST_HEIGHT = 120;
-const VIEWPORT_MARGIN = 8;
 
 /**
  * @param {string} value
@@ -171,7 +168,7 @@ export class VariableAutocomplete {
         this.matchStart = matchStart;
         this.activeIndex = 0;
         this._render();
-        this._position();
+        positionBelowInput(this.dropdown, this.input);
         if (switching || input.dataset.varCompleting !== 'true') {
             input.dataset.varCompleting = 'true';
             input.dispatchEvent(new CustomEvent(VARIABLE_AUTOCOMPLETE_OPEN_EVENT, { bubbles: true }));
@@ -224,29 +221,6 @@ export class VariableAutocomplete {
         });
         dropdown.classList.add('visible');
         this._setActive(this.activeIndex);
-    }
-
-    /** @returns {void} */
-    _position() {
-        if (!this.dropdown || !this.input) {
-            return;
-        }
-        const rect = this.input.getBoundingClientRect();
-        const { style } = this.dropdown;
-        style.left = `${Math.round(rect.left)}px`;
-        style.width = `${Math.round(Math.max(rect.width, MIN_WIDTH))}px`;
-        const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 0;
-        const spaceBelow = viewportHeight ? viewportHeight - rect.bottom - 3 - VIEWPORT_MARGIN : Infinity;
-        const spaceAbove = viewportHeight ? rect.top - 3 - VIEWPORT_MARGIN : Infinity;
-        if (viewportHeight && spaceBelow < MIN_LIST_HEIGHT && spaceAbove > spaceBelow) {
-            style.top = '';
-            style.bottom = `${Math.round(viewportHeight - rect.top + 3)}px`;
-            style.maxHeight = `${Math.round(Math.min(MAX_LIST_HEIGHT, spaceAbove))}px`;
-        } else {
-            style.bottom = '';
-            style.top = `${Math.round(rect.bottom + 3)}px`;
-            style.maxHeight = `${Math.round(Math.min(MAX_LIST_HEIGHT, spaceBelow))}px`;
-        }
     }
 
     /**

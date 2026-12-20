@@ -171,7 +171,9 @@
     "duplicate_request": "Duplicar requisição",
     "move_request": "Mover para pasta…",
     "show_in_file_manager": "Mostrar no gerenciador de arquivos",
-    "edit_tags": "Editar tags…"
+    "edit_tags": "Editar tags…",
+    "reopen_closed_tab": "Reabrir aba fechada",
+    "recently_closed_tabs": "Abas fechadas recentemente"
   },
   "docs": {
     "title": "Gerar Documentação",
@@ -199,7 +201,9 @@
     "new_collection": "Criar Nova Coleção",
     "collection_name": "Nome da Nova Coleção",
     "collection_location": "Local da Coleção",
-    "import": "Importar"
+    "import": "Importar",
+    "pasted": "Comando cURL importado",
+    "paste_failed": "Não foi possível ler o comando cURL: {{message}}"
   },
   "new_request": {
     "title": "Criar Nova Requisição",
@@ -242,7 +246,8 @@
     "clear_response": "Limpar",
     "clear_response_label": "Limpar resposta",
     "disconnect": "Desconectar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "url_placeholder": "Digite a URL da API ou cole um comando cURL"
   },
   "tabs": {
     "path_params": "Parâmetros de Caminho",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "Nova aba do workspace",
     "ctrl_keyw": "Fechar aba atual",
     "ctrl_tab": "Ir para próxima aba",
-    "ctrl_shift_tab": "Ir para aba anterior"
+    "ctrl_shift_tab": "Ir para aba anterior",
+    "ctrl_shift_keyt": "Reabrir aba fechada"
   },
   "mock_server": {
     "title": "Servidor Mock",

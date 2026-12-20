@@ -117,6 +117,16 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="3.7.1" date="2026-12-20">
+      <description>
+        <p>cURL paste, header suggestions and reopening tabs</p>
+        <ul>
+          <li>Paste a cURL command into the URL bar to load it as a request</li>
+          <li>Suggest header names and common values while typing in the headers table</li>
+          <li>Reopen a recently closed tab</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.7.0" date="2026-12-16">
       <description>
         <p>Socket.IO and more complete imports</p>

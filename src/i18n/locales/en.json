@@ -171,7 +171,9 @@
     "duplicate_request": "Duplicate Request",
     "move_request": "Move to Folder…",
     "show_in_file_manager": "Show in File Manager",
-    "edit_tags": "Edit Tags…"
+    "edit_tags": "Edit Tags…",
+    "reopen_closed_tab": "Reopen Closed Tab",
+    "recently_closed_tabs": "Recently closed tabs"
   },
   "docs": {
     "title": "Generate Documentation",
@@ -199,7 +201,9 @@
     "new_collection": "Create New Collection",
     "collection_name": "New Collection Name",
     "collection_location": "Collection Location",
-    "import": "Import"
+    "import": "Import",
+    "pasted": "Imported cURL command",
+    "paste_failed": "Could not read the cURL command: {{message}}"
   },
   "new_request": {
     "title": "Create New Request",
@@ -242,7 +246,8 @@
     "clear_response": "Clear",
     "clear_response_label": "Clear response",
     "disconnect": "Disconnect",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "url_placeholder": "Enter API URL or paste a cURL command"
   },
   "tabs": {
     "path_params": "Path Params",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "New workspace tab",
     "ctrl_keyw": "Close current tab",
     "ctrl_tab": "Switch to next tab",
-    "ctrl_shift_tab": "Switch to previous tab"
+    "ctrl_shift_tab": "Switch to previous tab",
+    "ctrl_shift_keyt": "Reopen closed tab"
   },
   "mock_server": {
     "title": "Mock Server",
