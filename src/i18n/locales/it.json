@@ -171,7 +171,9 @@
     "duplicate_request": "Duplica richiesta",
     "move_request": "Sposta in cartella…",
     "show_in_file_manager": "Mostra nel gestore file",
-    "edit_tags": "Modifica tag…"
+    "edit_tags": "Modifica tag…",
+    "reopen_closed_tab": "Riapri scheda chiusa",
+    "recently_closed_tabs": "Schede chiuse di recente"
   },
   "docs": {
     "title": "Genera documentazione",
@@ -199,7 +201,9 @@
     "new_collection": "Crea nuova collezione",
     "collection_name": "Nome della nuova collezione",
     "collection_location": "Posizione della collezione",
-    "import": "Importa"
+    "import": "Importa",
+    "pasted": "Comando cURL importato",
+    "paste_failed": "Impossibile leggere il comando cURL: {{message}}"
   },
   "new_request": {
     "title": "Crea nuova richiesta",
@@ -242,7 +246,8 @@
     "clear_response": "Cancella",
     "clear_response_label": "Cancella risposta",
     "disconnect": "Disconnetti",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "url_placeholder": "Inserisci l'URL dell'API o incolla un comando cURL"
   },
   "tabs": {
     "path_params": "Parametri del Percorso",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "Nuova scheda area di lavoro",
     "ctrl_keyw": "Chiudi scheda attuale",
     "ctrl_tab": "Passa alla scheda successiva",
-    "ctrl_shift_tab": "Passa alla scheda precedente"
+    "ctrl_shift_tab": "Passa alla scheda precedente",
+    "ctrl_shift_keyt": "Riapri scheda chiusa"
   },
   "mock_server": {
     "title": "Server Simulato",

@@ -1,6 +1,7 @@
 /* global document, window */
 import { VariableAutocomplete, matchTrigger, filterEntries } from '../../src/modules/ui/VariableAutocomplete.js';
 import { decorateInput } from '../../src/modules/ui/inputDecorator.js';
+import { positionBelowInput } from '../../src/modules/ui/anchoredDropdown.js';
 import { escapeHandlerCount } from '../../src/modules/ui/modalEscape.js';
 
 const ENTRIES = [
@@ -233,7 +234,7 @@ describe('VariableAutocomplete', () => {
     });
 
     test('caps the list height to the space below the input and flips above when cramped', () => {
-        const { input, ac } = fixture;
+        const { input } = fixture;
         window.innerHeight = 600;
         input.getBoundingClientRect = () => ({ left: 10, top: 100, bottom: 130, width: 300, height: 30 });
         typeValue(input, '{{');
@@ -242,13 +243,13 @@ describe('VariableAutocomplete', () => {
         expect(dropdown.style.maxHeight).toBe('320px');
 
         input.getBoundingClientRect = () => ({ left: 10, top: 540, bottom: 570, width: 300, height: 30 });
-        ac._position();
+        positionBelowInput(dropdown, input);
         expect(dropdown.style.top).toBe('');
         expect(dropdown.style.bottom).toBe('63px');
         expect(dropdown.style.maxHeight).toBe('320px');
 
         input.getBoundingClientRect = () => ({ left: 10, top: 380, bottom: 410, width: 300, height: 30 });
-        ac._position();
+        positionBelowInput(dropdown, input);
         expect(dropdown.style.top).toBe('413px');
         expect(dropdown.style.maxHeight).toBe('179px');
     });

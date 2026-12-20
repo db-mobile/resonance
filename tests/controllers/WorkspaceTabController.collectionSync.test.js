@@ -9,6 +9,7 @@ function makeController(tabs) {
     };
     controller.tabBar = { updateTab: jest.fn() };
     controller.closeTabs = jest.fn().mockResolvedValue(undefined);
+    controller._closedTabs = [];
     return controller;
 }
 
@@ -22,7 +23,7 @@ describe('WorkspaceTabController collection sync', () => {
         ]);
 
         await controller.closeTabsForCollection('c1');
-        expect(controller.closeTabs).toHaveBeenCalledWith(['t1', 't3']);
+        expect(controller.closeTabs).toHaveBeenCalledWith(['t1', 't3'], { remember: false });
 
         controller.service.getAllTabs.mockRejectedValue(new Error('x'));
         await expect(controller.closeTabsForCollection('c1')).resolves.toBeUndefined();

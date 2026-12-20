@@ -171,7 +171,9 @@
     "duplicate_request": "Duplicar solicitud",
     "move_request": "Mover a carpeta…",
     "show_in_file_manager": "Mostrar en el gestor de archivos",
-    "edit_tags": "Editar etiquetas…"
+    "edit_tags": "Editar etiquetas…",
+    "reopen_closed_tab": "Reabrir pestaña cerrada",
+    "recently_closed_tabs": "Pestañas cerradas recientemente"
   },
   "docs": {
     "title": "Generar documentación",
@@ -199,7 +201,9 @@
     "new_collection": "Crear nueva colección",
     "collection_name": "Nombre de la nueva colección",
     "collection_location": "Ubicación de la colección",
-    "import": "Importar"
+    "import": "Importar",
+    "pasted": "Comando cURL importado",
+    "paste_failed": "No se pudo leer el comando cURL: {{message}}"
   },
   "new_request": {
     "title": "Crear nueva solicitud",
@@ -242,7 +246,8 @@
     "clear_response": "Limpiar",
     "clear_response_label": "Limpiar respuesta",
     "disconnect": "Desconectar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "url_placeholder": "Introduce la URL de la API o pega un comando cURL"
   },
   "tabs": {
     "path_params": "Parámetros de Ruta",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "Nueva pestaña de espacio de trabajo",
     "ctrl_keyw": "Cerrar pestaña actual",
     "ctrl_tab": "Cambiar a siguiente pestaña",
-    "ctrl_shift_tab": "Cambiar a pestaña anterior"
+    "ctrl_shift_tab": "Cambiar a pestaña anterior",
+    "ctrl_shift_keyt": "Reabrir pestaña cerrada"
   },
   "mock_server": {
     "title": "Servidor Simulado",

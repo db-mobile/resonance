@@ -9,6 +9,8 @@ import { VariableService } from '../services/VariableService.js';
 import { RequestBuilderService } from '../services/RequestBuilderService.js';
 import { RequestPipeline } from '../services/RequestPipeline.js';
 import { setRequestPipeline } from '../request/requestServices.js';
+import { headersList } from '../core/domElements.js';
+import { HeaderAutocomplete } from '../ui/HeaderAutocomplete.js';
 
 /**
  * @param {Object} deps
@@ -74,5 +76,6 @@ export const requestPipelineFeature = {
     provides: { requestPipeline: 'pipeline' },
     init({ pipeline }) {
         setRequestPipeline(pipeline);
+        new HeaderAutocomplete({ root: headersList }).install();
     },
 };

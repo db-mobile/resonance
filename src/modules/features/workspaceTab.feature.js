@@ -13,6 +13,9 @@ import { WorkspaceTabController } from '../controllers/WorkspaceTabController.js
 import * as domElements from '../core/domElements.js';
 import { applyGrpcState, captureGrpcState } from '../grpc/grpcHandler.js';
 import { bindActiveTab } from '../state/activeTab.js';
+import { initCurlPaste } from '../request/curlPaste.js';
+import { toast } from '../ui/Toast.js';
+import { translate } from '../utils/translate.js';
 
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
 export const workspaceTabFeature = {
@@ -69,5 +72,15 @@ export const workspaceTabFeature = {
     provides: { workspaceTabController: 'controller' },
     init({ controller }) {
         document.getElementById('runner-btn')?.addEventListener('click', () => controller.createRunnerTab());
+        initCurlPaste(domElements.urlInput, {
+            onRequest: async (parsed) => {
+                if (await controller.loadCurlRequest(parsed)) {
+                    toast.success(translate('curl_import.pasted', 'Imported cURL command'));
+                }
+            },
+            onError: (error) => toast.error(
+                translate('curl_import.paste_failed', 'Could not read the cURL command: {{message}}', { message: error.message })
+            )
+        });
     },
 };

@@ -19,6 +19,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog.js';
 import { logger } from '../core/logger.js';
 import { reportSaveFailure, reportActionFailure } from '../core/errorReporting.js';
 
+const MAX_CLOSED_TABS = 10;
 const DEFAULT_GRAPHQL_URL = 'https://countries.trevorblades.com/';
 const DEFAULT_GRAPHQL_QUERY = `query GetCountry($code: ID!) {
   country(code: $code) {
@@ -144,6 +145,7 @@ export class WorkspaceTabController {
         this._tabLock = Promise.resolve();
         this._latestSwitchTarget = null;
         this._modifiedTabIds = new Set();
+        this._closedTabs = [];
         this._inFlightStatePersist = null;
         this._debouncedPersistState = debounce((tabId) => {
             this._inFlightStatePersist = this._persistActiveTabState(tabId).finally(() => {
@@ -175,6 +177,8 @@ export class WorkspaceTabController {
         this.tabBar.onCloseOthers = (tabId) => this.closeOtherTabs(tabId);
         this.tabBar.onTabReorder = (orderedTabIds) => this.reorderTabs(orderedTabIds);
         this.tabBar.onTabSave = (tab) => this.saveTab(tab);
+        this.tabBar.onReopenClosed = (offset) => this.reopenClosedTab(offset);
+        this.tabBar.getClosedTabs = () => [...this._closedTabs].reverse();
     }
 
     /**
@@ -530,10 +534,13 @@ export class WorkspaceTabController {
                 }
             }
 
+            await this._captureBeforeClose(tab, previousActiveTabId);
+
             if (allTabs.length === 1) {
                 this._cleanupClosedTabUI(tabId);
                 await this._doCreateNewTab();
-                await this.service.closeTab(tabId);
+                const lastResult = await this.service.closeTab(tabId);
+                this._rememberClosedTab(lastResult?.closedTab);
                 const remainingTabs = await this.service.getAllTabs();
                 const activeTabId = await this.service.getActiveTabId();
                 this.tabBar.render(remainingTabs, activeTabId);
@@ -546,6 +553,7 @@ export class WorkspaceTabController {
             if (!result) {
                 return;
             }
+            this._rememberClosedTab(result.closedTab);
 
             await this._showRemainingTabs(allTabs.filter(t => t.id !== tabId), result.newActiveTabId, previousActiveTabId);
         } catch (error) {
@@ -612,6 +620,117 @@ export class WorkspaceTabController {
     }
 
     /**
+     * @param {Object|undefined} tab
+     * @param {string|null} activeTabId
+     * @returns {Promise<void>}
+     */
+    async _captureBeforeClose(tab, activeTabId) {
+        if (!tab || tab.id !== activeTabId || tab.type === 'runner') {
+            return;
+        }
+        this._debouncedPersistState.cancel();
+        await this._persistActiveTabState(tab.id);
+    }
+
+    /**
+     * @param {Object|null|undefined} tab
+     * @returns {void}
+     */
+    _rememberClosedTab(tab) {
+        if (!tab || tab.type === 'runner') {
+            return;
+        }
+        const pristine = !tab.endpoint && !tab.isModified && !tab.historyEntryId && !tab.request?.url;
+        if (pristine) {
+            return;
+        }
+        this._closedTabs.push(tab);
+        if (this._closedTabs.length > MAX_CLOSED_TABS) {
+            this._closedTabs.shift();
+        }
+    }
+
+    /**
+     * @param {string} collectionId
+     * @returns {void}
+     */
+    forgetClosedTabsForCollection(collectionId) {
+        this._closedTabs = this._closedTabs.filter(tab => tab.endpoint?.collectionId !== collectionId);
+    }
+
+    /**
+     * @param {number} [offset]
+     * @returns {Promise<void>}
+     */
+    async reopenClosedTab(offset = 0) {
+        return this._withTabLock(() => this._doReopenClosedTab(offset));
+    }
+
+    /**
+     * @param {number} offset
+     * @returns {Promise<void>}
+     */
+    async _doReopenClosedTab(offset) {
+        const position = this._closedTabs.length - 1 - (Number.isInteger(offset) ? offset : 0);
+        if (position < 0 || position >= this._closedTabs.length) {
+            return;
+        }
+        const [closedTab] = this._closedTabs.splice(position, 1);
+        try {
+            const reopened = await this.service.reopenTab(closedTab);
+            if (!reopened) {
+                return;
+            }
+            if (reopened.isModified) {
+                this._modifiedTabIds.add(reopened.id);
+            }
+
+            const activeTabId = await this.service.getActiveTabId();
+            this.tabBar.render(await this.service.getAllTabs(), activeTabId);
+
+            this._latestSwitchTarget = reopened.id;
+            await this._doSwitchTab(reopened.id);
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to reopen the closed tab', error);
+        }
+    }
+
+    /**
+     * @param {Object} parsed
+     * @returns {Promise<boolean>}
+     */
+    async loadCurlRequest(parsed) {
+        return this._withTabLock(() => this._doLoadCurlRequest(parsed));
+    }
+
+    /**
+     * @param {Object} parsed
+     * @returns {Promise<boolean>}
+     */
+    async _doLoadCurlRequest(parsed) {
+        try {
+            const activeTab = await this.service.getActiveTab();
+            const isScratch = activeTab
+                && activeTab.type !== 'runner'
+                && !activeTab.endpoint
+                && (activeTab.request?.protocol || 'http') === 'http';
+
+            if (isScratch) {
+                this._debouncedPersistState.cancel();
+                await this._inFlightStatePersist;
+                this._modifiedTabIds.delete(activeTab.id);
+                return await this.endpointLoader.loadCurlRequest(parsed, activeTab.id);
+            }
+
+            const newTab = await this._doCreateNewTab({ protocol: 'http' });
+            return await this.endpointLoader.loadCurlRequest(parsed, newTab.id);
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to open a cURL command in a tab', error);
+            return false;
+        }
+    }
+
+    /**
      * @param {string} tabId
      * @returns {Promise<void>}
      */
@@ -624,17 +743,19 @@ export class WorkspaceTabController {
 
     /**
      * @param {Array<string>} tabIds
+     * @param {{remember?: boolean}} [options]
      * @returns {Promise<void>}
      */
-    async closeTabs(tabIds) {
-        return this._withTabLock(() => this._doCloseTabs(tabIds));
+    async closeTabs(tabIds, options = {}) {
+        return this._withTabLock(() => this._doCloseTabs(tabIds, options));
     }
 
     /**
      * @param {Array<string>} tabIds
+     * @param {{remember?: boolean}} [options]
      * @returns {Promise<void>}
      */
-    async _doCloseTabs(tabIds) {
+    async _doCloseTabs(tabIds, { remember = true } = {}) {
         try {
             await flushPendingSaves();
 
@@ -658,6 +779,11 @@ export class WorkspaceTabController {
                 }
             }
 
+            const activeBeforeClose = await this.service.getActiveTabId();
+            if (remember) {
+                await this._captureBeforeClose(tabsToClose.find(t => t.id === activeBeforeClose), activeBeforeClose);
+            }
+
             for (const tab of tabsToClose) {
                 this._cleanupClosedTabUI(tab.id);
             }
@@ -670,6 +796,11 @@ export class WorkspaceTabController {
             const result = await this.service.closeTabs(tabsToClose.map(t => t.id));
             if (!result) {
                 return;
+            }
+            if (remember) {
+                for (const closedTab of result.closedTabs ?? []) {
+                    this._rememberClosedTab(closedTab);
+                }
             }
 
             await this._showRemainingTabs(await this.service.getAllTabs(), result.newActiveTabId, previousActiveTabId);
@@ -900,7 +1031,11 @@ export class WorkspaceTabController {
     async closeTabsForCollection(collectionId) {
         try {
             const tabs = await this.service.getAllTabs();
-            await this.closeTabs(tabs.filter(tab => tab.endpoint?.collectionId === collectionId).map(tab => tab.id));
+            this.forgetClosedTabsForCollection(collectionId);
+            await this.closeTabs(
+                tabs.filter(tab => tab.endpoint?.collectionId === collectionId).map(tab => tab.id),
+                { remember: false }
+            );
         } catch (error) {
             logger.scope('workspaceTabs').warn('Failed to close the tabs of a collection', error);
         }

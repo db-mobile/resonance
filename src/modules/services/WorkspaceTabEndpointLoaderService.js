@@ -235,6 +235,74 @@ export class WorkspaceTabEndpointLoaderService {
     }
 
     /**
+     * @param {Object} parsed
+     * @param {string} targetTabId
+     * @returns {Promise<boolean>}
+     */
+    async loadCurlRequest(parsed, targetTabId) {
+        try {
+            const tabUpdate = this.createCurlTabUpdate(parsed);
+            invalidateInFlight(targetTabId);
+            const tab = await this.service.updateTab(targetTabId, tabUpdate);
+            if (!tab) {
+                return false;
+            }
+            await this.activateLoadedTab(tab, targetTabId, tabUpdate.name);
+            return true;
+        } catch (error) {
+            reportActionFailure('workspaceTabs', 'Failed to load a cURL command into the tab', error);
+            return false;
+        }
+    }
+
+    /**
+     * @param {Object} parsed
+     * @returns {Object}
+     */
+    createCurlTabUpdate(parsed) {
+        const headers = parsed.headers || {};
+        const method = parsed.method || 'GET';
+        return {
+            name: parsed.name || this.service.generateTabName(method, parsed.url),
+            type: 'request',
+            response: null,
+            responseInspection: null,
+            endpoint: null,
+            historyEntryId: null,
+            isModified: false,
+            request: {
+                protocol: 'http',
+                url: parsed.url || '',
+                method,
+                pathParams: {},
+                queryParams: parsed.queryParams || {},
+                headers,
+                body: this.curlBody(parsed, headers),
+                authType: parsed.auth?.type || 'none',
+                authConfig: parsed.auth?.config || {}
+            }
+        };
+    }
+
+    /**
+     * @param {Object} parsed
+     * @param {Object} headers
+     * @returns {Object}
+     */
+    curlBody(parsed, headers) {
+        if (parsed.formBody) {
+            return { mode: 'formdata', fields: parsed.formBody.fields || [] };
+        }
+        if (typeof parsed.body !== 'string') {
+            return { mode: 'json', content: '' };
+        }
+        const contentTypeKey = findHeaderKey(headers);
+        const contentType = contentTypeKey ? headers[contentTypeKey] || '' : '';
+        const mode = contentType && !contentType.toLowerCase().includes('json') ? 'text' : 'json';
+        return { mode, content: parsed.body };
+    }
+
+    /**
      * @param {string} url
      * @returns {Object}
      */

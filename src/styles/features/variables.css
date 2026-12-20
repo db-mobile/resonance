@@ -115,13 +115,15 @@
   box-shadow: none;
 }
 
-.variable-autocomplete {
+.variable-autocomplete,
+.header-autocomplete {
   position: fixed;
   min-width: 0;
   z-index: calc(var(--z-dialog) + 1);
 }
 
-.variable-autocomplete-name {
+.variable-autocomplete-name,
+.header-autocomplete-item {
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
   white-space: nowrap;

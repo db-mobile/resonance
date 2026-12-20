@@ -148,6 +148,10 @@ const WORKSPACE_TAB_SHORTCUTS = [
         }
     },
     {
+        key: 'KeyT', ctrl: true, shift: true, category: 'Workspace Tabs', description: 'Reopen closed tab',
+        handler: () => workspaceTabController?.reopenClosedTab()
+    },
+    {
         key: 'Tab', ctrl: true, category: 'Workspace Tabs', description: 'Switch to next tab',
         handler: () => cycleWorkspaceTab(1)
     },

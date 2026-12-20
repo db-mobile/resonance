@@ -6,6 +6,9 @@
 import { el } from '../core/htmlUtils.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { ContextMenu } from './ContextMenu.js';
+import { translate } from '../utils/translate.js';
+
+const MAX_LISTED_CLOSED_TABS = 5;
 
 export class WorkspaceTabBar {
     constructor(containerId) {
@@ -19,6 +22,8 @@ export class WorkspaceTabBar {
         this.onTabReorder = null;
         this.onCloseOthers = null;
         this.onTabSave = null;
+        this.onReopenClosed = null;
+        this.getClosedTabs = null;
         this.dragPreview = null;
         this.contextMenu = new ContextMenu();
     }
@@ -276,6 +281,7 @@ export class WorkspaceTabBar {
         menu.style.top = `${rect.bottom + 4}px`;
         menu.style.left = `${rect.left}px`;
         menu.style.minWidth = '160px';
+        menu.style.maxWidth = '320px';
 
         const protocols = [
             { label: 'HTTP', protocol: 'http' },
@@ -301,10 +307,43 @@ export class WorkspaceTabBar {
             menu.appendChild(item);
         });
 
+        this._appendRecentlyClosed(menu);
+
         document.body.appendChild(menu);
 
         this._closeNewTabMenu = this._attachMenuDismiss(menu, button, () => {
             this._closeNewTabMenu = null;
+        });
+    }
+
+    /**
+     * @param {HTMLElement} menu
+     * @returns {void}
+     */
+    _appendRecentlyClosed(menu) {
+        const closedTabs = (this.getClosedTabs?.() ?? []).slice(0, MAX_LISTED_CLOSED_TABS);
+        if (closedTabs.length === 0) {
+            return;
+        }
+        menu.appendChild(el('div', 'menu-separator'));
+        menu.appendChild(el(
+            'div',
+            'workspace-tab-recently-closed menu-group-label',
+            translate('context_menu.recently_closed_tabs', 'Recently closed tabs')
+        ));
+        closedTabs.forEach((tab, offset) => {
+            const item = el('button', 'workspace-tab-closed-item menu-item');
+            item.type = 'button';
+            const url = tab.request?.url || '';
+            if (url) {
+                item.title = url;
+            }
+            item.appendChild(el('span', 'menu-item-label', tab.name || url));
+            item.addEventListener('click', () => {
+                this._closeNewTabMenu?.();
+                this.onReopenClosed?.(offset);
+            });
+            menu.appendChild(item);
         });
     }
 
@@ -477,6 +516,14 @@ export class WorkspaceTabBar {
                 label: 'Close Others',
                 iconClass: 'icon-x',
                 onClick: () => this.onCloseOthers?.(tab.id)
+            },
+            { separator: true },
+            {
+                label: 'Reopen Closed Tab',
+                translationKey: 'context_menu.reopen_closed_tab',
+                iconClass: 'icon-history',
+                onClick: () => this.onReopenClosed?.(),
+                disabled: !this.getClosedTabs?.().length
             }
         ]);
     }

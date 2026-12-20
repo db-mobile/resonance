@@ -205,6 +205,14 @@ export class WorkspaceTabService {
     }
 
     /**
+     * @param {Object} tab
+     * @returns {Promise<Object|null>}
+     */
+    async reopenTab(tab) {
+        return this._reporting('Error reopening tab', () => this.repository.addTab({ ...tab, id: undefined }));
+    }
+
+    /**
      * @param {string} tabId
      * @param {boolean} isModified
      * @returns {Promise<void>}

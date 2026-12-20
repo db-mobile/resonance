@@ -171,7 +171,9 @@
     "duplicate_request": "Anfrage duplizieren",
     "move_request": "In Ordner verschieben…",
     "show_in_file_manager": "Im Dateimanager anzeigen",
-    "edit_tags": "Tags bearbeiten…"
+    "edit_tags": "Tags bearbeiten…",
+    "reopen_closed_tab": "Geschlossenen Tab wieder öffnen",
+    "recently_closed_tabs": "Kürzlich geschlossene Tabs"
   },
   "docs": {
     "title": "Dokumentation generieren",
@@ -199,7 +201,9 @@
     "new_collection": "Neue Sammlung erstellen",
     "collection_name": "Name der neuen Sammlung",
     "collection_location": "Speicherort der Sammlung",
-    "import": "Importieren"
+    "import": "Importieren",
+    "pasted": "cURL-Befehl importiert",
+    "paste_failed": "Der cURL-Befehl konnte nicht gelesen werden: {{message}}"
   },
   "new_request": {
     "title": "Neue Anfrage erstellen",
@@ -242,7 +246,8 @@
     "clear_response": "Leeren",
     "clear_response_label": "Antwort leeren",
     "disconnect": "Trennen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "url_placeholder": "API-URL eingeben oder cURL-Befehl einfügen"
   },
   "tabs": {
     "path_params": "Pfad-Parameter",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "Neuer Arbeitsbereich-Tab",
     "ctrl_keyw": "Aktuellen Tab schließen",
     "ctrl_tab": "Zum nächsten Tab wechseln",
-    "ctrl_shift_tab": "Zum vorherigen Tab wechseln"
+    "ctrl_shift_tab": "Zum vorherigen Tab wechseln",
+    "ctrl_shift_keyt": "Geschlossenen Tab wieder öffnen"
   },
   "mock_server": {
     "title": "Mock-Server",

@@ -171,7 +171,9 @@
     "duplicate_request": "Dupliquer la requête",
     "move_request": "Déplacer vers un dossier…",
     "show_in_file_manager": "Afficher dans le gestionnaire de fichiers",
-    "edit_tags": "Modifier les tags…"
+    "edit_tags": "Modifier les tags…",
+    "reopen_closed_tab": "Rouvrir l'onglet fermé",
+    "recently_closed_tabs": "Onglets récemment fermés"
   },
   "docs": {
     "title": "Générer la documentation",
@@ -199,7 +201,9 @@
     "new_collection": "Créer une nouvelle collection",
     "collection_name": "Nom de la nouvelle collection",
     "collection_location": "Emplacement de la collection",
-    "import": "Importer"
+    "import": "Importer",
+    "pasted": "Commande cURL importée",
+    "paste_failed": "Impossible de lire la commande cURL : {{message}}"
   },
   "new_request": {
     "title": "Créer une nouvelle requête",
@@ -242,7 +246,8 @@
     "clear_response": "Effacer",
     "clear_response_label": "Effacer la réponse",
     "disconnect": "Déconnecter",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "url_placeholder": "Saisissez l'URL de l'API ou collez une commande cURL"
   },
   "tabs": {
     "path_params": "Paramètres de Chemin",
@@ -451,7 +456,8 @@
     "ctrl_keyt": "Nouvel onglet d'espace de travail",
     "ctrl_keyw": "Fermer l'onglet actuel",
     "ctrl_tab": "Passer à l'onglet suivant",
-    "ctrl_shift_tab": "Passer à l'onglet précédent"
+    "ctrl_shift_tab": "Passer à l'onglet précédent",
+    "ctrl_shift_keyt": "Rouvrir l'onglet fermé"
   },
   "mock_server": {
     "title": "Serveur Simulé",
