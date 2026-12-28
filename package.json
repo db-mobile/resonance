@@ -33,7 +33,7 @@
     "babel-jest": "^30.0.4",
     "esbuild": "^0.28.1",
     "eslint": "^10.16.0",
-    "globals": "^17.13.0",
+    "globals": "^17.15.1",
     "jest": "^30.0.4",
     "jest-environment-jsdom": "^30.0.4",
     "prettier": "^3.6.2"
@@ -48,7 +48,7 @@
     "@codemirror/language": "^6.11.3",
     "@codemirror/search": "^6.7.1",
     "@codemirror/state": "^6.5.2",
-    "@codemirror/view": "^6.38.6",
+    "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.3",
     "cm6-graphql": "^1.0.0",
     "graphql": "^17.0.2"
