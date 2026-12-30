@@ -3,7 +3,7 @@
 use super::*;
 use quick_xml::{
     Reader, Writer,
-    events::{BytesEnd, BytesPI, BytesStart, BytesText, Event},
+    events::{BytesComment, BytesEnd, BytesPI, BytesStart, BytesText, Event},
 };
 use std::io::{self, Write};
 use sxd_document::{Package, QName, dom, parser};
@@ -134,7 +134,10 @@ fn child_node(writer: &mut Writer<LimitedBytes>, child: dom::ChildOfElement<'_>)
             writer.write_event(Event::Text(BytesText::new(node.text())))
         }
         dom::ChildOfElement::Comment(node) => {
-            writer.write_event(Event::Comment(BytesText::from_escaped(node.text())))
+            let comment = BytesComment::new(node.text()).map_err(|_| {
+                io::Error::new(io::ErrorKind::InvalidData, "comment contains '-->'")
+            })?;
+            writer.write_event(Event::Comment(comment))
         }
         dom::ChildOfElement::ProcessingInstruction(node) => {
             let pi = format!(
