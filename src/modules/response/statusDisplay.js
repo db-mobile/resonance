@@ -7,17 +7,31 @@ import { statusDisplay, responseTimeDisplay, responseSizeDisplay } from '../core
 import { statusCategory } from '../utils/statusCategory.js';
 import { formatBytes } from '../utils/formatBytes.js';
 
+const STATUS_CLASSES = ['status-success', 'status-redirect', 'status-client-error', 'status-server-error', 'status-info'];
+
 /**
- * @param {string} statusText
- * @param {number|null} [statusCode=null]
  * @returns {void}
  */
-export function updateStatusDisplay(statusText, statusCode = null) {
-    statusDisplay.classList.remove('status-success', 'status-redirect', 'status-client-error', 'status-server-error', 'status-info');
+export function clearHttpStatus() {
+    statusDisplay.classList.remove(...STATUS_CLASSES);
+    statusDisplay.textContent = '';
+    statusDisplay.hidden = true;
+}
 
-    statusDisplay.textContent = statusText;
-
-    statusDisplay.classList.add(`status-${statusCategory(statusCode)}`);
+/**
+ * @param {number|null} status
+ * @param {string} [statusText='']
+ * @returns {void}
+ */
+export function showHttpStatus(status, statusText = '') {
+    if (!status) {
+        clearHttpStatus();
+        return;
+    }
+    statusDisplay.classList.remove(...STATUS_CLASSES);
+    statusDisplay.textContent = statusText ? `${status} ${statusText}` : String(status);
+    statusDisplay.classList.add(`status-${statusCategory(status)}`);
+    statusDisplay.hidden = false;
 }
 
 /**

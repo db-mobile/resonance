@@ -17,7 +17,7 @@ describe('CollectionService.addRequestToCollection protocol handling', () => {
             saveMqttData: jest.fn().mockResolvedValue(undefined),
             saveWebSocketData: jest.fn().mockResolvedValue(undefined)
         };
-        service = new CollectionService(repository, {}, { update: jest.fn() });
+        service = new CollectionService(repository, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     test('an SSE request is stored as SSE, not degraded to http', async () => {

@@ -36,11 +36,11 @@ function toImportList(data) {
 export class EnvironmentService {
     /**
      * @param {EnvironmentRepository} environmentRepository
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} notifier
      */
-    constructor(environmentRepository, statusDisplay) {
+    constructor(environmentRepository, notifier) {
         this.repository = environmentRepository;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
         this._events = new ChangeEmitter();
     }
 
@@ -102,7 +102,7 @@ export class EnvironmentService {
 
     /** @returns {Promise<Array<Object>>} */
     async getAllEnvironments() {
-        return withErrorReporting(this.statusDisplay, 'Error loading environments', async () => {
+        return withErrorReporting('Error loading environments', async () => {
             const data = await this.repository.getAllEnvironments();
             return data.items;
         });
@@ -123,7 +123,7 @@ export class EnvironmentService {
      * @returns {Promise<Object>}
      */
     async switchEnvironment(environmentId) {
-        return withErrorReporting(this.statusDisplay, 'Error switching environment', async () => {
+        return withErrorReporting('Error switching environment', async () => {
             const environment = await this._requireEnvironment(environmentId);
 
             await this.repository.setActiveEnvironment(environmentId);
@@ -143,10 +143,11 @@ export class EnvironmentService {
      * @param {string} name
      * @param {Object} [variables={}]
      * @param {string|null} [color=null]
+     * @param {{notify?: boolean}} [options]
      * @returns {Promise<Object>}
      */
-    async createEnvironment(name, variables = {}, color = null) {
-        return withErrorReporting(this.statusDisplay, 'Error creating environment', async () => {
+    async createEnvironment(name, variables = {}, color = null, { notify = true } = {}) {
+        return withErrorReporting('Error creating environment', async () => {
             if (!name || typeof name !== 'string' || name.trim() === '') {
                 throw new Error('Environment name is required');
             }
@@ -155,7 +156,7 @@ export class EnvironmentService {
             const normalizedColor = this._normalizeColor(color);
             const newEnvironment = await this.repository.createEnvironment(trimmedName, variables, normalizedColor);
 
-            this.statusDisplay.update(`Environment "${trimmedName}" created`, null);
+            if (notify) { this.notifier.success(`Environment "${trimmedName}" created`); }
 
             this._notifyListeners({
                 type: 'environment-created',
@@ -174,7 +175,7 @@ export class EnvironmentService {
      * @returns {Promise<Object>}
      */
     async updateEnvironment(environmentId, updates) {
-        return withErrorReporting(this.statusDisplay, 'Error updating environment', async () => {
+        return withErrorReporting('Error updating environment', async () => {
             if (updates.name !== undefined) {
                 if (!updates.name || typeof updates.name !== 'string' || updates.name.trim() === '') {
                     throw new Error('Environment name cannot be empty');
@@ -188,7 +189,7 @@ export class EnvironmentService {
 
             const updatedEnvironment = await this.repository.updateEnvironment(environmentId, updates);
 
-            this.statusDisplay.update('Environment updated', null);
+            this.notifier.success('Environment updated');
 
             this._notifyListeners({
                 type: 'environment-updated',
@@ -204,12 +205,12 @@ export class EnvironmentService {
      * @returns {Promise<boolean>}
      */
     async deleteEnvironment(environmentId) {
-        return withErrorReporting(this.statusDisplay, 'Error deleting environment', async () => {
+        return withErrorReporting('Error deleting environment', async () => {
             const environment = await this._requireEnvironment(environmentId);
 
             await this.repository.deleteEnvironment(environmentId);
 
-            this.statusDisplay.update(`Environment "${environment.name}" deleted`, null);
+            this.notifier.success(`Environment "${environment.name}" deleted`);
 
             this._notifyListeners({
                 type: 'environment-deleted',
@@ -225,13 +226,13 @@ export class EnvironmentService {
      * @returns {Promise<Object>}
      */
     async duplicateEnvironment(environmentId) {
-        return withErrorReporting(this.statusDisplay, 'Error duplicating environment', async () => {
+        return withErrorReporting('Error duplicating environment', async () => {
             const environment = await this._requireEnvironment(environmentId);
 
             const newName = await this._generateUniqueName(`${environment.name} (Copy)`);
             const duplicatedEnvironment = await this.repository.duplicateEnvironment(environmentId, newName);
 
-            this.statusDisplay.update(`Environment duplicated as "${newName}"`, null);
+            this.notifier.success(`Environment duplicated as "${newName}"`);
 
             this._notifyListeners({
                 type: 'environment-created',
@@ -251,14 +252,14 @@ export class EnvironmentService {
      * @returns {Promise<Object>}
      */
     async importEnvironment({ name, variables = {}, secretKeys = [], color = null }) {
-        return withErrorReporting(this.statusDisplay, 'Error importing environment', async () => {
+        return withErrorReporting('Error importing environment', async () => {
             const uniqueName = await this._generateUniqueName(name?.trim() || 'Imported Environment');
             const secrets = new Set(secretKeys);
             const plainVariables = Object.fromEntries(
                 Object.entries(variables).filter(([key]) => !secrets.has(key))
             );
 
-            const created = await this.createEnvironment(uniqueName, plainVariables, color);
+            const created = await this.createEnvironment(uniqueName, plainVariables, color, { notify: false });
             for (const key of secrets) {
                 await this.setVariable(created.id, key, variables[key] ?? '', true);
             }
@@ -283,7 +284,7 @@ export class EnvironmentService {
      * @returns {Promise<boolean>}
      */
     async setVariable(environmentId, name, value, isSecret = false) {
-        return withErrorReporting(this.statusDisplay, 'Error setting variable', async () => {
+        return withErrorReporting('Error setting variable', async () => {
             await this.repository.setEnvironmentVariable(environmentId, name, value, isSecret);
             this._notifyListeners({ type: 'environment-variables-changed', environmentId });
             return true;
@@ -296,7 +297,7 @@ export class EnvironmentService {
      * @returns {Promise<boolean>}
      */
     async applyVariableChanges(environmentId, changes) {
-        return withErrorReporting(this.statusDisplay, 'Error setting variable', async () => {
+        return withErrorReporting('Error setting variable', async () => {
             await this.repository.applyVariableChanges(environmentId, changes);
             this._notifyListeners({ type: 'environment-variables-changed', environmentId });
             return true;
@@ -309,7 +310,7 @@ export class EnvironmentService {
      * @returns {Promise<boolean>}
      */
     async deleteVariable(environmentId, name) {
-        return withErrorReporting(this.statusDisplay, 'Error deleting variable', async () => {
+        return withErrorReporting('Error deleting variable', async () => {
             await this.repository.deleteEnvironmentVariable(environmentId, name);
             this._notifyListeners({ type: 'environment-variables-changed', environmentId });
             return true;
@@ -334,7 +335,7 @@ export class EnvironmentService {
      * @returns {Promise<{name: string, variables: Object, secretKeys: string[], color: string|null}>}
      */
     async exportEnvironment(environmentId) {
-        return withErrorReporting(this.statusDisplay, 'Error exporting environment', async () => {
+        return withErrorReporting('Error exporting environment', async () => {
             const environment = await this._requireEnvironment(environmentId);
 
             return toExportShape(environment);
@@ -343,7 +344,7 @@ export class EnvironmentService {
 
     /** @returns {Promise<{version: string, environments: Array<Object>}>} */
     async exportAllEnvironments() {
-        return withErrorReporting(this.statusDisplay, 'Error exporting environments', async () => {
+        return withErrorReporting('Error exporting environments', async () => {
             const data = await this.repository.exportEnvironments();
             return {
                 version: '1.0',
@@ -358,7 +359,7 @@ export class EnvironmentService {
      * @returns {Promise<boolean>}
      */
     async importEnvironments(data, merge = false) {
-        return withErrorReporting(this.statusDisplay, 'Error importing environments', async () => {
+        return withErrorReporting('Error importing environments', async () => {
             const environments = toImportList(data);
             if (!environments) {
                 throw new Error('Invalid import data format');
@@ -377,7 +378,7 @@ export class EnvironmentService {
             await this.repository.importEnvironments(environmentsData, merge);
 
             const action = merge ? 'merged' : 'imported';
-            this.statusDisplay.update(`Environments ${action} successfully`, null);
+            this.notifier.success(`Environments ${action} successfully`);
 
             this._notifyListeners({
                 type: 'environments-imported',

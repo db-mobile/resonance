@@ -17,6 +17,7 @@ import { normalizeWebSocketData } from '../websocket/websocketFields.js';
 import { clearStreamState } from '../grpc/grpcStreamHandler.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
 import { logger } from '../core/logger.js';
+import { activateDefaultRequestTab } from '../request/requestModeManager.js';
 import { reportSaveFailure, reportActionFailure } from '../core/errorReporting.js';
 
 const MAX_CLOSED_TABS = 10;
@@ -273,6 +274,7 @@ export class WorkspaceTabController {
             this.tabBar.render(tabs, newTab.id);
 
             await this._restoreTabStateSafely(newTab);
+            activateDefaultRequestTab();
 
             if (this.scripts) {
                 await this.scripts.clearScripts();

@@ -219,16 +219,16 @@
             <!-- Request Configuration -->
             <section class="request-config">
                 <nav class="tab-nav view-switcher flat" role="tablist" aria-label="Request Configuration">
-                    <button class="tab-button view-switcher-btn active" data-tab="path-params" role="tab"
-                            aria-selected="true" aria-controls="path-params" data-i18n="tabs.path_params">
+                    <button class="tab-button view-switcher-btn" data-tab="path-params" role="tab"
+                            aria-selected="false" aria-controls="path-params" data-i18n="tabs.path_params">
                         Path Params
                     </button>
                     <button class="tab-button view-switcher-btn" data-tab="websocket" role="tab"
                             aria-selected="false" aria-controls="websocket" data-i18n="tabs.websocket">
                         WebSocket
                     </button>
-                    <button class="tab-button view-switcher-btn" data-tab="query-params" role="tab"
-                            aria-selected="false" aria-controls="query-params" data-i18n="tabs.query_params">
+                    <button class="tab-button view-switcher-btn active" data-tab="query-params" role="tab"
+                            aria-selected="true" aria-controls="query-params" data-i18n="tabs.query_params">
                         Query Params
                     </button>
                     <button class="tab-button view-switcher-btn" data-tab="headers" role="tab"
@@ -273,14 +273,14 @@
                     </button>
                 </nav>
 
-                <div class="tab-content active" id="path-params" role="tabpanel">
+                <div class="tab-content" id="path-params" role="tabpanel">
                     <div id="path-params-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="Path Parameters"></div>
                     <button id="add-path-param-btn" class="btn btn-flat btn-sm add-row-btn" aria-label="Add Path Parameter">
                         <span class="icon icon-12 icon-plus"></span> Add Path Param
                     </button>
                 </div>
 
-                <div class="tab-content" id="query-params" role="tabpanel">
+                <div class="tab-content active" id="query-params" role="tabpanel">
                     <div id="query-params-list" class="key-value-list u-flex u-flex-col u-gap-2" role="group" aria-label="Query Parameters" data-toggleable-rows="true"></div>
                     <button id="add-query-param-btn" class="btn btn-flat btn-sm add-row-btn" aria-label="Add Query Parameter">
                         <span class="icon icon-12 icon-plus"></span> Add Query Param
@@ -855,7 +855,7 @@
                 <header class="response-header">
                     <span class="response-title heading">Response</span>
                     <div class="status-info-container">
-                        <p id="status-display" class="status-display" aria-live="polite">Ready</p>
+                        <p id="status-display" class="status-display" aria-live="polite" hidden></p>
                         <p id="response-time-display" class="response-time-display caption dim-label numeric" aria-live="polite"></p>
                         <p id="response-size-display" class="response-size-display caption dim-label numeric" aria-live="polite"></p>
                     </div>

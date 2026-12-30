@@ -3,7 +3,7 @@ import { MockServerService } from '../../src/modules/services/MockServerService.
 
 describe('MockServerService', () => {
     let repository;
-    let statusDisplay;
+    let notifier;
     let service;
     let mockServerApi;
 
@@ -18,7 +18,7 @@ describe('MockServerService', () => {
             getCustomStatusCode: jest.fn().mockResolvedValue(201),
             toggleCollectionEnabled: jest.fn().mockResolvedValue({ enabledCollections: ['c1'] })
         };
-        statusDisplay = { update: jest.fn() };
+        notifier = { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() };
         mockServerApi = {
             start: jest.fn().mockResolvedValue({ success: true, port: 3000 }),
             stop: jest.fn().mockResolvedValue({ success: true }),
@@ -28,7 +28,7 @@ describe('MockServerService', () => {
             reloadSettings: jest.fn().mockResolvedValue(undefined)
         };
         window.backendAPI = { mockServer: mockServerApi };
-        service = new MockServerService({ repository, statusDisplay, backendAPI: window.backendAPI });
+        service = new MockServerService({ repository, notifier, backendAPI: window.backendAPI });
     });
 
     afterEach(() => {
@@ -44,22 +44,24 @@ describe('MockServerService', () => {
 
             expect(mockServerApi.start).toHaveBeenCalledWith({ port: 3000, enabledCollections: ['c1'] }, [{ id: 'c1' }]);
             expect(result).toEqual({ success: true, port: 3000 });
-            expect(statusDisplay.update).toHaveBeenCalledWith('Mock server started on port 3000', null);
+            expect(notifier.success).toHaveBeenCalledWith('Mock server started on port 3000');
             expect(seen).toEqual([{ running: true, port: 3000 }]);
         });
 
         test('refuses to start without enabled collections', async () => {
             await expect(service.startServer([{ id: 'other' }])).rejects.toThrow('No collections enabled. Please enable at least one collection.');
-            expect(statusDisplay.update).toHaveBeenCalledWith('No collections enabled. Please enable at least one collection.', null);
+            expect(notifier.error).not.toHaveBeenCalled();
             expect(mockServerApi.start).not.toHaveBeenCalled();
         });
 
-        test('reports a failed start without throwing', async () => {
+        test('returns a failed start to the caller without a toast', async () => {
             mockServerApi.start.mockResolvedValue({ success: false, message: 'port busy' });
 
-            await service.startServer([{ id: 'c1' }]);
+            const result = await service.startServer([{ id: 'c1' }]);
 
-            expect(statusDisplay.update).toHaveBeenCalledWith('Failed to start mock server: port busy', null);
+            expect(result).toEqual({ success: false, message: 'port busy' });
+            expect(notifier.error).not.toHaveBeenCalled();
+            expect(notifier.success).not.toHaveBeenCalled();
         });
 
         test('stop emits not running', async () => {
@@ -68,15 +70,15 @@ describe('MockServerService', () => {
 
             await service.stopServer();
 
-            expect(statusDisplay.update).toHaveBeenCalledWith('Mock server stopped', null);
+            expect(notifier.success).toHaveBeenCalledWith('Mock server stopped');
             expect(seen).toEqual([{ running: false, port: null }]);
         });
 
-        test('stop reports a transport failure and rethrows', async () => {
+        test('stop rethrows a transport failure', async () => {
             mockServerApi.stop.mockRejectedValue(new Error('gone'));
 
             await expect(service.stopServer()).rejects.toThrow('gone');
-            expect(statusDisplay.update).toHaveBeenCalledWith('gone', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -110,7 +112,7 @@ describe('MockServerService', () => {
 
             repository.getSettings.mockRejectedValue(new Error('corrupt'));
             await expect(service.getSettings()).rejects.toThrow('corrupt');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error loading mock server settings: corrupt', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('updateSettings reports and asks for a restart on port change while running', async () => {
@@ -119,10 +121,8 @@ describe('MockServerService', () => {
             const result = await service.updateSettings({ port: 4000 });
 
             expect(result).toEqual({ port: 4000 });
-            expect(statusDisplay.update.mock.calls).toEqual([
-                ['Mock server settings updated', null],
-                ['Port changed. Please restart the mock server for changes to take effect.', null]
-            ]);
+            expect(notifier.info).toHaveBeenCalledWith('Port changed. Please restart the mock server for changes to take effect.');
+            expect(notifier.success).not.toHaveBeenCalled();
         });
 
         test('updateSettings without a port change does not mention a restart', async () => {
@@ -130,14 +130,15 @@ describe('MockServerService', () => {
 
             await service.updateSettings({ enabledCollections: [] });
 
-            expect(statusDisplay.update).toHaveBeenCalledTimes(1);
+            expect(notifier.success).toHaveBeenCalledWith('Mock server settings updated');
+            expect(notifier.info).not.toHaveBeenCalled();
         });
 
         test('updateSettings reports a failure', async () => {
             repository.updateSettings.mockRejectedValue(new Error('bad'));
 
             await expect(service.updateSettings({})).rejects.toThrow('bad');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error updating mock server settings: bad', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -152,7 +153,7 @@ describe('MockServerService', () => {
 
         test('setEndpointDelay rejects an invalid delay with the validation text', async () => {
             await expect(service.setEndpointDelay('c1', 'e1', 50000)).rejects.toThrow('Delay cannot exceed 30000ms (30 seconds)');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error setting endpoint delay: Delay cannot exceed 30000ms (30 seconds)', null);
+            expect(notifier.error).not.toHaveBeenCalled();
             expect(repository.setEndpointDelay).not.toHaveBeenCalled();
         });
 
@@ -165,11 +166,11 @@ describe('MockServerService', () => {
         test.each([
             ['setCustomResponse', 'Error setting custom response: bad'],
             ['setCustomStatusCode', 'Error setting custom status code: bad']
-        ])('%s reports a failure', async (method, text) => {
+        ])('%s reports a failure', async (method, _text) => {
             repository[method].mockRejectedValue(new Error('bad'));
 
             await expect(service[method]('c1', 'e1', null)).rejects.toThrow('bad');
-            expect(statusDisplay.update).toHaveBeenCalledWith(text, null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('getters fall back to null', async () => {
@@ -188,7 +189,7 @@ describe('MockServerService', () => {
 
             repository.toggleCollectionEnabled.mockRejectedValue(new Error('bad'));
             await expect(service.toggleCollectionEnabled('c1')).rejects.toThrow('bad');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error toggling collection: bad', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('a reload failure is swallowed', async () => {
@@ -234,7 +235,7 @@ describe('MockServerService', () => {
             };
             mockServerApi.reloadSettings.mockImplementation((...args) => reload(...args));
             service = new MockServerService({
-                repository, statusDisplay, backendAPI: window.backendAPI, getCollections: async () => collections
+                repository, notifier, backendAPI: window.backendAPI, getCollections: async () => collections
             });
         });
 
@@ -338,7 +339,7 @@ describe('MockServerService', () => {
             expect(saved.enabledCollections).toEqual(['c1']);
             expect(loaded).toEqual(['c1']);
             expect(await service.shouldUseMockServer('c2')).toEqual({ shouldUseMock: false, mockBaseUrl: null });
-            expect(statusDisplay.update).toHaveBeenCalledWith(expect.stringContaining('Error toggling collection:'), null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('a failed reload does not prevent a subsequent toggle', async () => {

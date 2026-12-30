@@ -26,7 +26,7 @@ src/
     │                   #   presentation), requestServices, sendControls, endpointSave, RequestFormReader,
     │                   #   keyValueManager, FormBodyManager, codeGenerator, CurlParser
     ├── response/       # Response pane: responseView (shared by every protocol handler), ResponseContainerManager,
-    │                   #   inspection, saving, cookies, performance metrics, statusDisplay
+    │                   #   inspection, saving, cookies, performance metrics, status badge
     ├── protocols/      # protocolRegistry: descriptors, ui data and the send/cancel/isLive handler table
     │                   #   (handlers are registered by features/protocols.feature.js)
     ├── streaming/      # StreamSession and the streamingSend skeleton shared by the streaming protocols, plus SSE

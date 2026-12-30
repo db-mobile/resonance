@@ -4,7 +4,7 @@ describe('VariableService', () => {
     let service;
     let mockRepository;
     let mockProcessor;
-    let mockStatusDisplay;
+    let mockNotifier;
 
     beforeEach(() => {
         mockRepository = {
@@ -21,11 +21,9 @@ describe('VariableService', () => {
             processTemplate: jest.fn()
         };
 
-        mockStatusDisplay = {
-            update: jest.fn()
-        };
+        mockNotifier = { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() };
 
-        service = new VariableService(mockRepository, mockProcessor, mockStatusDisplay);
+        service = new VariableService(mockRepository, mockProcessor, mockNotifier);
     });
 
     describe('getVariablesForCollection', () => {
@@ -44,7 +42,7 @@ describe('VariableService', () => {
             mockRepository.getVariablesForCollection.mockRejectedValue(error);
 
             await expect(service.getVariablesForCollection('collection-1')).rejects.toThrow('Database error');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Error loading variables: Database error', null);
+            expect(mockNotifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -58,7 +56,7 @@ describe('VariableService', () => {
             expect(result).toBe(true);
             expect(mockProcessor.isValidVariableName).toHaveBeenCalledWith('apiKey');
             expect(mockRepository.setVariable).toHaveBeenCalledWith('collection-1', 'apiKey', 'test-key');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Variable "apiKey" saved', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Variable "apiKey" saved');
         });
 
         test('should reject invalid variable names', async () => {
@@ -73,7 +71,7 @@ describe('VariableService', () => {
             mockRepository.setVariable.mockRejectedValue(new Error('Save error'));
 
             await expect(service.setVariable('collection-1', 'apiKey', 'value')).rejects.toThrow('Save error');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Error saving variable: Save error', null);
+            expect(mockNotifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -85,14 +83,14 @@ describe('VariableService', () => {
 
             expect(result).toBe(true);
             expect(mockRepository.deleteVariable).toHaveBeenCalledWith('collection-1', 'apiKey');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Variable "apiKey" deleted', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Variable "apiKey" deleted');
         });
 
         test('should handle deletion errors', async () => {
             mockRepository.deleteVariable.mockRejectedValue(new Error('Delete error'));
 
             await expect(service.deleteVariable('collection-1', 'apiKey')).rejects.toThrow('Delete error');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Error deleting variable: Delete error', null);
+            expect(mockNotifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -108,7 +106,7 @@ describe('VariableService', () => {
             expect(mockProcessor.isValidVariableName).toHaveBeenCalledWith('apiKey');
             expect(mockProcessor.isValidVariableName).toHaveBeenCalledWith('baseUrl');
             expect(mockRepository.setVariablesForCollection).toHaveBeenCalledWith('collection-1', variables, []);
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Variables saved successfully', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Variables saved successfully');
         });
 
         test('should reject if any variable name is invalid', async () => {
@@ -210,7 +208,7 @@ describe('VariableService', () => {
             mockProcessor.isValidVariableName.mockReturnValue(false);
 
             await expect(service.importVariables('collection-1', variables)).rejects.toThrow('Invalid variable name: apiKey');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Error importing variables: Invalid variable name: apiKey', null);
+            expect(mockNotifier.error).not.toHaveBeenCalled();
         });
     });
 });

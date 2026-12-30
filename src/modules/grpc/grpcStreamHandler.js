@@ -31,19 +31,16 @@ async function handleBackendEvent(event) {
 
     if (eventType === 'open') {
         session.transition(tabId, current, { fullMethod, state: 'open' });
-        await session.updateStatus(tabId, 'gRPC stream open');
         await session.append(tabId, `OPEN ${fullMethod}`);
         return;
     }
 
     if (eventType === 'message') {
-        await session.updateStatus(tabId, 'gRPC message received');
         await session.append(tabId, 'RECEIVED', formatMessage(payload.message));
         return;
     }
 
     if (eventType === 'error') {
-        await session.updateStatus(tabId, `gRPC error: ${payload.statusMessage || 'unknown'}`);
         await session.append(
             tabId,
             `ERROR ${payload.status ?? ''}`,
@@ -55,10 +52,6 @@ async function handleBackendEvent(event) {
     if (eventType === 'close') {
         session.transition(tabId, current, { fullMethod, state: 'closed' });
         const trailerStr = payload.trailers ? `\n${JSON.stringify(payload.trailers, null, 2)}` : '';
-        await session.updateStatus(
-            tabId,
-            `gRPC stream closed (${payload.statusMessage || payload.status || 'OK'})`
-        );
         await session.append(
             tabId,
             `CLOSED ${payload.status ?? 0} ${payload.statusMessage || ''}`.trim(),
@@ -128,7 +121,6 @@ export async function startOrSend(opts) {
         try {
             await window.backendAPI.grpc.streamSend(tabId, opts.requestJson);
             await session.append(tabId, 'SENT', formatMessage(opts.requestJson));
-            await session.updateStatus(tabId, 'gRPC message sent');
         } catch (error) {
             toast.error(`gRPC send error: ${error.message || String(error)}`);
         }
@@ -162,7 +154,6 @@ export async function startOrSend(opts) {
         const msg = error.message || String(error);
         toast.error(`gRPC stream error: ${msg}`);
         await session.append(tabId, 'ERROR', msg);
-        await session.updateStatus(tabId, `gRPC stream error: ${msg}`);
 
         if (opts.historyContext) {
             await recordGrpcHistory({

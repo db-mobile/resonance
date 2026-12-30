@@ -26,7 +26,7 @@ export const workspaceTabFeature = {
         const responseContainerManager = new ResponseContainerManager(previewRepository);
 
         const repository = new WorkspaceTabRepository(ctx.backendAPI, ctx.secretStore);
-        const service = new WorkspaceTabService(repository, ctx.statusDisplay);
+        const service = new WorkspaceTabService(repository, ctx.toast);
         const tabBar = new WorkspaceTabBar('workspace-tab-bar-container');
 
         const stateManager = new WorkspaceTabStateManager({

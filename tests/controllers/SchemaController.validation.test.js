@@ -46,7 +46,7 @@ describe('SchemaController response validation', () => {
         };
         controller = new SchemaController({
             repository,
-            statusDisplay: { update: jest.fn() },
+            notifier: { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() },
             backendAPI
         });
         controller.editor = editor;
@@ -158,7 +158,7 @@ describe('SchemaController response validation', () => {
 
     test('shows an error when the backend API is missing', async () => {
         controller.destroy();
-        controller = new SchemaController({ repository, statusDisplay: { update: jest.fn() } });
+        controller = new SchemaController({ repository, notifier: { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() } });
         controller.editor = editor;
 
         await controller._updateValidationStatus();

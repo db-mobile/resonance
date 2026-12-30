@@ -23,7 +23,7 @@ describe('CollectionService folder and request management', () => {
             copyEndpointData: jest.fn().mockResolvedValue(undefined),
             savePersistedUrl: jest.fn().mockResolvedValue(undefined)
         };
-        service = new CollectionService(repository, {}, { update: jest.fn() });
+        service = new CollectionService(repository, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     const saved = () => repository.saveOne.mock.calls.at(-1)[0];

@@ -16,7 +16,7 @@ describe('WorkspaceTabService.reopenTab', () => {
                 set: jest.fn(async (key, value) => { store[key] = value; })
             }
         };
-        service = new WorkspaceTabService(new WorkspaceTabRepository(backendAPI), { update: jest.fn() });
+        service = new WorkspaceTabService(new WorkspaceTabRepository(backendAPI), { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     const closed = () => ({ id: 'old', name: 'Closed', isModified: true, request: { url: 'https://example.com', method: 'GET' } });

@@ -167,7 +167,8 @@ describe('HTTP responses of every status are treated as responses', () => {
         await handleSendRequest();
 
         expect(updateTab).not.toHaveBeenCalled();
-        expect(document.getElementById('status-display').textContent).toContain('Request Failed');
+        expect(document.getElementById('status-display').textContent).toBe('');
+        expect(document.getElementById('status-display').hidden).toBe(true);
         tabController = null;
         bindTabController(null);
     });

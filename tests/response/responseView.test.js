@@ -116,6 +116,18 @@ describe('responseView', () => {
             expect(container.editor.clear).toHaveBeenCalled();
         });
 
+        test('shows the empty state on clear and hides it once content is displayed', async () => {
+            const { clearResponseDisplayForTab, displayResponseWithLineNumbersForTab, app } = await loadResponseView();
+            const container = tabContainer({ wrapper: document.createElement('div') });
+            app.responseContainerManager = managerFor(container);
+
+            clearResponseDisplayForTab('tab-1');
+            expect(container.wrapper.classList.contains('is-empty')).toBe(true);
+
+            displayResponseWithLineNumbersForTab('{}', 'application/json', 'tab-1');
+            expect(container.wrapper.classList.contains('is-empty')).toBe(false);
+        });
+
         test('clears the global editor when no tab container exists', async () => {
             const { clearResponseDisplayForTab, lazyEditor } = await loadResponseView();
 

@@ -50,6 +50,11 @@ intentional exceptions rather than duplicate controls.
 - Accent swatches retain the palette. Primary actions use the darker
   `--accent-action-bg-color` for readable labels; yellow retains its dark label.
   Status badges use an 8% semantic tint. Focus rings use the full semantic color.
+- The response status badge shows the HTTP status of the response and nothing
+  else; it is hidden when there is none (idle, cancelled, transport failure,
+  gRPC, MQTT). Action results use toasts: error for a failure, success for a
+  completed action. Transient progress text is not shown, and one action
+  produces at most one toast: services toast successes, callers report failures.
 - Focus must remain visible, including on actions normally revealed by hover.
   Disabled controls remain distinguishable. Respect reduced-motion settings.
 - Let crowded toolbars and metadata wrap. Keep dialog headers/footers reachable

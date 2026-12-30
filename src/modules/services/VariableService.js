@@ -11,13 +11,13 @@ export class VariableService {
     /**
      * @param {VariableRepository} variableRepository
      * @param {VariableProcessor} variableProcessor
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} notifier
      * @param {EnvironmentRepository} [environmentRepository=null]
      */
-    constructor(variableRepository, variableProcessor, statusDisplay, environmentRepository = null) {
+    constructor(variableRepository, variableProcessor, notifier, environmentRepository = null) {
         this.repository = variableRepository;
         this.processor = variableProcessor;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
         this.environmentRepository = environmentRepository;
         this._events = new ChangeEmitter();
     }
@@ -51,7 +51,7 @@ export class VariableService {
      * @returns {Promise<Object>}
      */
     async getVariablesForCollection(collectionId) {
-        return withErrorReporting(this.statusDisplay, 'Error loading variables', async () => {
+        return withErrorReporting('Error loading variables', async () => {
             const collectionVariables = await this.repository.getVariablesForCollection(collectionId);
             let variables = { ...collectionVariables };
 
@@ -71,14 +71,14 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async setVariable(collectionId, name, value) {
-        return withErrorReporting(this.statusDisplay, 'Error saving variable', async () => {
+        return withErrorReporting('Error saving variable', async () => {
             if (!this.processor.isValidVariableName(name)) {
                 throw new Error(`Invalid variable name: ${name}. Variable names must start with a letter, digit, or underscore, followed by letters, digits, underscores, hyphens, or dots.`);
             }
 
             await this.repository.setVariable(collectionId, name, value);
             this._notifyVariablesChanged(collectionId);
-            this.statusDisplay.update(`Variable "${name}" saved`, null);
+            this.notifier.success(`Variable "${name}" saved`);
             return true;
         });
     }
@@ -89,10 +89,10 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async deleteVariable(collectionId, name) {
-        return withErrorReporting(this.statusDisplay, 'Error deleting variable', async () => {
+        return withErrorReporting('Error deleting variable', async () => {
             await this.repository.deleteVariable(collectionId, name);
             this._notifyVariablesChanged(collectionId);
-            this.statusDisplay.update(`Variable "${name}" deleted`, null);
+            this.notifier.success(`Variable "${name}" deleted`);
             return true;
         });
     }
@@ -104,7 +104,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async setMultipleVariables(collectionId, variables, secretKeys = []) {
-        return withErrorReporting(this.statusDisplay, 'Error saving variables', async () => {
+        return withErrorReporting('Error saving variables', async () => {
             for (const name of Object.keys(variables)) {
                 if (!this.processor.isValidVariableName(name)) {
                     throw new Error(`Invalid variable name: ${name}`);
@@ -113,7 +113,7 @@ export class VariableService {
 
             await this.repository.setVariablesForCollection(collectionId, variables, secretKeys);
             this._notifyVariablesChanged(collectionId);
-            this.statusDisplay.update('Variables saved successfully', null);
+            this.notifier.success('Variables saved successfully');
             return true;
         });
     }
@@ -158,7 +158,7 @@ export class VariableService {
      * @returns {Promise<boolean>}
      */
     async importVariables(collectionId, variables, merge = false) {
-        return withErrorReporting(this.statusDisplay, 'Error importing variables', async () => {
+        return withErrorReporting('Error importing variables', async () => {
             let finalVariables = variables;
 
             if (merge) {

@@ -44,7 +44,6 @@ describe('CollectionRequestPersistenceService with an unreadable collection on d
         service = new CollectionRequestPersistenceService({
             repository,
             collectionService: {},
-            statusDisplay: { update: jest.fn() },
             refreshCollections: jest.fn(),
             formReader: {}
         });

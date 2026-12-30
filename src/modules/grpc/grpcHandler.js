@@ -17,7 +17,6 @@ import {
     grpcProtoStatus
 } from '../core/domElements.js';
 
-import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
 import { responseInspectionSource } from '../response/responseInspectionSource.js';
@@ -26,7 +25,7 @@ import { setRequestInProgress } from '../request/sendControls.js';
 import { getSettings, resolveRequestSettings } from '../state/settingsCache.js';
 import { inFlightRequestFor, newRequestId, trackInFlight } from '../state/inFlightRequests.js';
 import { renderGrpcPanes } from '../response/responseDisplayHelper.js';
-import { getActiveTabId, hasTabs, isTabCurrentlyActive, markTabModified, updateTab } from '../state/activeTab.js';
+import { getActiveTabId, hasTabs, markTabModified, updateTab } from '../state/activeTab.js';
 import { startOrSend as grpcStreamStartOrSend, cancelStream, hasActiveStream } from './grpcStreamHandler.js';
 import { recordGrpcHistory } from './grpcHistory.js';
 import { createKeyValueRow, isKeyValueInput } from '../request/keyValueManager.js';
@@ -324,13 +323,12 @@ async function loadMethods(target, serviceName) {
 async function onConnect() {
     const rawTarget = grpcTargetInput?.value?.trim();
     if (!rawTarget) {
-        updateStatusDisplay('gRPC target is empty', null);
+        toast.error('gRPC target is empty');
         return;
     }
 
     try {
         setGrpcStatus('Connecting…', 'connecting');
-        updateStatusDisplay('Connecting to gRPC server...', null);
 
         const target = await resolveGrpcTarget(rawTarget);
         const services = await loadServices(target);
@@ -353,11 +351,9 @@ async function onConnect() {
         populateMethodOptions(methods);
 
         setGrpcStatus('Connected', 'connected');
-        updateStatusDisplay('gRPC connected', null);
     } catch (error) {
         setGrpcStatus('Error', 'error');
         toast.error(`gRPC connect error: ${error.message || String(error)}`);
-        updateStatusDisplay(`gRPC connect error: ${error.message || String(error)}`, null);
     }
 }
 
@@ -386,7 +382,6 @@ async function onServiceChange() {
     } catch (error) {
         setGrpcStatus('Error', 'error');
         toast.error(`gRPC methods error: ${error.message || String(error)}`);
-        updateStatusDisplay(`gRPC methods error: ${error.message || String(error)}`, null);
     }
 }
 
@@ -477,7 +472,6 @@ async function ensureProtoLoaded() {
     } catch (error) {
         const msg = error.message || String(error);
         toast.error(`Proto file unavailable: ${msg}`);
-        updateStatusDisplay(`Proto file unavailable: ${msg}`, null);
         return false;
     }
 }
@@ -487,7 +481,7 @@ async function ensureProtoLoaded() {
  * @returns {void}
  */
 function reportVariableError(error) {
-    updateStatusDisplay(`Variable processing error: ${error.message || String(error)}`, null);
+    toast.error(`Variable processing error: ${error.message || String(error)}`);
 }
 
 /**
@@ -507,7 +501,7 @@ async function prepareGrpcSend() {
     const fullMethod = grpcMethodSelect?.value;
 
     if (!rawTarget || !fullMethod) {
-        updateStatusDisplay('gRPC target/method missing', null);
+        toast.error('gRPC target/method missing');
         return null;
     }
 
@@ -611,15 +605,9 @@ async function invokeGrpcUnary({ target, fullMethod, requestJson, metadata, prot
     const requestId = newRequestId();
     const untrack = trackInFlight(requestTabId, requestId);
     const { timeout } = await resolveRequestSettings();
-    const showStatus = async (text) => {
-        if (await isTabCurrentlyActive(requestTabId)) {
-            updateStatusDisplay(text, null);
-        }
-    };
 
     setRequestInProgress(true);
     try {
-        await showStatus('Sending gRPC request...');
         displayResponseWithLineNumbersForTab('Sending gRPC request...', null, requestTabId);
 
         const unaryRequest = {
@@ -638,7 +626,6 @@ async function invokeGrpcUnary({ target, fullMethod, requestJson, metadata, prot
         if (inFlightRequestFor(requestTabId) !== requestId) {return;}
         if (result.cancelled) {
             displayResponseWithLineNumbersForTab('Request was cancelled', null, requestTabId);
-            await showStatus('Request cancelled');
             return;
         }
 
@@ -657,15 +644,12 @@ async function invokeGrpcUnary({ target, fullMethod, requestJson, metadata, prot
         renderGrpcPanes(containerElements, grpcPanes);
         containerElements?.inspection?.setSource(responseInspectionSource({ ...result, isJson: true }));
 
-        await showStatus(result.success ? 'gRPC OK' : `gRPC error: ${result.statusMessage || 'unknown'}`);
-
         if (inFlightRequestFor(requestTabId) !== requestId) {return;}
         await persistGrpcResult(requestTabId, result, grpcPanes, Date.now() - startedAt, historyContext, containerElements);
     } catch (error) {
         if (inFlightRequestFor(requestTabId) !== requestId) {return;}
         const msg = error.message || String(error);
         toast.error(`gRPC send error: ${msg}`);
-        await showStatus(`gRPC send error: ${msg}`);
         displayResponseWithLineNumbersForTab(`Error: ${msg}`, null, requestTabId);
 
         await recordGrpcHistory({
@@ -734,7 +718,6 @@ export async function loadProtoFile(protoPath, includePaths = null) {
             grpcProtoStatus.textContent = 'Loading…';
             grpcProtoStatus.setAttribute('data-state', 'connecting');
         }
-        updateStatusDisplay('Parsing proto file...', null);
 
         const protoInfo = await window.backendAPI.grpc.parseProtoFile(protoPath, includePathsArg(includePaths));
 
@@ -754,15 +737,12 @@ export async function loadProtoFile(protoPath, includePaths = null) {
             });
         }
 
-        updateStatusDisplay(`Loaded proto: ${protoInfo.package || protoPath}`, null);
-
         return protoInfo;
     } catch (error) {
         setProtoStatusError('Failed');
         pendingIncludePaths = includePaths ? [...includePaths] : [];
         renderIncludePaths(pendingIncludePaths, true);
         toast.error(`Proto load error: ${error.message || String(error)}`);
-        updateStatusDisplay(`Proto load error: ${error.message || String(error)}`, null);
         throw error;
     }
 }
@@ -779,7 +759,6 @@ function clearProtoFile() {
     clearChildren(grpcServiceSelect);
     clearChildren(grpcMethodSelect);
     updateMethodKindBadge(null);
-    updateStatusDisplay('Proto file cleared', null);
 }
 
 export function initGrpcUI() {
@@ -859,13 +838,11 @@ async function onGenerateSkeleton() {
     const fullMethod = grpcMethodSelect?.value;
 
     if (!fullMethod) {
-        updateStatusDisplay('Select a method first', null);
+        toast.error('Select a method first');
         return;
     }
 
     try {
-        updateStatusDisplay('Generating input skeleton...', null);
-        
         let skeleton;
         if (activeSource.kind === 'proto' && activeSource.protoPath) {
             if (!(await ensureProtoLoaded())) {
@@ -875,7 +852,7 @@ async function onGenerateSkeleton() {
         } else {
             const rawTarget = grpcTargetInput?.value?.trim();
             if (!rawTarget) {
-                updateStatusDisplay('Enter a target first', null);
+                toast.error('Enter a target first');
                 return;
             }
             const target = await resolveGrpcTarget(rawTarget);
@@ -893,9 +870,8 @@ async function onGenerateSkeleton() {
             app.grpcBodyEditor.setContent(formatted);
         }
 
-        updateStatusDisplay('Input skeleton generated', null);
     } catch (error) {
-        updateStatusDisplay(`Skeleton error: ${error.message || String(error)}`, null);
+        toast.error(`Skeleton error: ${error.message || String(error)}`);
     }
 }
 
@@ -911,7 +887,6 @@ async function onLoadProtoFile() {
         
         updateProtoUI(true, protoPath);
     } catch (error) {
-        updateStatusDisplay(`Failed to load proto: ${error.message || String(error)}`, null);
     }
 }
 

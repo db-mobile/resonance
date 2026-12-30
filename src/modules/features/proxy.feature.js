@@ -12,7 +12,7 @@ export const proxyFeature = {
     name: 'proxy',
     create(ctx) {
         const repository = new ProxyRepository(ctx.backendAPI);
-        const service = new ProxyService(repository, ctx.statusDisplay);
+        const service = new ProxyService(repository);
         const controller = new ProxyController(service, ctx.backendAPI);
         return { repository, service, controller };
     },

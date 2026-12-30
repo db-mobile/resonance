@@ -20,7 +20,6 @@ describe('protocol savers skip the sidebar refresh', () => {
         service = new CollectionRequestPersistenceService({
             repository,
             collectionService: { saveBodyState: jest.fn() },
-            statusDisplay: { update: jest.fn() },
             refreshCollections,
             formReader: {
                 read: jest.fn(() => ({ ...EMPTY_FORM })),

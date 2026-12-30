@@ -18,7 +18,7 @@ describe('CollectionService auto-folder id uniqueness', () => {
             updateMetadata: jest.fn().mockResolvedValue(undefined),
             savePersistedUrl: jest.fn().mockResolvedValue(undefined)
         };
-        service = new CollectionService(repository, {}, { update: jest.fn() });
+        service = new CollectionService(repository, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     const addRequest = (path) => service.addRequestToCollection('c1', {

@@ -60,7 +60,7 @@ async function reportError(tabId, attempt, error, terminal = true, transportFail
     await session.append(tabId, 'ERROR', message);
     if (owns(tabId, attempt)) {
         const open = getWebSocketState(tabId) === 'open';
-        await session.updateStatus(tabId, open ? `${name} connected` : `${name} disconnected`, open ? 101 : null);
+        await session.showHttpStatus(tabId, open ? 101 : null);
     }
 }
 
@@ -69,7 +69,7 @@ async function recordCancellation(tabId, attempt) {
     attempt.cancelRecorded = true;
     session.transition(tabId, session.get(tabId), { state: 'closed' });
     await session.append(tabId, 'CANCELLED');
-    if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${nameFor(tabId)} disconnected`, null); }
+    if (owns(tabId, attempt)) { await session.showHttpStatus(tabId); }
 }
 
 async function handleBackendEvent({ payload = {} }) {
@@ -77,7 +77,6 @@ async function handleBackendEvent({ payload = {} }) {
     const current = session.get(tabId);
     if (!current || current.connectionId !== connectionId) { return; }
     const { attempt } = current;
-    const name = transportName(current);
     if (eventType === 'open') {
         if (current.state !== 'connecting' || attempt.stopRequested) { return; }
         session.transition(tabId, current, { state: 'open' });
@@ -85,7 +84,7 @@ async function handleBackendEvent({ payload = {} }) {
             ? ` [Socket.IO${payload.sessionId ? ` sid ${payload.sessionId}` : ''}]`
             : (payload.protocol ? ` [${payload.protocol}]` : '');
         await session.append(tabId, `CONNECTED ${current.url}${detail}`);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} connected`, 101); }
+        if (owns(tabId, attempt)) { await session.showHttpStatus(tabId, 101); }
     } else if (eventType === 'message' || eventType === 'ack') {
         if (current.state !== 'open' || attempt.stopRequested) { return; }
         if (eventType === 'ack') {
@@ -96,7 +95,6 @@ async function handleBackendEvent({ payload = {} }) {
         } else {
             await session.append(tabId, 'RECEIVED', payload.message || '');
         }
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} message received`, 101); }
     } else if (eventType === 'cancelled') {
         await recordCancellation(tabId, attempt);
     } else if (eventType === 'error') {
@@ -110,7 +108,7 @@ async function handleBackendEvent({ payload = {} }) {
         }
         if (!owns(tabId, attempt)) { return; }
         await session.append(tabId, `CLOSED ${code}${payload.reason ? ` ${payload.reason}` : ''}`);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${name} closed (${code})`, null); }
+        if (owns(tabId, attempt)) { await session.showHttpStatus(tabId); }
     }
 }
 
@@ -142,9 +140,9 @@ export async function handleWebSocketConnect({ tabId, url, headers = {}, protoco
         const changedUrl = previous?.url !== normalizedUrl;
         session.transition(tabId, session.get(tabId), { url: normalizedUrl, ...(changedUrl ? { transcript: '' } : {}) });
         if (changedUrl) { clearResponseDisplayForTab(tabId); }
+        await session.showHttpStatus(tabId);
         const [tls, settings] = await Promise.all([resolveTlsOptions(normalizedUrl), resolveRequestSettings()]);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
-        await session.updateStatus(tabId, `${nameFor(tabId)} connecting...`, null);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
         const offered = !socketio && Array.isArray(prepared.protocols) ? prepared.protocols.filter(Boolean) : [];
         attempt.registration = window.backendAPI.websocket.connect({
@@ -191,7 +189,6 @@ async function transmit(tabId, prepare, deliver) {
         const { label, content } = await deliver(prepared, connectionId);
         if (!owns(tabId, attempt) || attempt.stopRequested) { return; }
         await session.append(tabId, label, content);
-        if (owns(tabId, attempt)) { await session.updateStatus(tabId, `${transportName(current)} message sent`, 101); }
     } catch (error) {
         await reportError(tabId, attempt, error, false, !preparing);
     } finally {

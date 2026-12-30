@@ -62,8 +62,8 @@ export const collectionFeature = {
         const repository = new CollectionRepository(ctx.backendAPI, ctx.secretStore);
         const variableRepository = new VariableRepository(ctx.backendAPI, ctx.secretStore);
         const schemaProcessor = new SchemaProcessor();
-        const service = new CollectionService(repository, schemaProcessor, ctx.statusDisplay, ctx.toast ?? null);
-        const variableService = new VariableService(variableRepository, new VariableProcessor(), ctx.statusDisplay);
+        const service = new CollectionService(repository, schemaProcessor, ctx.toast, ctx.toast ?? null);
+        const variableService = new VariableService(variableRepository, new VariableProcessor(), ctx.toast);
         const renderer = new CollectionRenderer('collections-list', {
             load: () => repository.getCollectionExpansionStates(),
             save: (state) => repository.saveCollectionExpansionStates(state)
@@ -99,7 +99,6 @@ export const collectionFeature = {
             repository,
             collectionService: service,
             docGeneratorService,
-            statusDisplay: ctx.statusDisplay,
             collectionDialogs,
             curlImportDialog,
             refreshCollections,
@@ -110,7 +109,6 @@ export const collectionFeature = {
         const requestPersistenceService = new CollectionRequestPersistenceService({
             repository,
             collectionService: service,
-            statusDisplay: ctx.statusDisplay,
             refreshCollections: () => refreshCollections(true),
             formReader,
             getActiveTab: () => ctx.get('workspaceTabController')?.getActiveTab(),

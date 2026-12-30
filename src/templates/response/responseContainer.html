@@ -1,5 +1,10 @@
 <template id="tpl-response-container">
-    <div class="workspace-tab-response u-flex u-flex-col is-hidden">
+    <div class="workspace-tab-response u-flex u-flex-col is-hidden is-empty">
+        <div class="status-page compact response-empty">
+            <span class="status-page-icon icon icon-64 icon-spark" aria-hidden="true"></span>
+            <p class="status-page-title" data-i18n="request.response_empty_title">No response yet</p>
+            <p class="status-page-description" data-i18n="request.response_empty_hint">Send the request to see the response here (Ctrl+Enter)</p>
+        </div>
         <div class="tab-content active" role="tabpanel" data-role="response-body">
             <div class="response-toolbar u-flex u-items-center">
                 <div class="language-selector-container">

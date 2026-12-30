@@ -7,16 +7,16 @@ export class RunnerService {
     /**
      * @param {RunnerRepository} repository
      * @param {Object} backendAPI
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} notifier
      * @param {{pipeline: import('./RequestPipeline.js').RequestPipeline, addHistoryEntry?: Function}} deps
      */
-    constructor(repository, backendAPI, statusDisplay, { pipeline, addHistoryEntry = null } = {}) {
+    constructor(repository, backendAPI, notifier, { pipeline, addHistoryEntry = null } = {}) {
         if (!pipeline) {
             throw new Error('RunnerService needs a RequestPipeline');
         }
         this.repository = repository;
         this.backendAPI = backendAPI;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
         this.pipeline = pipeline;
         this.addHistoryEntry = addHistoryEntry;
         this.collectionRepository = pipeline.collectionRepository;
@@ -58,10 +58,7 @@ export class RunnerService {
      */
     async createRunner(collectionId, runnerData) {
         const runner = await this.repository.add(collectionId, runnerData);
-        this.statusDisplay?.update(
-            translate('runner.created', 'Runner "{{name}}" created', { name: runner.name }),
-            null
-        );
+        this.notifier?.success(translate('runner.created', 'Runner "{{name}}" created', { name: runner.name }));
         return runner;
     }
 
@@ -69,15 +66,13 @@ export class RunnerService {
      * @param {string} collectionId
      * @param {string} id
      * @param {Object} updates
+     * @param {{notify?: boolean}} [options]
      * @returns {Promise<Object|null>}
      */
-    async updateRunner(collectionId, id, updates) {
+    async updateRunner(collectionId, id, updates, { notify = true } = {}) {
         const runner = await this.repository.update(collectionId, id, updates);
-        if (runner) {
-            this.statusDisplay?.update(
-                translate('runner.saved', 'Runner "{{name}}" saved', { name: runner.name }),
-                null
-            );
+        if (runner && notify) {
+            this.notifier?.success(translate('runner.saved', 'Runner "{{name}}" saved', { name: runner.name }));
         }
         return runner;
     }
@@ -90,7 +85,7 @@ export class RunnerService {
     async deleteRunner(collectionId, id) {
         const success = await this.repository.delete(collectionId, id);
         if (success) {
-            this.statusDisplay?.update(translate('runner.deleted', 'Runner deleted'), null);
+            this.notifier?.success(translate('runner.deleted', 'Runner deleted'));
         }
         return success;
     }
@@ -239,7 +234,6 @@ export class RunnerService {
             return;
         }
         this._execution?.cancel().catch(() => {});
-        this.statusDisplay?.update(translate('runner.stopping', 'Stopping runner...'), null);
     }
 
     async _recordHistory(data) {

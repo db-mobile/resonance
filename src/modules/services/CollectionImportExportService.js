@@ -47,7 +47,6 @@ export class CollectionImportExportService {
      * @param {CollectionRepository} options.repository
      * @param {CollectionService} options.collectionService
      * @param {DocGeneratorService} options.docGeneratorService
-     * @param {IStatusDisplay} options.statusDisplay
      * @param {CollectionDialogs} options.collectionDialogs
      * @param {CurlImportDialog} options.curlImportDialog
      * @param {Function} options.refreshCollections
@@ -60,7 +59,6 @@ export class CollectionImportExportService {
         repository,
         collectionService,
         docGeneratorService,
-        statusDisplay,
         collectionDialogs,
         curlImportDialog,
         refreshCollections,
@@ -72,7 +70,6 @@ export class CollectionImportExportService {
         this.repository = repository;
         this.collectionService = collectionService;
         this.docGeneratorService = docGeneratorService;
-        this.statusDisplay = statusDisplay;
         this.collectionDialogs = collectionDialogs;
         this.curlImportDialog = curlImportDialog;
         this.refreshCollections = refreshCollections;
@@ -113,8 +110,6 @@ export class CollectionImportExportService {
                 return;
             }
 
-            this.statusDisplay.update('Generating documentation...', null);
-
             const format = DOC_FORMATS[options.format] ?? DOC_FORMATS.markdown;
             const content = await this.docGeneratorService[format.generate](collection, {
                 includePersistedData: options.includeExamples,
@@ -130,9 +125,7 @@ export class CollectionImportExportService {
                 toast.error(translate('docs.error', 'Failed to generate documentation'));
             }
 
-            this.statusDisplay.update('', null);
         } catch (error) {
-            this.statusDisplay.update('', null);
             toast.error(`Documentation generation failed: ${error.message}`);
         }
     }
@@ -144,7 +137,6 @@ export class CollectionImportExportService {
                 importKind: 'collection'
             });
             if (!importOptions) {
-                this.statusDisplay.update('Import cancelled', null);
                 return null;
             }
 
@@ -154,7 +146,6 @@ export class CollectionImportExportService {
             );
 
             if (!result) {
-                this.statusDisplay.update('Import cancelled', null);
                 return null;
             }
 
@@ -237,7 +228,7 @@ export class CollectionImportExportService {
 
             const targetCollection = await this._resolveCurlTarget(result, collections);
             if (!targetCollection) {
-                this.statusDisplay.update('Collection not found', null);
+                toast.error('Collection not found');
                 return;
             }
 

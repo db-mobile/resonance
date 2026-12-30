@@ -17,6 +17,10 @@
   background-color: var(--shade-color);
 }
 
+.status-display[hidden] {
+  display: none;
+}
+
 .badge.success,
 .status-badge.is-success,
 .runner-results-detail-status.is-success,

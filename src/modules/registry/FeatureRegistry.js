@@ -3,7 +3,7 @@
  * @module registry/FeatureRegistry
  * @typedef {Object} FeatureContext
  * @property {Object} backendAPI
- * @property {Object} statusDisplay
+ * @property {Object} toast
  * @property {Object} secretStore
  * @property {Map<string, *>} _shared
  * @property {(name: string, value: *) => *} provide

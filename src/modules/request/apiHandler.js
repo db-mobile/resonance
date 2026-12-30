@@ -7,7 +7,7 @@ import { captureManualBody } from '../services/manualRequestTemplates.js';
 import { translate } from '../utils/translate.js';
 import { urlInput, methodSelect } from '../core/domElements.js';
 import { toast } from '../ui/Toast.js';
-import { updateStatusDisplay, updateResponseTime, updateResponseSize } from '../response/statusDisplay.js';
+import { showHttpStatus, clearHttpStatus, updateResponseTime, updateResponseSize } from '../response/statusDisplay.js';
 import { parseKeyValuePairs, parseKeyValueRows } from './keyValueManager.js';
 import { requestSendsBody } from '../utils/bodyMethods.js';
 import { inFlightRequestFor, trackInFlight } from '../state/inFlightRequests.js';
@@ -38,7 +38,7 @@ import {
     isSubscriptionActive
 } from '../graphql/graphqlSubscriptionHandler.js';
 import { selectActiveOperationType } from '../graphql/graphqlTransportWs.js';
-import { showStatusIfActive } from '../streaming/streamSession.js';
+import { showHttpStatusIfActive } from '../streaming/streamSession.js';
 import { getActiveTabId, hasTabs, isTabCurrentlyActive, markTabClean, updateTab } from '../state/activeTab.js';
 import { clearResponsePanes, displayResponsePanes, displayErrorResponsePanes } from '../response/responseDisplayHelper.js';
 import { setResponseMeta, suggestedFileName } from '../response/responseSaver.js';
@@ -81,11 +81,12 @@ async function cancelHttpRequest() {
         const execution = manualExecutions.get(requestTabId);
         if (!execution) { return; }
         await execution.cancel();
-        await showStatusIfActive(requestTabId, 'Request cancelled');
+        await showHttpStatusIfActive(requestTabId);
         displayResponseWithLineNumbersForTab('Request was cancelled by user', null, requestTabId);
         clearResponsePanes(requestTabId, globalResponseElements());
     } catch (error) {
-        updateStatusDisplay('Error cancelling request', null);
+        clearHttpStatus();
+        toast.error('Error cancelling request');
         updateResponseTime(null);
         updateResponseSize(null);
     } finally {
@@ -131,7 +132,7 @@ async function handleGraphQLSubscriptionRequest() {
         queryParams
     });
     if (!prepared.ok) {
-        updateStatusDisplay(prepared.error, null);
+        toast.error(prepared.error);
         return;
     }
     const { url, variables, processor } = prepared;
@@ -154,7 +155,7 @@ async function handleGraphQLSubscriptionRequest() {
             url, headers, query, variables: parsedVariables, operationName
         });
     } catch (error) {
-        updateStatusDisplay(variableProcessingError(error), null);
+        toast.error(variableProcessingError(error));
     }
 }
 
@@ -199,7 +200,7 @@ async function handleSendError(error, { requestConfig, requestTabId, historySens
     clearGraphQLErrorsBadge(requestTabId);
 
     if (await isTabCurrentlyActive(requestTabId)) {
-        updateStatusDisplay(status ? `${status}${statusText ? ` ${statusText}` : ''}` : 'Request Failed', status);
+        showHttpStatus(status, statusText);
         updateResponseTime(error.ttfb);
         updateResponseSize(error.size);
     }
@@ -291,7 +292,7 @@ async function sendHttpRequest() {
         } else if (result.status === 'skipped') {
             const message = translate('runner.flow.skipped', 'Skipped by pre-request script');
             displayResponseWithLineNumbersForTab(message, null, requestTabId);
-            await showStatusIfActive(requestTabId, message);
+            await showHttpStatusIfActive(requestTabId);
         } else {
             throw Object.assign(new Error(result.error || 'Request failed'), result.apiResponse || {});
         }
@@ -365,7 +366,7 @@ async function handleReceivedResponse(result, { requestConfig, requestTabId, url
 
 
     if (await isTabCurrentlyActive(requestTabId)) {
-        updateStatusDisplay(`Status: ${result.status} ${result.statusText || ''}`.trim(), result.status);
+        showHttpStatus(result.status, result.statusText || '');
         updateResponseTime(result.ttfb);
         updateResponseSize(result.size);
         setRequestInProgress(false);
@@ -435,7 +436,7 @@ export async function handleGenerateCurl() {
         url: urlInput.value.trim(), pathParams, headers, queryParams, refreshOAuth: false
     });
     if (!prepared.ok) {
-        updateStatusDisplay(prepared.error, null);
+        toast.error(prepared.error);
         return;
     }
     const { url, variables: resolvedVariables, processor } = prepared;
@@ -454,7 +455,7 @@ export async function handleGenerateCurl() {
             variables: resolvedVariables
         });
         if (captured.error) {
-            updateStatusDisplay(`Invalid Body JSON: ${captured.error}`, null);
+            toast.error(`Invalid Body JSON: ${captured.error}`);
             return;
         }
         ({ body, bodyType } = captured);

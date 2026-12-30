@@ -15,7 +15,7 @@ export const mockServerFeature = {
         const repository = new MockServerRepository(ctx.backendAPI);
         const service = new MockServerService({
             repository,
-            statusDisplay: ctx.statusDisplay,
+            notifier: ctx.toast,
             backendAPI: ctx.backendAPI,
             getCollections: () => ctx.get('collectionRepository').getAll()
         });

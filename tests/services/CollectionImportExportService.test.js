@@ -43,7 +43,6 @@ describe('CollectionImportExportService', () => {
                 generateHtml: jest.fn().mockResolvedValue('<html>'),
                 generateMarkdown: jest.fn().mockResolvedValue('# md')
             },
-            statusDisplay: { update: jest.fn() },
             collectionDialogs: { showDocOptionsDialog: jest.fn() },
             curlImportDialog: { show: jest.fn() },
             refreshCollections: jest.fn().mockResolvedValue(undefined),
@@ -123,7 +122,6 @@ describe('CollectionImportExportService', () => {
 
             deps.backendAPI.collections.importCollectionFile.mockResolvedValue(null);
             await expect(service.importCollectionFile()).resolves.toBeNull();
-            expect(deps.statusDisplay.update).toHaveBeenCalledWith('Import cancelled', null);
             expect(toast.success).not.toHaveBeenCalled();
         });
 
@@ -181,7 +179,6 @@ describe('CollectionImportExportService', () => {
             await service.handleGenerateDocumentation(collection);
 
             expect(deps.backendAPI.docs.save).not.toHaveBeenCalled();
-            expect(deps.statusDisplay.update).not.toHaveBeenCalled();
         });
 
         test('generates HTML with the html extension and mime type', async () => {
@@ -196,10 +193,6 @@ describe('CollectionImportExportService', () => {
                 languages: ['curl']
             });
             expect(deps.backendAPI.docs.save).toHaveBeenCalledWith('My_API_v2__docs.html', '<html>', 'text/html');
-            expect(deps.statusDisplay.update.mock.calls).toEqual([
-                ['Generating documentation...', null],
-                ['', null]
-            ]);
             expect(toast.success).toHaveBeenCalledWith('Documentation generated successfully');
         });
 
@@ -236,7 +229,6 @@ describe('CollectionImportExportService', () => {
             await service.handleGenerateDocumentation(collection);
 
             expect(toast.error).toHaveBeenCalledWith('Documentation generation failed: kaput');
-            expect(deps.statusDisplay.update).toHaveBeenLastCalledWith('', null);
         });
     });
 
@@ -309,7 +301,7 @@ describe('CollectionImportExportService', () => {
 
             await service.handleImportCurl(null);
 
-            expect(deps.statusDisplay.update).toHaveBeenCalledWith('Collection not found', null);
+            expect(toast.error).toHaveBeenCalledWith('Collection not found');
             expect(deps.collectionService.addRequestToCollection).not.toHaveBeenCalled();
         });
 

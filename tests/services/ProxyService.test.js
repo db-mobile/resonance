@@ -9,7 +9,7 @@ describe('ProxyService', () => {
             getProxySettings: jest.fn().mockResolvedValue({ enabled: false }),
             saveProxySettings: jest.fn(async settings => ({ ...settings, saved: true }))
         };
-        service = new ProxyService(repository, { update: jest.fn() });
+        service = new ProxyService(repository, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     test('updateSettings validates, saves and notifies listeners with the raw settings', async () => {

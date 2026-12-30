@@ -13,7 +13,7 @@ describe('RunnerService', () => {
     let service;
     let mockRepository;
     let mockBackendAPI;
-    let mockStatusDisplay;
+    let mockNotifier;
     let mockEnvironmentService;
 
     beforeEach(() => {
@@ -43,20 +43,18 @@ describe('RunnerService', () => {
             }
         };
 
-        mockStatusDisplay = {
-            update: jest.fn()
-        };
+        mockNotifier = { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() };
 
         const pipeline = createRequestPipeline({
             backendAPI: mockBackendAPI,
             secretStore: null,
-            statusDisplay: mockStatusDisplay,
+            notifier: mockNotifier,
             collectionRepository: new CollectionRepository(mockBackendAPI, null),
             environmentRepository: new EnvironmentRepository(mockBackendAPI, null),
             mockServerService: new MockServerService({ repository: new MockServerRepository(mockBackendAPI), backendAPI: mockBackendAPI }),
             certificates: new CertificateService(new CertificateRepository(mockBackendAPI))
         });
-        service = new RunnerService(mockRepository, mockBackendAPI, mockStatusDisplay, { pipeline });
+        service = new RunnerService(mockRepository, mockBackendAPI, mockNotifier, { pipeline });
 
         mockEnvironmentService = {
             getActiveEnvironment: jest.fn().mockResolvedValue({ id: 'env1', name: 'Dev', secretKeys: [] }),
@@ -85,7 +83,7 @@ describe('RunnerService', () => {
 
             expect(result).toEqual(createdRunner);
             expect(mockRepository.add).toHaveBeenCalledWith('c1', runnerData);
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Runner "New Runner" created', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Runner "New Runner" created');
         });
     });
 
@@ -99,7 +97,7 @@ describe('RunnerService', () => {
 
             expect(result).toEqual(updatedRunner);
             expect(mockRepository.update).toHaveBeenCalledWith('c1', 'runner_1', updates);
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Runner "Updated Runner" saved', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Runner "Updated Runner" saved');
         });
 
         test('should return null for non-existent runner', async () => {
@@ -108,7 +106,7 @@ describe('RunnerService', () => {
             const result = await service.updateRunner('c1', 'non_existent', { name: 'Test' });
 
             expect(result).toBeNull();
-            expect(mockStatusDisplay.update).not.toHaveBeenCalled();
+            expect(mockNotifier.success).not.toHaveBeenCalled();
         });
     });
 
@@ -120,7 +118,7 @@ describe('RunnerService', () => {
 
             expect(result).toBe(true);
             expect(mockRepository.delete).toHaveBeenCalledWith('c1', 'runner_1');
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Runner deleted', null);
+            expect(mockNotifier.success).toHaveBeenCalledWith('Runner deleted');
         });
 
         test('should return false for non-existent runner', async () => {
@@ -129,7 +127,7 @@ describe('RunnerService', () => {
             const result = await service.deleteRunner('c1', 'non_existent');
 
             expect(result).toBe(false);
-            expect(mockStatusDisplay.update).not.toHaveBeenCalled();
+            expect(mockNotifier.success).not.toHaveBeenCalled();
         });
     });
 
@@ -170,7 +168,7 @@ describe('RunnerService', () => {
     });
 
     describe('stopExecution', () => {
-        test('cancels the execution and reports when running', () => {
+        test('cancels the execution when running', () => {
             service.isRunning = true;
             const cancel = jest.fn().mockResolvedValue(undefined);
             service._execution = { cancel };
@@ -178,7 +176,7 @@ describe('RunnerService', () => {
             service.stopExecution();
 
             expect(cancel).toHaveBeenCalled();
-            expect(mockStatusDisplay.update).toHaveBeenCalledWith('Stopping runner...', null);
+            expect(mockNotifier.success).not.toHaveBeenCalled();
         });
 
         test('should do nothing when not running', () => {
@@ -186,7 +184,7 @@ describe('RunnerService', () => {
 
             service.stopExecution();
 
-            expect(mockStatusDisplay.update).not.toHaveBeenCalled();
+            expect(mockNotifier.success).not.toHaveBeenCalled();
         });
     });
 

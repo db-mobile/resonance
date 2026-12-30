@@ -63,7 +63,7 @@ jest.mock('../../src/modules/ui/ConfirmDialog.js', () => ({
 }));
 
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn()
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn()
 }));
 
 jest.mock('../../src/modules/core/templateLoader.js', () => ({
@@ -87,7 +87,7 @@ describe('RunnerController', () => {
         backendAPI: mockBackendAPI,
         repository: new RunnerRepository(mockBackendAPI),
         historyRepository: new RunnerHistoryRepository(mockBackendAPI),
-        statusDisplay: { update: jest.fn() },
+        notifier: { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() },
         getCollections: mockGetCollections,
         ...overrides
     });
@@ -180,7 +180,7 @@ describe('RunnerController', () => {
 
             await controller._handleSave(runnerData);
 
-            expect(controller.service.updateRunner).toHaveBeenCalledWith('collection_1', 'runner_1', runnerData);
+            expect(controller.service.updateRunner).toHaveBeenCalledWith('collection_1', 'runner_1', runnerData, {});
         });
 
         test('refuses to save a runner that has no collection yet', async () => {
@@ -500,7 +500,7 @@ describe('RunnerController', () => {
 
             await controller._handleRun(runnerData);
 
-            expect(controller.service.updateRunner).toHaveBeenCalledWith('collection_1', 'runner_1', runnerData);
+            expect(controller.service.updateRunner).toHaveBeenCalledWith('collection_1', 'runner_1', runnerData, { notify: false });
             expect(controller.service.executeRunner).toHaveBeenCalledWith('collection_1', 'runner_1', expect.any(Function));
             expect(controller.panel.showResults).toHaveBeenCalledWith(results);
         });
@@ -534,60 +534,18 @@ describe('RunnerController', () => {
     });
 
     describe('_handleServiceEvent', () => {
-        const { updateStatusDisplay } = require('../../src/modules/response/statusDisplay.js');
+        const { showHttpStatus } = require('../../src/modules/response/statusDisplay.js');
 
         beforeEach(async () => {
             await controller.initialize(document.createElement('div'));
         });
 
-        test('should handle run-started event', () => {
+        test('run events never write to the response status badge', () => {
             controller._handleServiceEvent('run-started', { total: 5 });
+            controller._handleServiceEvent('request-completed', { index: 0, result: { status: 'success', statusCode: 200 } });
+            controller._handleServiceEvent('run-completed', { passed: 5, failed: 0, totalTime: 1000 });
 
-            expect(updateStatusDisplay).toHaveBeenCalledWith('Running 5 requests...', null);
-        });
-
-        test('should handle request-completed success event', () => {
-            controller._handleServiceEvent('request-completed', {
-                index: 0,
-                result: { status: 'success', statusCode: 200 }
-            });
-
-            expect(updateStatusDisplay).toHaveBeenCalledWith('Request 1: 200', 200);
-        });
-
-        test('should handle request-completed error event', () => {
-            controller._handleServiceEvent('request-completed', {
-                index: 0,
-                result: { status: 'error', error: 'Connection failed' }
-            });
-
-            expect(updateStatusDisplay).toHaveBeenCalledWith('Request 1: Connection failed', null);
-        });
-
-        test('should handle run-completed event', () => {
-            controller._handleServiceEvent('run-completed', {
-                passed: 3,
-                failed: 1,
-                totalTime: 1500
-            });
-
-            expect(updateStatusDisplay).toHaveBeenCalledWith(
-                'Completed: 3 passed, 1 failed (1500ms)',
-                null
-            );
-        });
-
-        test('should show success status when all passed', () => {
-            controller._handleServiceEvent('run-completed', {
-                passed: 5,
-                failed: 0,
-                totalTime: 1000
-            });
-
-            expect(updateStatusDisplay).toHaveBeenCalledWith(
-                'Completed: 5 passed, 0 failed (1000ms)',
-                200
-            );
+            expect(showHttpStatus).not.toHaveBeenCalled();
         });
     });
 

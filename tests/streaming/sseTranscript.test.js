@@ -3,7 +3,7 @@ jest.mock('../../src/modules/response/responseView.js', () => ({
     displayResponseWithLineNumbersForTab: jest.fn(), clearResponseDisplayForTab: jest.fn()
 }));
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn(), updateResponseTime: jest.fn(), updateResponseSize: jest.fn()
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn(), updateResponseTime: jest.fn(), updateResponseSize: jest.fn()
 }));
 jest.mock('../../src/modules/core/tlsOptions.js', () => ({ resolveTlsOptions: jest.fn().mockResolvedValue({}) }));
 

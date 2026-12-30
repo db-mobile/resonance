@@ -1,6 +1,5 @@
 import { clearResponseDisplayForTab } from '../response/responseView.js';
 import { resolveTlsOptions } from '../core/tlsOptions.js';
-import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import {
     StreamSession,
@@ -48,19 +47,18 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'open') {
         session.transition(tabId, current, { url, state: 'open' });
-        await session.updateStatus(tabId, 'SSE connected', payload.status || 200);
+        await session.showHttpStatus(tabId, payload.status || 200);
         await session.append(tabId, `CONNECTED ${url}`);
         return;
     }
 
     if (payload.eventType === 'reopen') {
-        await session.updateStatus(tabId, 'SSE reconnected', payload.status || 200);
+        await session.showHttpStatus(tabId, payload.status || 200);
         await session.append(tabId, `RECONNECTED ${url}`);
         return;
     }
 
     if (payload.eventType === 'reconnecting') {
-        await session.updateStatus(tabId, 'SSE reconnecting...', null);
         const retry = payload.retry ? ` in ${payload.retry}ms` : '';
         await session.append(tabId, `RECONNECTING${retry}`);
         return;
@@ -70,14 +68,13 @@ async function handleBackendEvent(event) {
         if (payload.id !== undefined && payload.id !== null) {
             session.set(tabId, { ...(session.get(tabId) || {}), lastEventId: payload.id });
         }
-        await session.updateStatus(tabId, 'SSE event received', 200);
         await session.append(tabId, 'EVENT', formatMessage(payload));
         return;
     }
 
     if (payload.eventType === 'close') {
         session.transition(tabId, current, { url, state: 'closed' });
-        await session.updateStatus(tabId, 'SSE closed', null);
+        await session.showHttpStatus(tabId);
         await session.append(tabId, 'CLOSED');
         return;
     }
@@ -85,11 +82,7 @@ async function handleBackendEvent(event) {
     if (payload.eventType === 'error') {
         session.transition(tabId, current, { url, state: current.state || 'closed' });
         const statusInfo = payload.status ? ` (HTTP ${payload.status})` : '';
-        await session.updateStatus(
-            tabId,
-            `SSE error${payload.message ? `: ${payload.message}` : ''}`,
-            payload.status || null
-        );
+        await session.showHttpStatus(tabId, payload.status || null);
         await session.append(tabId, `ERROR${statusInfo}`, payload.message || 'SSE error');
     }
 }
@@ -138,6 +131,7 @@ export async function handleSseConnect(url, headers = {}, { method, body } = {})
             lastEventId: null
         });
         clearResponseDisplayForTab(tabId);
+        await session.showHttpStatus(tabId);
     }
 
     try {
@@ -151,10 +145,9 @@ export async function handleSseConnect(url, headers = {}, { method, body } = {})
             lastEventId,
             ...(await resolveTlsOptions(trimmed))
         });
-        await session.updateStatus(tabId, 'SSE connecting...', null);
     } catch (error) {
         session.remove(tabId);
-        await session.updateStatus(tabId, 'SSE connection failed', null);
+        await session.showHttpStatus(tabId);
         toast.error(`SSE connection failed: ${error.message || error}`);
     }
 }
@@ -162,7 +155,7 @@ export async function handleSseConnect(url, headers = {}, { method, body } = {})
 export async function handleSseCancel() {
     const tabId = await getActiveTabId();
     if (!window.backendAPI?.sse) {
-        updateStatusDisplay('SSE backend is not available', null);
+        toast.error('SSE backend is not available');
         return false;
     }
     await window.backendAPI.sse.close(tabId);

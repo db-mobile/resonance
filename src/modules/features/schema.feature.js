@@ -11,7 +11,7 @@ export const schemaFeature = {
     create(ctx) {
         const controller = new SchemaController({
             repository: ctx.get('collectionRepository'),
-            statusDisplay: ctx.statusDisplay,
+            notifier: ctx.toast,
             backendAPI: ctx.backendAPI,
         });
         return { controller };

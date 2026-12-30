@@ -17,7 +17,7 @@ describe('WorkspaceTabService.closeTabs', () => {
                 set: jest.fn(async (key, value) => { store[key] = value; })
             }
         };
-        service = new WorkspaceTabService(new WorkspaceTabRepository(backendAPI), { update: jest.fn() });
+        service = new WorkspaceTabService(new WorkspaceTabRepository(backendAPI), { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     test('removes all the tabs in one tab-list write', async () => {

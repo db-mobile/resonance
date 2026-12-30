@@ -2,7 +2,7 @@ import { EnvironmentService } from '../../src/modules/services/EnvironmentServic
 
 describe('EnvironmentService', () => {
     let repository;
-    let statusDisplay;
+    let notifier;
     let service;
     let events;
 
@@ -27,8 +27,8 @@ describe('EnvironmentService', () => {
             exportEnvironments: jest.fn().mockResolvedValue({ items: [env] }),
             importEnvironments: jest.fn().mockResolvedValue(true)
         };
-        statusDisplay = { update: jest.fn() };
-        service = new EnvironmentService(repository, statusDisplay);
+        notifier = { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() };
+        service = new EnvironmentService(repository, notifier);
         events = [];
         service.addChangeListener(event => events.push(event));
     });
@@ -39,7 +39,7 @@ describe('EnvironmentService', () => {
 
             repository.getAllEnvironments.mockRejectedValue(new Error('disk'));
             await expect(service.getAllEnvironments()).rejects.toThrow('disk');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error loading environments: disk', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('getSecretValue returns the stored value and falls back to an empty string', async () => {
@@ -68,7 +68,7 @@ describe('EnvironmentService', () => {
             repository.getEnvironmentById.mockResolvedValue(undefined);
 
             await expect(service.switchEnvironment('nope')).rejects.toThrow('Environment not found');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error switching environment: Environment not found', null);
+            expect(notifier.error).not.toHaveBeenCalled();
             expect(repository.setActiveEnvironment).not.toHaveBeenCalled();
             expect(events).toEqual([]);
         });
@@ -79,13 +79,13 @@ describe('EnvironmentService', () => {
             const created = await service.createEnvironment('  Prod ', { x: '1' }, ' #abcdef ');
 
             expect(repository.createEnvironment).toHaveBeenCalledWith('Prod', { x: '1' }, '#ABCDEF');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Environment "Prod" created', null);
+            expect(notifier.success).toHaveBeenCalledWith('Environment "Prod" created');
             expect(events).toEqual([{ type: 'environment-created', environment: created }]);
         });
 
         test('rejects an empty name and an invalid color with the status text', async () => {
             await expect(service.createEnvironment('   ')).rejects.toThrow('Environment name is required');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error creating environment: Environment name is required', null);
+            expect(notifier.error).not.toHaveBeenCalled();
 
             await expect(service.createEnvironment('Ok', {}, 'red')).rejects.toThrow('Environment color must be a 6-digit hex color');
             await expect(service.createEnvironment('Ok', {}, 7)).rejects.toThrow('Environment color must be a hex color');
@@ -99,20 +99,20 @@ describe('EnvironmentService', () => {
             const updated = await service.updateEnvironment('env1', updates);
 
             expect(repository.updateEnvironment).toHaveBeenCalledWith('env1', { name: 'Renamed', color: null });
-            expect(statusDisplay.update).toHaveBeenCalledWith('Environment updated', null);
+            expect(notifier.success).toHaveBeenCalledWith('Environment updated');
             expect(events).toEqual([{ type: 'environment-updated', environment: updated }]);
         });
 
         test('rejects an empty name', async () => {
             await expect(service.updateEnvironment('env1', { name: '' })).rejects.toThrow('Environment name cannot be empty');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error updating environment: Environment name cannot be empty', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 
     describe('deleteEnvironment / duplicateEnvironment / exportEnvironment', () => {
         test('delete reports the name and notifies', async () => {
             expect(await service.deleteEnvironment('env1')).toBe(true);
-            expect(statusDisplay.update).toHaveBeenCalledWith('Environment "Dev" deleted', null);
+            expect(notifier.success).toHaveBeenCalledWith('Environment "Dev" deleted');
             expect(events).toEqual([{ type: 'environment-deleted', environmentId: 'env1' }]);
         });
 
@@ -124,7 +124,7 @@ describe('EnvironmentService', () => {
             const copy = await service.duplicateEnvironment('env1');
 
             expect(repository.duplicateEnvironment).toHaveBeenCalledWith('env1', 'Dev (Copy) 2');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Environment duplicated as "Dev (Copy) 2"', null);
+            expect(notifier.success).toHaveBeenCalledWith('Environment duplicated as "Dev (Copy) 2"');
             expect(events).toEqual([{ type: 'environment-created', environment: copy }]);
         });
 
@@ -141,11 +141,11 @@ describe('EnvironmentService', () => {
             ['deleteEnvironment', 'Error deleting environment: Environment not found'],
             ['duplicateEnvironment', 'Error duplicating environment: Environment not found'],
             ['exportEnvironment', 'Error exporting environment: Environment not found']
-        ])('%s reports a missing environment', async (method, text) => {
+        ])('%s reports a missing environment', async (method, _text) => {
             repository.getEnvironmentById.mockResolvedValue(undefined);
 
             await expect(service[method]('nope')).rejects.toThrow('Environment not found');
-            expect(statusDisplay.update).toHaveBeenCalledWith(text, null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -182,11 +182,11 @@ describe('EnvironmentService', () => {
             ['setVariable', 'setEnvironmentVariable', 'Error setting variable: boom'],
             ['applyVariableChanges', 'applyVariableChanges', 'Error setting variable: boom'],
             ['deleteVariable', 'deleteEnvironmentVariable', 'Error deleting variable: boom']
-        ])('%s reports a repository failure', async (method, repoMethod, text) => {
+        ])('%s reports a repository failure', async (method, repoMethod, _text) => {
             repository[repoMethod].mockRejectedValue(new Error('boom'));
 
             await expect(service[method]('env1', 'k', 'v')).rejects.toThrow('boom');
-            expect(statusDisplay.update).toHaveBeenCalledWith(text, null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 
@@ -204,7 +204,7 @@ describe('EnvironmentService', () => {
             expect(repository.importEnvironments).toHaveBeenCalledWith({
                 items: [{ id: null, name: 'Imported Environment', variables: { x: '1' }, secretKeys: [], color: '#AABBCC' }]
             }, true);
-            expect(statusDisplay.update).toHaveBeenCalledWith('Environments merged successfully', null);
+            expect(notifier.success).toHaveBeenCalledWith('Environments merged successfully');
             expect(events).toEqual([{ type: 'environments-imported', merge: true }]);
         });
 
@@ -240,7 +240,7 @@ describe('EnvironmentService', () => {
         test('importEnvironments rejects malformed data', async () => {
             await expect(service.importEnvironments({})).rejects.toThrow('Invalid import data format');
             await expect(service.importEnvironments({ name: 'x' })).rejects.toThrow('Invalid import data format');
-            expect(statusDisplay.update).toHaveBeenCalledWith('Error importing environments: Invalid import data format', null);
+            expect(notifier.error).not.toHaveBeenCalled();
         });
     });
 });

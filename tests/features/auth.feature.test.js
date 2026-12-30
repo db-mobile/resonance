@@ -13,7 +13,7 @@ async function load() {
 
 function makeContext() {
     const shared = new Map();
-    return { backendAPI: {}, statusDisplay: { update() {} }, secretStore: null, toast: {}, _shared: shared, provide: (n, v) => shared.set(n, v) && v, get: (n) => shared.get(n) };
+    return { backendAPI: {}, secretStore: null, toast: {}, _shared: shared, provide: (n, v) => shared.set(n, v) && v, get: (n) => shared.get(n) };
 }
 
 describe('auth feature', () => {
