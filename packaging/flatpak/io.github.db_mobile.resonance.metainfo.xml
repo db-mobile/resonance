@@ -117,6 +117,18 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="3.7.2" date="2027-01-01">
+      <description>
+	<p>UX/UI improvements</p>
+        <ul>
+          <li>Show only the HTTP status in the response badge and report action results as notifications</li>
+          <li>Open a request in a new tab or copy it as a cURL command from its context menu</li>
+          <li>Warn in the status bar while TLS certificate verification is switched off</li>
+          <li>Show a placeholder in the response pane until the first response arrives</li>
+          <li>List open tabs with their method and keep the new-tab menu inside the window</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.7.1" date="2026-12-20">
       <description>
         <p>cURL paste, header suggestions and reopening tabs</p>

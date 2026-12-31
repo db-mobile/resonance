@@ -12,4 +12,12 @@ ignore = [
     "RUSTSEC-2026-0099",
     "RUSTSEC-2026-0104",
     "RUSTSEC-2026-0382",
+    # zbus 4.4 and zvariant 4.2 are in Cargo.lock only through keyring's
+    # optional `secret-service` dependency, which is never enabled (Resonance
+    # uses `sync-secret-service`, i.e. libdbus), so neither crate is compiled.
+    # The zbus actually linked is 5.x via oo7. Drop these once keyring no
+    # longer locks secret-service with zbus 4.
+    "RUSTSEC-2026-0724",
+    "RUSTSEC-2026-0740",
+    "RUSTSEC-2026-0741",
 ]
