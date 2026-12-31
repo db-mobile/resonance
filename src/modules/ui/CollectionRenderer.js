@@ -208,7 +208,8 @@ export class CollectionRenderer {
 
         const header = el('div', 'pinned-section-header hoverable');
 
-        const toggle = el('span', 'pinned-section-toggle', '▶');
+        const toggle = el('span', 'pinned-section-toggle');
+        toggle.appendChild(el('span', 'icon icon-14 icon-chevron-right'));
 
         const label = document.createElement('span');
         label.textContent = translate('sidebar.pinned', 'Pinned');
@@ -259,7 +260,8 @@ export class CollectionRenderer {
 
         const nameDiv = el('div', 'collection-name u-truncate', collection.name);
 
-        const toggleDiv = el('div', 'collection-toggle', '▶');
+        const toggleDiv = el('div', 'collection-toggle');
+        toggleDiv.appendChild(el('span', 'icon icon-14 icon-chevron-right'));
 
         headerDiv.appendChild(toggleDiv);
         headerDiv.appendChild(nameDiv);
@@ -550,7 +552,8 @@ export class CollectionRenderer {
 
         const folderName = el('div', 'folder-name u-truncate', folder.name);
 
-        const folderToggle = el('div', 'folder-toggle', '▶');
+        const folderToggle = el('div', 'folder-toggle');
+        folderToggle.appendChild(el('span', 'icon icon-14 icon-chevron-right'));
 
         folderHeader.appendChild(folderToggle);
         folderHeader.appendChild(folderName);

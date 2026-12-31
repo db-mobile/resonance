@@ -870,6 +870,17 @@ export class WorkspaceTabController {
      * @param {Object} endpoint
      * @returns {Promise<void>}
      */
+    async openEndpointInNewTab(endpoint) {
+        return this._withTabLock(async () => {
+            await this._doCreateNewTab();
+            await this._doLoadEndpoint(endpoint);
+        });
+    }
+
+    /**
+     * @param {Object} endpoint
+     * @returns {Promise<void>}
+     */
     async _doLoadEndpoint(endpoint) {
         try {
             await this._saveCurrentTabState();

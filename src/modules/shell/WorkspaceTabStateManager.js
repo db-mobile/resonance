@@ -16,6 +16,7 @@ import { setRequestMode, RequestMode, getCurrentMode } from '../request/requestM
 import { getProtocol, resolveProtocolId } from '../protocols/protocolRegistry.js';
 import { readMqttForm, writeMqttForm } from '../mqtt/mqttFields.js';
 import { readWebSocketForm, writeWebSocketForm } from '../websocket/websocketFields.js';
+import { DEFAULT_HTTP_HEADER } from '../utils/keyValueRows.js';
 
 /** @type {Object<string, string>} */
 const CAPTURE_BY_PROTOCOL = Object.freeze({
@@ -600,7 +601,7 @@ export class WorkspaceTabStateManager {
             onPopulated: updateUrlFromQueryParams
         });
         this._restoreKeyValueList(this.dom.headersList, request.headers, {
-            emptyRow: ['Content-Type', 'application/json']
+            emptyRow: [...DEFAULT_HTTP_HEADER]
         });
 
         this._restoreAuth(request);

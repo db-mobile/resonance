@@ -9,6 +9,18 @@ let cache = null;
 /** @type {Promise<boolean>} */
 let writeQueue = Promise.resolve(true);
 
+/** @type {Set<(settings: Object) => void>} */
+const listeners = new Set();
+
+/**
+ * @param {(settings: Object) => void} callback
+ * @returns {() => void}
+ */
+export function addSettingsListener(callback) {
+    listeners.add(callback);
+    return () => listeners.delete(callback);
+}
+
 /** @returns {void} */
 export function invalidateSettingsCache() {
     cache = null;
@@ -57,15 +69,17 @@ export async function resolveRequestSettings() {
  */
 export function updateSetting(key, value) {
     const write = writeQueue.then(async () => {
+        let settings;
         try {
-            const settings = await window.backendAPI.settings.get() || {};
+            settings = await window.backendAPI.settings.get() || {};
             settings[key] = value;
             await window.backendAPI.settings.set(settings);
             invalidateSettingsCache();
-            return true;
         } catch {
             return false;
         }
+        listeners.forEach(listener => listener(settings));
+        return true;
     });
     writeQueue = write;
     return write;

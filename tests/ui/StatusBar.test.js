@@ -12,6 +12,7 @@ function renderMarkup() {
         <button id="status-bar-http"><span data-role="label"></span></button>
         <button id="status-bar-mock" hidden><span data-role="label"></span></button>
         <button id="status-bar-proxy" hidden><span data-role="label"></span></button>
+        <button id="status-bar-tls" hidden><span data-role="label"></span></button>
         <button id="status-bar-live" hidden><span data-role="label"></span></button>
         <span id="status-bar-keychain" hidden><span data-role="label"></span></span>
     `;
@@ -37,8 +38,12 @@ describe('StatusBar indicators', () => {
     let settingsModal;
     let dialog;
     let httpVersionManager;
+    let requestSettings;
+    let settingsListeners;
 
     beforeEach(() => {
+        requestSettings = { verifySsl: true };
+        settingsListeners = [];
         renderMarkup();
         mockService = emitterService({ getStatus: jest.fn().mockResolvedValue({ running: false, port: null }) });
         proxyService = emitterService({ getSettings: jest.fn().mockResolvedValue({ enabled: false }) });
@@ -54,7 +59,9 @@ describe('StatusBar indicators', () => {
             proxyService,
             secretStore,
             settingsModal,
-            httpVersionManager
+            httpVersionManager,
+            getRequestSettings: async () => requestSettings,
+            onSettingsChange: (callback) => settingsListeners.push(callback)
         });
         bar.initialize();
         return bar;
@@ -68,6 +75,34 @@ describe('StatusBar indicators', () => {
         expect(isHidden('status-bar-proxy')).toBe(true);
         expect(isHidden('status-bar-live')).toBe(true);
         expect(isHidden('status-bar-keychain')).toBe(true);
+        expect(isHidden('status-bar-tls')).toBe(true);
+    });
+
+    test('warns while TLS verification is off and opens the general settings tab', async () => {
+        requestSettings = { verifySsl: false };
+        createBar();
+        await flush();
+
+        expect(isHidden('status-bar-tls')).toBe(false);
+        expect(label('status-bar-tls')).toBe('TLS verification off');
+
+        document.getElementById('status-bar-tls').click();
+        expect(settingsModal.show).toHaveBeenCalledWith({ tab: 'general' });
+    });
+
+    test('the TLS warning follows settings changes', async () => {
+        createBar();
+        await flush();
+        expect(isHidden('status-bar-tls')).toBe(true);
+
+        settingsListeners.forEach(listener => listener({ verifySsl: false }));
+        expect(isHidden('status-bar-tls')).toBe(false);
+
+        settingsListeners.forEach(listener => listener({ verifySsl: true }));
+        expect(isHidden('status-bar-tls')).toBe(true);
+
+        settingsListeners.forEach(listener => listener({}));
+        expect(isHidden('status-bar-tls')).toBe(true);
     });
 
     test('http version is always shown, follows changes, and opens the general settings tab', async () => {

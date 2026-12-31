@@ -4,6 +4,7 @@
  */
 
 import { StatusBar } from '../ui/StatusBar.js';
+import { addSettingsListener, resolveRequestSettings } from '../state/settingsCache.js';
 
 /** @type {import('../registry/FeatureRegistry.js').FeatureDescriptor} */
 export const statusBarFeature = {
@@ -16,6 +17,8 @@ export const statusBarFeature = {
             settingsModal: ctx.get('settingsModal'),
             httpVersionManager: ctx.get('httpVersionManager'),
             backendAPI: ctx.backendAPI,
+            getRequestSettings: resolveRequestSettings,
+            onSettingsChange: addSettingsListener,
             listTabs: () => ctx.get('workspaceTabController').service.getAllTabs(),
             switchTab: (tabId) => ctx.get('workspaceTabController').switchTab(tabId)
         });

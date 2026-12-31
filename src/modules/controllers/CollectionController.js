@@ -15,8 +15,10 @@ import { isRunnable } from '../utils/runnableRequests.js';
 import { translate, translateCount } from '../utils/translate.js';
 import { normalizeTags } from '../utils/requestTags.js';
 import { reportSaveFailure, reportActionFailure } from '../core/errorReporting.js';
+import { getProtocol } from '../protocols/protocolRegistry.js';
 
 const GIT_STATUS_SAVE_DEBOUNCE_MS = 1000;
+const CURL_PROTOCOLS = new Set(['http', 'graphql']);
 
 export class CollectionController {
     /**
@@ -469,6 +471,12 @@ export class CollectionController {
         const isPinned = !!pinned[endpointKey(collection.id, endpoint.id)];
         const menuItems = [
             {
+                label: 'Open in New Tab',
+                translationKey: 'context_menu.open_in_new_tab',
+                iconClass: 'icon-plus',
+                onClick: () => this.handleOpenInNewTab(collection, endpoint)
+            },
+            {
                 label: isPinned ? 'Unpin Request' : 'Pin Request',
                 translationKey: isPinned ? 'context_menu.unpin_request' : 'context_menu.pin_request',
                 iconClass: 'icon-star',
@@ -483,7 +491,7 @@ export class CollectionController {
             {
                 label: 'Edit Tags…',
                 translationKey: 'context_menu.edit_tags',
-                iconClass: ContextMenu.createRenameIcon(),
+                iconClass: 'icon-tag',
                 onClick: () => this.handleEditTags(collection, endpoint)
             },
             {
@@ -492,6 +500,12 @@ export class CollectionController {
                 iconClass: 'icon-copy',
                 onClick: () => this.handleDuplicateRequest(collection, endpoint)
             },
+            ...(CURL_PROTOCOLS.has(getProtocol(endpoint.protocol).id) ? [{
+                label: 'Copy as cURL',
+                translationKey: 'context_menu.copy_as_curl',
+                iconClass: 'icon-curl',
+                onClick: () => this.handleCopyAsCurl(collection, endpoint)
+            }] : []),
             ...(folderOutline(collection).length > 0 ? [{
                 label: 'Move to Folder…',
                 translationKey: 'context_menu.move_request',
@@ -508,6 +522,30 @@ export class CollectionController {
         ];
 
         this.contextMenu.show(event, menuItems);
+    }
+
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @returns {Promise<void>}
+     */
+    async handleOpenInNewTab(collection, endpoint) {
+        await this.endpointLoaderService.handleEndpointClick(collection, endpoint, { newTab: true });
+    }
+
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @returns {Promise<void>}
+     */
+    async handleCopyAsCurl(collection, endpoint) {
+        try {
+            const command = await this.endpointLoaderService.buildCurlCommand(collection, endpoint);
+            await navigator.clipboard.writeText(command);
+            toast.success(translate('context_menu.curl_copied', 'Copied cURL command'));
+        } catch (error) {
+            toast.error(translate('context_menu.curl_copy_failed', 'Could not copy the cURL command: {{message}}', { message: error.message }));
+        }
     }
 
     async handleTogglePinned(collection, endpoint) {

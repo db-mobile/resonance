@@ -134,4 +134,39 @@ describe('settingsCache', () => {
             expect(await module.updateSetting('b', 2)).toBe(true);
         });
     });
+
+    describe('addSettingsListener', () => {
+        it('calls listeners with the written settings after a successful write', async () => {
+            const { module } = await loadModule(jest.fn(async () => ({ timeout: 5 })));
+            const listener = jest.fn();
+            module.addSettingsListener(listener);
+
+            await module.updateSetting('verifySsl', false);
+
+            expect(listener).toHaveBeenCalledTimes(1);
+            expect(listener).toHaveBeenCalledWith({ timeout: 5, verifySsl: false });
+        });
+
+        it('stays silent when the write fails', async () => {
+            const set = jest.fn().mockRejectedValue(new Error('disk full'));
+            const { module } = await loadModule(jest.fn(async () => ({})), set);
+            const listener = jest.fn();
+            module.addSettingsListener(listener);
+
+            await module.updateSetting('verifySsl', false);
+
+            expect(listener).not.toHaveBeenCalled();
+        });
+
+        it('stops calling a listener once it is removed', async () => {
+            const { module } = await loadModule();
+            const listener = jest.fn();
+            const remove = module.addSettingsListener(listener);
+            remove();
+
+            await module.updateSetting('verifySsl', false);
+
+            expect(listener).not.toHaveBeenCalled();
+        });
+    });
 });

@@ -12,10 +12,14 @@ export class StatusBar {
      * @param {Object} [deps.settingsModal]
      * @param {Object} [deps.httpVersionManager]
      * @param {Object} [deps.backendAPI]
+     * @param {() => Promise<Object>} [deps.getRequestSettings]
+     * @param {(callback: (settings: Object) => void) => *} [deps.onSettingsChange]
      * @param {() => Promise<Array<Object>>} [deps.listTabs]
      * @param {(tabId: string) => *} [deps.switchTab]
      */
-    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null, backendAPI = null, listTabs = null, switchTab = null } = {}) {
+    constructor({ mockServer = null, proxyService = null, secretStore = null, settingsModal = null, httpVersionManager = null, backendAPI = null, getRequestSettings = null, onSettingsChange = null, listTabs = null, switchTab = null } = {}) {
+        this._getRequestSettings = getRequestSettings;
+        this._onSettingsChange = onSettingsChange;
         this._backendAPI = backendAPI;
         this._listTabs = listTabs;
         this._switchTab = switchTab;
@@ -31,6 +35,7 @@ export class StatusBar {
         this._httpEl = null;
         this._mockEl = null;
         this._proxyEl = null;
+        this._tlsEl = null;
         this._liveEl = null;
         this._keychainEl = null;
         this._liveMenu = new ContextMenu();
@@ -43,23 +48,27 @@ export class StatusBar {
         this._httpEl = document.getElementById('status-bar-http');
         this._mockEl = document.getElementById('status-bar-mock');
         this._proxyEl = document.getElementById('status-bar-proxy');
+        this._tlsEl = document.getElementById('status-bar-tls');
         this._liveEl = document.getElementById('status-bar-live');
         this._keychainEl = document.getElementById('status-bar-keychain');
 
         this._httpEl?.addEventListener('click', () => this._settingsModal?.show({ tab: 'general' }));
         this._mockEl?.addEventListener('click', () => this._mockServer?.dialog?.show());
         this._proxyEl?.addEventListener('click', () => this._settingsModal?.show({ tab: 'proxy' }));
+        this._tlsEl?.addEventListener('click', () => this._settingsModal?.show({ tab: 'general' }));
         this._liveEl?.addEventListener('click', () => this._showLiveConnections());
 
         this._httpVersionManager?.addChangeListener((version) => this._renderHttpVersion(version));
         this._mockServer?.service?.addChangeListener((status) => this._renderMock(status));
         this._proxyService?.addChangeListener((settings) => this._renderProxy(settings));
+        this._onSettingsChange?.((settings) => this._renderTls(settings));
         document.addEventListener(STREAM_STATE_EVENT, () => this._renderLive());
 
         this._loadVersion();
         this._loadHttpVersion();
         this._loadMock();
         this._loadProxy();
+        this._loadTls();
         this._loadKeychain();
         this._renderLive();
     }
@@ -103,6 +112,23 @@ export class StatusBar {
         } catch (error) {
             logger.scope('statusBar').warn('Failed to load proxy settings', error);
         }
+    }
+
+    async _loadTls() {
+        if (!this._getRequestSettings) { return; }
+        try {
+            this._renderTls(await this._getRequestSettings());
+        } catch (error) {
+            logger.scope('statusBar').warn('Failed to load the TLS setting', error);
+        }
+    }
+
+    /** @param {{verifySsl?: boolean}|null} settings */
+    _renderTls(settings) {
+        const label = settings?.verifySsl === false
+            ? translate('status_bar.tls_off', 'TLS verification off')
+            : null;
+        this._setItem(this._tlsEl, label, translate('status_bar.tls_hint', 'Server certificates are not verified. Click to change.'));
     }
 
     async _loadKeychain() {

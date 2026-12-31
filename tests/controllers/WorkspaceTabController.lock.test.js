@@ -102,4 +102,25 @@ describe('WorkspaceTabController lifecycle lock', () => {
         expect(service.closeTab).toHaveBeenCalledWith('tab-A');
         expect(tabBar.render).toHaveBeenCalled();
     });
+
+    test('opening a request in a new tab creates the tab first and loads the request into it', async () => {
+        const order = [];
+        service.createTab.mockImplementation(async () => {
+            order.push('create');
+            return { id: 'tab-new', type: 'http' };
+        });
+        service.getActiveTabId.mockImplementation(async () => (order.includes('create') ? 'tab-new' : 'tab-A'));
+        controller.endpointLoader = {
+            loadEndpoint: jest.fn(async () => {
+                order.push('load');
+            })
+        };
+        const endpoint = { id: 'e1', collectionId: 'c1' };
+
+        await controller.openEndpointInNewTab(endpoint);
+
+        expect(order).toEqual(['create', 'load']);
+        expect(controller.endpointLoader.loadEndpoint).toHaveBeenCalledWith(endpoint, 'tab-new');
+        expect(controller.endpointLoader.loadEndpoint).not.toHaveBeenCalledWith(endpoint, 'tab-A');
+    });
 });

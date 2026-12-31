@@ -551,6 +551,18 @@
   flex: 1;
   min-width: 0;
   justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+.runner-data-file-btn > .icon {
+  flex-shrink: 0;
+  opacity: var(--dim-opacity);
+}
+
+.runner-section-title {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  opacity: var(--dim-opacity);
 }
 
 .runner-data-file-btn:hover,

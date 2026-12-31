@@ -172,6 +172,10 @@
     "move_request": "Mover a carpeta…",
     "show_in_file_manager": "Mostrar en el gestor de archivos",
     "edit_tags": "Editar etiquetas…",
+    "open_in_new_tab": "Abrir en una pestaña nueva",
+    "copy_as_curl": "Copiar como cURL",
+    "curl_copied": "Comando cURL copiado",
+    "curl_copy_failed": "No se pudo copiar el comando cURL: {{message}}",
     "reopen_closed_tab": "Reabrir pestaña cerrada",
     "all_tabs": "Todas las pestañas",
     "recently_closed_tabs": "Pestañas cerradas recientemente"
@@ -543,7 +547,7 @@
     "key": "Clave",
     "value": "Valor",
     "no_collections": "No hay colecciones disponibles",
-    "add_requests_hint": "Haga clic en las solicitudes del panel izquierdo para agregarlas",
+    "add_requests_hint": "Haga clic en una solicitud de las disponibles para agregarla",
     "stop_on_error": "Detener en caso de error",
     "delay": "Retraso",
     "results": "Resultados",
@@ -598,7 +602,7 @@
     "iterations": "Iteraciones",
     "iteration_label": "Iteración {{number}}",
     "data_file": "Datos",
-    "no_data_file": "Ninguno",
+    "no_data_file": "Elegir archivo…",
     "pick_data_file": "Elegir un archivo CSV o JSON",
     "clear_data_file": "Quitar el archivo de datos",
     "data_file_rows_one": "{{name}} · {{count}} fila",
@@ -745,7 +749,9 @@
     "live_connections_other": "{{count}} conexiones activas",
     "live_hint": "Conexiones de streaming abiertas. Haz clic para ir a una pestaña.",
     "keychain_unavailable": "Secretos sin cifrar",
-    "keychain_hint": "No hay un llavero del sistema disponible. Los secretos se guardan localmente sin cifrar."
+    "keychain_hint": "No hay un llavero del sistema disponible. Los secretos se guardan localmente sin cifrar.",
+    "tls_off": "Verificación TLS desactivada",
+    "tls_hint": "Los certificados del servidor no se verifican. Haga clic para cambiarlo."
   },
   "environment_manager": {
     "create_default_name": "Nuevo entorno",

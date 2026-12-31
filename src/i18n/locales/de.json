@@ -172,6 +172,10 @@
     "move_request": "In Ordner verschieben…",
     "show_in_file_manager": "Im Dateimanager anzeigen",
     "edit_tags": "Tags bearbeiten…",
+    "open_in_new_tab": "In neuem Tab öffnen",
+    "copy_as_curl": "Als cURL kopieren",
+    "curl_copied": "cURL-Befehl kopiert",
+    "curl_copy_failed": "Der cURL-Befehl konnte nicht kopiert werden: {{message}}",
     "reopen_closed_tab": "Geschlossenen Tab wieder öffnen",
     "all_tabs": "Alle Tabs",
     "recently_closed_tabs": "Kürzlich geschlossene Tabs"
@@ -543,7 +547,7 @@
     "key": "Schlüssel",
     "value": "Wert",
     "no_collections": "Keine Sammlungen verfügbar",
-    "add_requests_hint": "Klicken Sie auf Anfragen im linken Panel, um sie hinzuzufügen",
+    "add_requests_hint": "Klicken Sie auf eine Anfrage unter „Verfügbare Anfragen“, um sie hinzuzufügen",
     "stop_on_error": "Bei Fehler stoppen",
     "delay": "Verzögerung",
     "results": "Ergebnisse",
@@ -598,7 +602,7 @@
     "iterations": "Iterationen",
     "iteration_label": "Iteration {{number}}",
     "data_file": "Daten",
-    "no_data_file": "Keine",
+    "no_data_file": "Datei auswählen…",
     "pick_data_file": "CSV- oder JSON-Datei auswählen",
     "clear_data_file": "Datendatei entfernen",
     "data_file_rows_one": "{{name}} · {{count}} Zeile",
@@ -745,7 +749,9 @@
     "live_connections_other": "{{count}} aktive Verbindungen",
     "live_hint": "Offene Streaming-Verbindungen. Klicken, um zu einem Tab zu springen.",
     "keychain_unavailable": "Secrets unverschlüsselt",
-    "keychain_hint": "Kein Schlüsselbund des Betriebssystems verfügbar. Secrets werden lokal unverschlüsselt gespeichert."
+    "keychain_hint": "Kein Schlüsselbund des Betriebssystems verfügbar. Secrets werden lokal unverschlüsselt gespeichert.",
+    "tls_off": "TLS-Prüfung aus",
+    "tls_hint": "Serverzertifikate werden nicht geprüft. Zum Ändern klicken."
   },
   "environment_manager": {
     "create_default_name": "Neue Umgebung",

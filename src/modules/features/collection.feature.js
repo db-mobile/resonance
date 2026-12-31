@@ -27,6 +27,7 @@ import { CollectionAuthDialog } from '../ui/CollectionAuthDialog.js';
 import { CollectionController } from '../controllers/CollectionController.js';
 import { RequestFormReader } from '../request/RequestFormReader.js';
 import { captureGrpcState } from '../grpc/grpcHandler.js';
+import { buildSavedRequestCurl } from '../request/savedRequestCurl.js';
 
 /**
  * @param {Object} controller
@@ -92,7 +93,9 @@ export const collectionFeature = {
             collectionService: service,
             schemaProcessor,
             setActiveEndpoint: (collectionId, endpointId) => renderer.setActiveEndpoint(collectionId, endpointId),
-            loadEndpoint: (endpointData) => ctx.get('workspaceTabController').loadEndpoint(endpointData)
+            loadEndpoint: (endpointData) => ctx.get('workspaceTabController').loadEndpoint(endpointData),
+            loadEndpointInNewTab: (endpointData) => ctx.get('workspaceTabController').openEndpointInNewTab(endpointData),
+            buildCurl: (endpointData) => buildSavedRequestCurl(ctx.get('workspaceTabController').endpointLoader.createTabUpdate(endpointData))
         });
         const importExportService = new CollectionImportExportService({
             backendAPI: ctx.backendAPI,

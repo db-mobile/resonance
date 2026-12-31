@@ -179,6 +179,10 @@
   mask-image: url("../../assets/ui/star.svg");
 }
 
+.icon-tag {
+  mask-image: url("../../assets/ui/tag.svg");
+}
+
 .icon-trash {
   mask-image: url("../../assets/ui/trash.svg");
 }

@@ -172,6 +172,10 @@
     "move_request": "Déplacer vers un dossier…",
     "show_in_file_manager": "Afficher dans le gestionnaire de fichiers",
     "edit_tags": "Modifier les tags…",
+    "open_in_new_tab": "Ouvrir dans un nouvel onglet",
+    "copy_as_curl": "Copier en cURL",
+    "curl_copied": "Commande cURL copiée",
+    "curl_copy_failed": "Impossible de copier la commande cURL : {{message}}",
     "reopen_closed_tab": "Rouvrir l'onglet fermé",
     "all_tabs": "Tous les onglets",
     "recently_closed_tabs": "Onglets récemment fermés"
@@ -543,7 +547,7 @@
     "key": "Clé",
     "value": "Valeur",
     "no_collections": "Aucune collection disponible",
-    "add_requests_hint": "Cliquez sur les requêtes du panneau de gauche pour les ajouter",
+    "add_requests_hint": "Cliquez sur une requête disponible pour l'ajouter",
     "stop_on_error": "Arrêter en cas d'erreur",
     "delay": "Délai",
     "results": "Résultats",
@@ -598,7 +602,7 @@
     "iterations": "Itérations",
     "iteration_label": "Itération {{number}}",
     "data_file": "Données",
-    "no_data_file": "Aucun",
+    "no_data_file": "Choisir un fichier…",
     "pick_data_file": "Choisir un fichier CSV ou JSON",
     "clear_data_file": "Retirer le fichier de données",
     "data_file_rows_one": "{{name}} · {{count}} ligne",
@@ -745,7 +749,9 @@
     "live_connections_other": "{{count}} connexions actives",
     "live_hint": "Connexions de streaming ouvertes. Cliquez pour accéder à un onglet.",
     "keychain_unavailable": "Secrets non chiffrés",
-    "keychain_hint": "Aucun trousseau système disponible. Les secrets sont stockés localement sans chiffrement."
+    "keychain_hint": "Aucun trousseau système disponible. Les secrets sont stockés localement sans chiffrement.",
+    "tls_off": "Vérification TLS désactivée",
+    "tls_hint": "Les certificats du serveur ne sont pas vérifiés. Cliquez pour modifier."
   },
   "environment_manager": {
     "create_default_name": "Nouvel environnement",

@@ -12,6 +12,11 @@
   gap: var(--space-1);
 }
 
+#inherit-edit-collection-auth {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
 .oauth2-field-pair {
   display: flex;
   gap: var(--space-3);

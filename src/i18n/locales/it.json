@@ -172,6 +172,10 @@
     "move_request": "Sposta in cartella…",
     "show_in_file_manager": "Mostra nel gestore file",
     "edit_tags": "Modifica tag…",
+    "open_in_new_tab": "Apri in una nuova scheda",
+    "copy_as_curl": "Copia come cURL",
+    "curl_copied": "Comando cURL copiato",
+    "curl_copy_failed": "Impossibile copiare il comando cURL: {{message}}",
     "reopen_closed_tab": "Riapri scheda chiusa",
     "all_tabs": "Tutte le schede",
     "recently_closed_tabs": "Schede chiuse di recente"
@@ -543,7 +547,7 @@
     "key": "Chiave",
     "value": "Valore",
     "no_collections": "Nessuna collezione disponibile",
-    "add_requests_hint": "Clicca sulle richieste nel pannello di sinistra per aggiungerle",
+    "add_requests_hint": "Clicca su una richiesta disponibile per aggiungerla",
     "stop_on_error": "Ferma in caso di errore",
     "delay": "Ritardo",
     "results": "Risultati",
@@ -598,7 +602,7 @@
     "iterations": "Iterazioni",
     "iteration_label": "Iterazione {{number}}",
     "data_file": "Dati",
-    "no_data_file": "Nessuno",
+    "no_data_file": "Scegli file…",
     "pick_data_file": "Scegli un file CSV o JSON",
     "clear_data_file": "Rimuovi file di dati",
     "data_file_rows_one": "{{name}} · {{count}} riga",
@@ -745,7 +749,9 @@
     "live_connections_other": "{{count}} connessioni attive",
     "live_hint": "Connessioni di streaming aperte. Fai clic per passare a una scheda.",
     "keychain_unavailable": "Segreti non cifrati",
-    "keychain_hint": "Nessun portachiavi di sistema disponibile. I segreti vengono salvati in locale senza cifratura."
+    "keychain_hint": "Nessun portachiavi di sistema disponibile. I segreti vengono salvati in locale senza cifratura.",
+    "tls_off": "Verifica TLS disattivata",
+    "tls_hint": "I certificati del server non vengono verificati. Clicca per modificare."
   },
   "environment_manager": {
     "create_default_name": "Nuovo ambiente",

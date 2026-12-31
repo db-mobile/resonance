@@ -172,6 +172,10 @@
     "move_request": "Move to Folder…",
     "show_in_file_manager": "Show in File Manager",
     "edit_tags": "Edit Tags…",
+    "open_in_new_tab": "Open in New Tab",
+    "copy_as_curl": "Copy as cURL",
+    "curl_copied": "Copied cURL command",
+    "curl_copy_failed": "Could not copy the cURL command: {{message}}",
     "reopen_closed_tab": "Reopen Closed Tab",
     "all_tabs": "All tabs",
     "recently_closed_tabs": "Recently closed tabs"
@@ -543,7 +547,7 @@
     "key": "Key",
     "value": "Value",
     "no_collections": "No collections available",
-    "add_requests_hint": "Click requests from the left panel to add them",
+    "add_requests_hint": "Click a request under Available Requests to add it",
     "stop_on_error": "Stop on error",
     "delay": "Delay",
     "results": "Results",
@@ -598,7 +602,7 @@
     "iterations": "Iterations",
     "iteration_label": "Iteration {{number}}",
     "data_file": "Data",
-    "no_data_file": "None",
+    "no_data_file": "Choose file…",
     "pick_data_file": "Choose a CSV or JSON file",
     "clear_data_file": "Remove data file",
     "data_file_rows_one": "{{name}} · {{count}} row",
@@ -745,7 +749,9 @@
     "live_connections_other": "{{count}} live connections",
     "live_hint": "Open streaming connections. Click to jump to a tab.",
     "keychain_unavailable": "Secrets unencrypted",
-    "keychain_hint": "No OS keychain available. Secrets are stored locally without encryption at rest."
+    "keychain_hint": "No OS keychain available. Secrets are stored locally without encryption at rest.",
+    "tls_off": "TLS verification off",
+    "tls_hint": "Server certificates are not verified. Click to change."
   },
   "environment_manager": {
     "create_default_name": "New Environment",
