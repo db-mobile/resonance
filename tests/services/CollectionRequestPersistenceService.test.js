@@ -13,7 +13,6 @@ describe('CollectionRequestPersistenceService auth persistence', () => {
     const makeService = (formReader) => new CollectionRequestPersistenceService({
         repository,
         collectionService: {},
-        statusDisplay: { update: jest.fn() },
         refreshCollections: jest.fn(),
         formReader
     });

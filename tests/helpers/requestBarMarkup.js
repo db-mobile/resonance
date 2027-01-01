@@ -41,15 +41,15 @@ const RESPONSE_TABS = [
 
 function requestTabButtons() {
     return ALL_REQUEST_TABS
-        .map((tab, index) => `<button class="tab-button view-switcher-btn${index === 0 ? ' active' : ''}"
-                data-tab="${tab}" role="tab" aria-selected="${index === 0}"></button>`)
+        .map((tab) => `<button class="tab-button view-switcher-btn${tab === 'query-params' ? ' active' : ''}"
+                data-tab="${tab}" role="tab" aria-selected="${tab === 'query-params'}"></button>`)
         .join('\n');
 }
 
 function requestTabPanels() {
     return ALL_REQUEST_TABS
         .filter(tab => tab !== 'body')
-        .map((tab, index) => `<div class="tab-content${index === 0 ? ' active' : ''}" id="${tab}" role="tabpanel"></div>`)
+        .map((tab) => `<div class="tab-content${tab === 'query-params' ? ' active' : ''}" id="${tab}" role="tabpanel"></div>`)
         .join('\n');
 }
 

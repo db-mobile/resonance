@@ -6,7 +6,7 @@ describe('CollectionService.generateEndpointId', () => {
     const COLLIDING_ID = `req_1000_${(0.5).toString(36).substring(2, 9)}`;
 
     beforeEach(() => {
-        service = new CollectionService({}, {}, { update: jest.fn() });
+        service = new CollectionService({}, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     afterEach(() => {

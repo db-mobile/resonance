@@ -9,11 +9,9 @@ import { isValidProxyType, isValidPort, isValidTimeout, isValidHost } from '../u
 export class ProxyService {
     /**
      * @param {ProxyRepository} proxyRepository
-     * @param {IStatusDisplay} statusDisplay
      */
-    constructor(proxyRepository, statusDisplay) {
+    constructor(proxyRepository) {
         this.repository = proxyRepository;
-        this.statusDisplay = statusDisplay;
         this._events = new ChangeEmitter();
     }
 

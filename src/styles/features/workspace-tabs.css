@@ -117,6 +117,11 @@
   font-size: var(--font-size-small);
 }
 
+.workspace-tab-list-item .method-pill {
+  min-width: 34px;
+  text-align: left;
+}
+
 .workspace-tab-list-item-indicator {
   width: 6px;
   height: 6px;

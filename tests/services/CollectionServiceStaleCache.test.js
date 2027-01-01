@@ -15,7 +15,7 @@ describe('structural saves use fresh data, not a stale cache', () => {
             savePersistedUrl: jest.fn().mockResolvedValue(undefined),
             deletePersistedEndpointData: jest.fn().mockResolvedValue(undefined)
         };
-        service = new CollectionService(repository, {}, { update: jest.fn() });
+        service = new CollectionService(repository, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
     });
 
     test('adding a request reads from disk and declares the one new id', async () => {

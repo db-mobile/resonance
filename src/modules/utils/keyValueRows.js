@@ -3,6 +3,9 @@
  * @module utils/keyValueRows
  */
 
+/** @type {readonly [string, string]} */
+export const DEFAULT_HTTP_HEADER = Object.freeze(['Content-Type', 'application/json']);
+
 /**
  * @param {Array|Object|null|undefined} entries
  * @returns {Array<{key: string, value: string, enabled: boolean}>}

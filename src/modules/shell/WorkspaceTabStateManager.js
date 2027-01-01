@@ -5,7 +5,7 @@ import { responseInspectionSource } from '../response/responseInspectionSource.j
 import { setResponseMeta } from '../response/responseSaver.js';
 import { parseKeyValuePairs, parseKeyValueRows, populateKeyValueList, clearKeyValueList, addKeyValueRow, updateUrlFromQueryParams } from '../request/keyValueManager.js';
 import { displayResponseWithLineNumbersForTab, clearResponseDisplayForTab, clearSchemaValidationBadge, clearGraphQLErrorsBadge } from '../response/responseView.js';
-import { updateStatusDisplay, updateResponseTime, updateResponseSize } from '../response/statusDisplay.js';
+import { showHttpStatus, clearHttpStatus, updateResponseTime, updateResponseSize } from '../response/statusDisplay.js';
 
 import { displayPerformanceMetrics, clearPerformanceMetrics } from '../response/performanceMetrics.js';
 import { renderCookies } from '../response/cookieParser.js';
@@ -16,6 +16,7 @@ import { setRequestMode, RequestMode, getCurrentMode } from '../request/requestM
 import { getProtocol, resolveProtocolId } from '../protocols/protocolRegistry.js';
 import { readMqttForm, writeMqttForm } from '../mqtt/mqttFields.js';
 import { readWebSocketForm, writeWebSocketForm } from '../websocket/websocketFields.js';
+import { DEFAULT_HTTP_HEADER } from '../utils/keyValueRows.js';
 
 /** @type {Object<string, string>} */
 const CAPTURE_BY_PROTOCOL = Object.freeze({
@@ -600,7 +601,7 @@ export class WorkspaceTabStateManager {
             onPopulated: updateUrlFromQueryParams
         });
         this._restoreKeyValueList(this.dom.headersList, request.headers, {
-            emptyRow: ['Content-Type', 'application/json']
+            emptyRow: [...DEFAULT_HTTP_HEADER]
         });
 
         this._restoreAuth(request);
@@ -629,16 +630,11 @@ export class WorkspaceTabStateManager {
             this._renderResponsePanes(response, tabId, containerElements);
         }
 
-        if (response.status) {
-            updateStatusDisplay(`Status: ${response.status} ${response.statusText || ''}`, response.status);
-        } else if (response.grpc) {
-            updateStatusDisplay(response.grpc.ok ? 'gRPC OK' : `gRPC error: ${response.grpc.statusMessage || 'unknown'}`, null);
-        } else if (response.websocket?.state === 'open') {
-            updateStatusDisplay('WebSocket connected', 101);
-        } else if (response.websocket?.state === 'closed') {
-            updateStatusDisplay('WebSocket closed', null);
+        if (response.status && !response.mqtt && !response.grpc) {
+            const isTranscript = response.websocket || response.graphqlSubscription || response.sse;
+            showHttpStatus(response.status, isTranscript ? '' : response.statusText || '');
         } else {
-            updateStatusDisplay('Ready', null);
+            clearHttpStatus();
         }
 
         updateResponseTime(response.ttfb);
@@ -703,7 +699,7 @@ export class WorkspaceTabStateManager {
         clearResponseDisplayForTab(tabId);
         setResponseMeta(tabId, { isBinary: false, base64: null, suggestedName: 'response' });
 
-        updateStatusDisplay('Ready', null);
+        clearHttpStatus();
 
         updateResponseTime(null);
         updateResponseSize(null);

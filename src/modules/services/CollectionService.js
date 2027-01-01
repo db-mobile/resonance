@@ -63,13 +63,12 @@ export class CollectionService {
     /**
      * @param {CollectionRepository} repository
      * @param {SchemaProcessor} schemaProcessor
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} notifier
      */
-    constructor(repository, schemaProcessor, statusDisplay, toast = null) {
-        this.toast = toast;
+    constructor(repository, schemaProcessor, notifier) {
         this.repository = repository;
         this.schemaProcessor = schemaProcessor;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
     }
 
     /** @returns {Promise<Array<Object>>} */
@@ -78,7 +77,7 @@ export class CollectionService {
             const collections = await this.repository.getAll();
             return collections;
         } catch (error) {
-            this.statusDisplay.update('Error loading collections', null);
+            this.notifier.error('Error loading collections');
             throw error;
         }
     }
@@ -89,12 +88,10 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async renameCollection(collectionId, newName) {
-        return withErrorReporting(this.statusDisplay, 'Error renaming collection', async () => {
-            this.statusDisplay.update('Renaming collection...', null);
-
+        return withErrorReporting('Error renaming collection', async () => {
             const updatedCollection = await this.repository.updateMetadata(collectionId, { name: newName });
 
-            this.statusDisplay.update(`Collection renamed to "${newName}"`, null);
+            this.notifier.success(`Collection renamed to "${newName}"`);
             return updatedCollection;
         });
     }
@@ -114,19 +111,9 @@ export class CollectionService {
      */
     async openExistingCollection(path) {
         try {
-            this.statusDisplay.update('Opening collection...', null);
-
-            const outcome = await this.repository.openExisting(path);
-
-            const count = outcome.opened.length;
-            this.statusDisplay.update(
-                count > 0 ? `Opened ${count} collection${count === 1 ? '' : 's'}` : '',
-                null
-            );
-            return outcome;
+            return await this.repository.openExisting(path);
         } catch (error) {
             const message = typeof error === 'string' ? error : (error.message || 'Unknown error');
-            this.statusDisplay.update('', null);
             throw new Error(message, { cause: error });
         }
     }
@@ -164,31 +151,26 @@ export class CollectionService {
      */
     async _runExport(successLabel, exportCall) {
         try {
-            this.statusDisplay.update('Exporting collection...', null);
-
             const result = await exportCall();
 
             if (result.cancelled) {
-                this.statusDisplay.update('Export cancelled', null);
                 return { success: false, cancelled: true };
             }
 
             if (result.success) {
-                let message = successLabel;
-                if (result.skipped && result.skipped.count > 0) {
-                    message = `${message} (${result.skipped.count} items skipped)`;
-                    const details = describeSkippedExports(result.skipped.items);
-                    if (details) {
-                        this.toast?.warning(details);
-                    }
+                const skippedCount = result.skipped?.count || 0;
+                const details = skippedCount > 0 ? describeSkippedExports(result.skipped.items) : '';
+                if (details) {
+                    this.notifier.warning(details);
+                } else {
+                    this.notifier.success(skippedCount > 0 ? `${successLabel} (${skippedCount} items skipped)` : successLabel);
                 }
-                this.statusDisplay.update(message, null);
                 return result;
             }
 
             throw new Error('Export failed');
         } catch (error) {
-            this.statusDisplay.update(`Export error: ${error.message}`, null);
+            this.notifier.error(`Export error: ${error.message}`);
             throw error;
         }
     }
@@ -210,7 +192,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async createCollection(nameOrOptions) {
-        return withErrorReporting(this.statusDisplay, 'Error creating collection', async () => {
+        return withErrorReporting('Error creating collection', async () => {
             const options = typeof nameOrOptions === 'string'
                 ? { name: nameOrOptions }
                 : (nameOrOptions || {});
@@ -236,7 +218,7 @@ export class CollectionService {
 
             const createdCollection = await this.repository.add(newCollection);
 
-            this.toast?.success(`Collection "${name}" created`);
+            this.notifier.success(`Collection "${name}" created`);
             return createdCollection;
         });
     }
@@ -266,9 +248,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async addRequestToCollection(collectionId, requestData) {
-        return withErrorReporting(this.statusDisplay, 'Error adding request', async () => {
-            this.statusDisplay.update('Adding new request...', null);
-
+        return withErrorReporting('Error adding request', async () => {
             const collection = await this._requireFresh(collectionId);
 
             const descriptor = getProtocol(requestData.protocol);
@@ -298,7 +278,6 @@ export class CollectionService {
                 const placed = insertRequest(collection, requestData.folderId, newEndpoint);
                 await this.repository.saveOne(placed, { newRequestIds: [newEndpoint.id] });
                 await writeNewEndpointSidecars(this.repository, collectionId, newEndpoint.id, descriptor, requestData);
-                this.statusDisplay.update(`Added new request: ${requestData.name}`, null);
                 return newEndpoint;
             }
 
@@ -329,7 +308,6 @@ export class CollectionService {
 
             await writeNewEndpointSidecars(this.repository, collectionId, newEndpoint.id, descriptor, requestData);
 
-            this.statusDisplay.update(`Added new request: ${requestData.name}`, null);
             return newEndpoint;
         });
     }
@@ -476,9 +454,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async renameRequest(collectionId, endpointId, newName) {
-        return withErrorReporting(this.statusDisplay, 'Error renaming request', async () => {
-            this.statusDisplay.update('Renaming request...', null);
-
+        return withErrorReporting('Error renaming request', async () => {
             const collection = await this._requireFresh(collectionId);
 
             const renamed = updateRequest(collection, endpointId, { name: newName });
@@ -490,7 +466,7 @@ export class CollectionService {
 
             await this.repository.saveOne(renamed);
 
-            this.statusDisplay.update(`Request renamed to "${newName}"`, null);
+            this.notifier.success(`Request renamed to "${newName}"`);
             return updatedEndpoint;
         });
     }
@@ -502,7 +478,7 @@ export class CollectionService {
      * @returns {Promise<Object>}
      */
     async setRequestTags(collectionId, endpointId, tags) {
-        return withErrorReporting(this.statusDisplay, 'Error updating request tags', async () => {
+        return withErrorReporting('Error updating request tags', async () => {
             const collection = await this._requireFresh(collectionId);
 
             const updated = updateRequest(collection, endpointId, { tags: normalizeTags(tags) });
@@ -522,9 +498,7 @@ export class CollectionService {
      * @returns {Promise<boolean>}
      */
     async deleteRequestFromCollection(collectionId, endpointId) {
-        return withErrorReporting(this.statusDisplay, 'Error deleting request', async () => {
-            this.statusDisplay.update('Deleting request...', null);
-
+        return withErrorReporting('Error deleting request', async () => {
             const collection = await this._requireFresh(collectionId);
 
             const reduced = removeRequest(collection, endpointId) ?? collection;
@@ -533,7 +507,7 @@ export class CollectionService {
 
             await this.repository.deletePersistedEndpointData(collectionId, endpointId);
 
-            this.statusDisplay.update('Request deleted successfully', null);
+            this.notifier.success('Request deleted successfully');
             return true;
         });
     }

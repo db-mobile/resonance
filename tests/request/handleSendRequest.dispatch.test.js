@@ -244,12 +244,15 @@ describe('a variable-processing failure stops the send', () => {
             resolveVariablesError: 'bad template'
         });
         setRequestMode(mode);
+        const { toast } = await import('../../src/modules/ui/Toast.js');
+        const toastError = jest.spyOn(toast, 'error').mockImplementation(() => {});
 
         await handleSendRequest();
 
         expect(handlers[mode]).not.toHaveBeenCalled();
-        expect(document.getElementById('status-display').textContent)
-            .toContain('Variable processing error: bad template');
+        expect(toastError).toHaveBeenCalledWith(expect.stringContaining('Variable processing error: bad template'));
+        expect(document.getElementById('status-display').textContent).toBe('');
+        toastError.mockRestore();
     });
 
     test.each(['sse', 'mqtt'])('%s never enters the in-progress bracket', async (mode) => {

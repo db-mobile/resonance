@@ -102,7 +102,8 @@
                     <button type="button" class="btn runner-data-file-btn" data-action="pick-data-file"
                             data-i18n-title="runner.pick_data_file" data-i18n-aria="runner.pick_data_file"
                             title="Choose a CSV or JSON file" aria-label="Choose a CSV or JSON file">
-                        <span class="u-truncate" data-role="data-file-label" data-i18n="runner.no_data_file">None</span>
+                        <span class="icon icon-14 icon-file"></span>
+                        <span class="u-truncate" data-role="data-file-label" data-i18n="runner.no_data_file">Choose file…</span>
                     </button>
                     <button type="button" class="btn btn-icon runner-data-clear-btn is-hidden" data-action="clear-data-file"
                             data-i18n-title="runner.clear_data_file" data-i18n-aria="runner.clear_data_file"
@@ -118,7 +119,7 @@
             <!-- Left Panel: Request Selection -->
             <div class="runner-selection-panel">
                 <div class="runner-panel-header u-flex u-items-center u-justify-between">
-                    <h4 class="runner-section-title section-eyebrow" data-i18n="runner.available_requests">Available Requests</h4>
+                    <h4 class="runner-section-title" data-i18n="runner.available_requests">Available Requests</h4>
                 </div>
                 <div class="runner-collection-tree" data-role="collection-tree">
                     <div class="empty-state-base runner-empty-state">
@@ -133,13 +134,13 @@
             <!-- Center Panel: Selected Requests -->
             <div class="runner-requests-panel">
                 <div class="runner-panel-header u-flex u-items-center u-justify-between">
-                    <h4 class="runner-section-title section-eyebrow" data-i18n="runner.selected_requests">Selected Requests</h4>
+                    <h4 class="runner-section-title" data-i18n="runner.selected_requests">Selected Requests</h4>
                     <span class="caption dim-label" data-role="request-count">0 requests</span>
                 </div>
                 <div class="runner-requests-list" data-role="requests-list">
                     <div class="empty-state-base runner-empty-state">
                         <span class="icon icon-20 icon-plus"></span>
-                        <p data-i18n="runner.add_requests_hint">Click requests from the left panel to add them</p>
+                        <p data-i18n="runner.add_requests_hint">Click a request under Available Requests to add it</p>
                     </div>
                 </div>
             </div>
@@ -274,7 +275,7 @@
     <div class="runner-results-container">
         <div class="runner-results-header u-flex u-items-center u-justify-between">
             <div class="u-flex u-items-center u-gap-2 u-min-w-0">
-                <h4 class="runner-section-title section-eyebrow" data-i18n="runner.results">Results</h4>
+                <h4 class="runner-section-title" data-i18n="runner.results">Results</h4>
                 <span class="runner-results-source is-hidden" data-role="results-source"></span>
             </div>
             <div class="runner-results-summary" data-role="summary">

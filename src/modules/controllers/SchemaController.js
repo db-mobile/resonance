@@ -12,11 +12,11 @@ export class SchemaController {
     /**
      * @param {Object} options
      * @param {Object} options.repository
-     * @param {Object} options.statusDisplay
+     * @param {Object} options.notifier
      */
-    constructor({ repository, statusDisplay, backendAPI }) {
+    constructor({ repository, notifier, backendAPI }) {
         this.repository = repository;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
         this.validator = new SchemaValidator(backendAPI);
         this._contextRevision = 0;
         this._checkRevision = 0;
@@ -215,18 +215,18 @@ export class SchemaController {
 
     inferSchemaFromResponse() {
         if (this.lastResponseBody === null || this.lastResponseBody === undefined) {
-            this.statusDisplay.update('No response available to infer schema from', null);
+            this.notifier.error('No response available to infer schema from');
             return;
-        }
-
-        if (!this.currentCollectionId || !this.currentEndpointId) {
-            this.statusDisplay.update('No endpoint selected - schema will not be saved', null);
         }
 
         const schema = this.validator.inferSchema(this.lastResponseBody);
         this.editor.setSchema(schema);
         this._updateValidationStatus();
-        this.statusDisplay.update('Schema inferred from response', null);
+        if (!this.currentCollectionId || !this.currentEndpointId) {
+            this.notifier.warning('No endpoint selected - schema will not be saved');
+        } else {
+            this.notifier.success('Schema inferred from response');
+        }
 
         this._saveSchema(this.currentCollectionId, this.currentEndpointId);
     }
@@ -235,7 +235,7 @@ export class SchemaController {
         this.editor.setSchema(null);
         this._updateValidationStatus();
         this._saveSchema(this.currentCollectionId, this.currentEndpointId);
-        this.statusDisplay.update('Schema cleared', null);
+        this.notifier.success('Schema cleared');
     }
 
     /**

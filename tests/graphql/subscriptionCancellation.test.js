@@ -4,7 +4,7 @@ jest.mock('../../src/modules/response/responseView.js', () => ({
     clearResponseDisplayForTab: jest.fn()
 }));
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn(),
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
@@ -16,7 +16,7 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
 }));
 
 import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
+import { showHttpStatus } from '../../src/modules/response/statusDisplay.js';
 import {
     handleGraphQLSubscriptionStart, handleGraphQLSubscriptionCancel,
     clearGraphQLSubscriptionState, isSubscriptionActive
@@ -89,7 +89,7 @@ describe('GraphQL subscription command continuations', () => {
         await starting;
 
         expect(isSubscriptionActive('tab-1')).toBe(false);
-        expect(updateStatusDisplay).toHaveBeenLastCalledWith('Subscription stopped', null);
+        expect(showHttpStatus).toHaveBeenLastCalledWith(null, '');
         const content = await transcript();
         expect(content).toContain('STOPPED');
         expect(content).not.toContain('ERROR');
@@ -109,7 +109,7 @@ describe('GraphQL subscription command continuations', () => {
         await starting;
 
         expect(isSubscriptionActive('tab-1')).toBe(true);
-        expect(updateStatusDisplay).toHaveBeenLastCalledWith('Subscription connecting...', null);
+        expect(showHttpStatus).toHaveBeenLastCalledWith(null, '');
         expect(await transcript()).not.toContain('ERROR');
     });
 
@@ -118,7 +118,7 @@ describe('GraphQL subscription command continuations', () => {
         await handleGraphQLSubscriptionStart(options);
 
         expect(isSubscriptionActive('tab-1')).toBe(false);
-        expect(updateStatusDisplay).toHaveBeenLastCalledWith('Subscription connection failed', null);
+        expect(showHttpStatus).toHaveBeenLastCalledWith(null, '');
         const content = await transcript();
         expect(content).toContain('Connection failed: dial failed');
         expect(content.match(/ERROR/g)).toHaveLength(1);

@@ -6,7 +6,6 @@ function makeContext() {
     const shared = new Map();
     return {
         backendAPI: { collections: {}, store: { get: jest.fn().mockResolvedValue(null), set: jest.fn() } },
-        statusDisplay: { update: jest.fn() },
         secretStore: { marker: 'secret-store' },
         toast: {},
         _shared: shared,

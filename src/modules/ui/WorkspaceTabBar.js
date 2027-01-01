@@ -7,8 +7,10 @@ import { el } from '../core/htmlUtils.js';
 import { pushEscapeHandler } from './modalEscape.js';
 import { ContextMenu } from './ContextMenu.js';
 import { translate } from '../utils/translate.js';
+import { getProtocol } from '../protocols/protocolRegistry.js';
 
 const MAX_LISTED_CLOSED_TABS = 5;
+const VIEWPORT_MARGIN = 8;
 
 export class WorkspaceTabBar {
     constructor(containerId) {
@@ -311,8 +313,14 @@ export class WorkspaceTabBar {
 
         document.body.appendChild(menu);
 
+        const maxLeft = window.innerWidth - menu.offsetWidth - VIEWPORT_MARGIN;
+        menu.style.left = `${Math.max(VIEWPORT_MARGIN, Math.min(rect.left, maxLeft))}px`;
+
+        const tooltip = button.title;
+        button.removeAttribute('title');
         this._closeNewTabMenu = this._attachMenuDismiss(menu, button, () => {
             this._closeNewTabMenu = null;
+            button.title = tooltip;
         });
     }
 
@@ -349,10 +357,11 @@ export class WorkspaceTabBar {
 
     _createTabListButton() {
         const btn = el('button', 'workspace-tab-list-button u-flex u-items-center u-justify-center');
-        btn.setAttribute('aria-label', 'All tabs');
-        btn.title = 'All tabs';
+        const label = translate('context_menu.all_tabs', 'All tabs');
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
         {
-            const iconEl = el('span', 'icon icon-14 icon-menu');
+            const iconEl = el('span', 'icon icon-14 icon-chevron-down');
             btn.appendChild(iconEl);
         }
 
@@ -385,6 +394,15 @@ export class WorkspaceTabBar {
                 item.appendChild(indicator);
             }
 
+            if (tab.type !== 'runner') {
+                const method = getProtocol(tab.request?.protocol).methodLabel || tab.request?.method;
+                if (method) {
+                    const methodEl = el('span', 'method-pill', method);
+                    methodEl.dataset.method = method.toUpperCase();
+                    item.appendChild(methodEl);
+                }
+            }
+
             const name = el('span', 'workspace-tab-list-item-name menu-item-label', tab.name);
             item.appendChild(name);
 
@@ -398,8 +416,11 @@ export class WorkspaceTabBar {
 
         document.body.appendChild(dropdown);
 
+        const tooltip = button.title;
+        button.removeAttribute('title');
         this._closeTabListDropdown = this._attachMenuDismiss(dropdown, button, () => {
             this._closeTabListDropdown = null;
+            button.title = tooltip;
         });
     }
 

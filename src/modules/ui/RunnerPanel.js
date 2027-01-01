@@ -394,7 +394,7 @@ export class RunnerPanel {
         if (this.dom.dataFileLabel) {
             this.dom.dataFileLabel.removeAttribute('data-i18n');
             this.dom.dataFileLabel.textContent = !hasFile
-                ? translate('runner.no_data_file', 'None')
+                ? translate('runner.no_data_file', 'Choose file…')
                 : rowCount === undefined
                     ? dataFile.name
                     : translateCount('runner.data_file_rows', rowCount, {

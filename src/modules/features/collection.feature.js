@@ -27,6 +27,7 @@ import { CollectionAuthDialog } from '../ui/CollectionAuthDialog.js';
 import { CollectionController } from '../controllers/CollectionController.js';
 import { RequestFormReader } from '../request/RequestFormReader.js';
 import { captureGrpcState } from '../grpc/grpcHandler.js';
+import { buildSavedRequestCurl } from '../request/savedRequestCurl.js';
 
 /**
  * @param {Object} controller
@@ -62,8 +63,8 @@ export const collectionFeature = {
         const repository = new CollectionRepository(ctx.backendAPI, ctx.secretStore);
         const variableRepository = new VariableRepository(ctx.backendAPI, ctx.secretStore);
         const schemaProcessor = new SchemaProcessor();
-        const service = new CollectionService(repository, schemaProcessor, ctx.statusDisplay, ctx.toast ?? null);
-        const variableService = new VariableService(variableRepository, new VariableProcessor(), ctx.statusDisplay);
+        const service = new CollectionService(repository, schemaProcessor, ctx.toast, ctx.toast ?? null);
+        const variableService = new VariableService(variableRepository, new VariableProcessor(), ctx.toast);
         const renderer = new CollectionRenderer('collections-list', {
             load: () => repository.getCollectionExpansionStates(),
             save: (state) => repository.saveCollectionExpansionStates(state)
@@ -92,14 +93,15 @@ export const collectionFeature = {
             collectionService: service,
             schemaProcessor,
             setActiveEndpoint: (collectionId, endpointId) => renderer.setActiveEndpoint(collectionId, endpointId),
-            loadEndpoint: (endpointData) => ctx.get('workspaceTabController').loadEndpoint(endpointData)
+            loadEndpoint: (endpointData) => ctx.get('workspaceTabController').loadEndpoint(endpointData),
+            loadEndpointInNewTab: (endpointData) => ctx.get('workspaceTabController').openEndpointInNewTab(endpointData),
+            buildCurl: (endpointData) => buildSavedRequestCurl(ctx.get('workspaceTabController').endpointLoader.createTabUpdate(endpointData))
         });
         const importExportService = new CollectionImportExportService({
             backendAPI: ctx.backendAPI,
             repository,
             collectionService: service,
             docGeneratorService,
-            statusDisplay: ctx.statusDisplay,
             collectionDialogs,
             curlImportDialog,
             refreshCollections,
@@ -110,7 +112,6 @@ export const collectionFeature = {
         const requestPersistenceService = new CollectionRequestPersistenceService({
             repository,
             collectionService: service,
-            statusDisplay: ctx.statusDisplay,
             refreshCollections: () => refreshCollections(true),
             formReader,
             getActiveTab: () => ctx.get('workspaceTabController')?.getActiveTab(),

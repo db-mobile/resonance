@@ -26,6 +26,11 @@ export function isGraphQLMode() {
     return currentMode === RequestMode.GRAPHQL;
 }
 
+/** @returns {void} */
+export function activateDefaultRequestTab() {
+    activateRequestTab(getProtocol(currentMode).defaultTab);
+}
+
 /** @param {string} mode */
 export function setRequestMode(mode) {
     const resolved = resolveProtocolId(mode);
@@ -33,15 +38,19 @@ export function setRequestMode(mode) {
         logger.scope('requestMode').warn(`Invalid request mode: ${mode}, defaulting to HTTP`);
     }
 
+    const previousMode = currentMode;
     currentMode = resolved;
-    updateUIForMode(resolved);
+    updateUIForMode(resolved, previousMode);
 
     setResponseTabsForProtocol(resolved);
     notifyStreamStateChanged();
 }
 
-/** @param {string} mode */
-function updateUIForMode(mode) {
+/**
+ * @param {string} mode
+ * @param {string} previousMode
+ */
+function updateUIForMode(mode, previousMode) {
     const descriptor = getProtocol(mode);
     const { ui } = descriptor;
     const usesSharedUrlBar = ui.urlSection === null;
@@ -93,7 +102,9 @@ function updateUIForMode(mode) {
     }
 
     const activeTab = document.querySelector('.request-config .tab-nav .tab-button.active');
-    if (ui.alwaysActivateDefaultTab || !activeTab || !visibleTabs.has(activeTab.dataset.tab)) {
+    const leavingHttpDefault = previousMode === RequestMode.HTTP && mode !== RequestMode.HTTP
+        && activeTab?.dataset.tab === getProtocol(RequestMode.HTTP).defaultTab;
+    if (ui.alwaysActivateDefaultTab || !activeTab || leavingHttpDefault || !visibleTabs.has(activeTab.dataset.tab)) {
         activateRequestTab(descriptor.defaultTab);
     }
 }

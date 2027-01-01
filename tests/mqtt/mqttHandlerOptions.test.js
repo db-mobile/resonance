@@ -5,7 +5,7 @@ jest.mock('../../src/modules/response/responseView.js', () => ({
 }));
 
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn(),
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));

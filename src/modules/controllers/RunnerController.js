@@ -7,7 +7,6 @@ import { RunnerService } from '../services/RunnerService.js';
 import { RunnerPanel } from '../ui/RunnerPanel.js';
 import { groupRunnersByCollection } from '../ui/runner/RunnerSelectorMenu.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
-import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { updateSetting } from '../state/settingsCache.js';
 import { translate, translateCount } from '../utils/translate.js';
@@ -23,7 +22,7 @@ export class RunnerController {
      * @param {Object} deps.backendAPI
      * @param {Object} deps.repository
      * @param {Object} deps.historyRepository
-     * @param {Object} deps.statusDisplay
+     * @param {Object} deps.notifier
      * @param {Function} deps.getCollections
      * @param {Function} [deps.subscribeToCollections]
      * @param {Object} [deps.requestPipeline]
@@ -33,7 +32,7 @@ export class RunnerController {
         backendAPI,
         repository,
         historyRepository,
-        statusDisplay,
+        notifier,
         getCollections,
         subscribeToCollections = null,
         requestPipeline = null,
@@ -46,7 +45,7 @@ export class RunnerController {
 
         this.repository = repository;
         this.historyRepository = historyRepository;
-        this.service = new RunnerService(this.repository, backendAPI, statusDisplay, { pipeline: requestPipeline, addHistoryEntry });
+        this.service = new RunnerService(this.repository, backendAPI, notifier, { pipeline: requestPipeline, addHistoryEntry });
 
         this.panel = null;
         this._currentRunnerId = null;
@@ -144,16 +143,17 @@ export class RunnerController {
 
     /**
      * @param {Object} runnerData
+     * @param {{notify?: boolean}} [options]
      * @returns {Promise<string|null>}
      */
-    async _persist(runnerData) {
+    async _persist(runnerData, options = {}) {
         const collectionId = this._collectionFor(runnerData);
         if (!collectionId) {
             return null;
         }
         const named = this._named(runnerData);
         if (this.currentRunnerId) {
-            await this.service.updateRunner(collectionId, this.currentRunnerId, named);
+            await this.service.updateRunner(collectionId, this.currentRunnerId, named, options);
             return this.currentRunnerId;
         }
         const runner = await this.service.createRunner(collectionId, named);
@@ -211,7 +211,6 @@ export class RunnerController {
             const runner = await this._applyRunner(collectionId, runnerId);
             if (runner) {
                 await this._saveLastRunnerId(runnerId);
-                updateStatusDisplay(translate('runner.loaded', 'Loaded runner: {{name}}', { name: runner.name }), null);
             }
         } catch (error) {
             toast.error(translate('runner.error_loading', 'Error loading runner: {{message}}', { message: error.message }));
@@ -247,7 +246,6 @@ export class RunnerController {
             this.currentRunnerId = null;
             await this._saveLastRunnerId(null);
             this.panel?.startNewRunner();
-            updateStatusDisplay(translate('runner.deleted', 'Runner deleted'), null);
         } catch (error) {
             toast.error(translate('runner.error_deleting', 'Error deleting runner: {{message}}', { message: error.message }));
         }
@@ -259,7 +257,7 @@ export class RunnerController {
             let runnerId = this.currentRunnerId;
 
             if (runnerId || runnerData.name) {
-                runnerId = await this._persist(runnerData);
+                runnerId = await this._persist(runnerData, { notify: false });
             }
 
             const onProgress = (index, total, result) => {
@@ -295,37 +293,10 @@ export class RunnerController {
         switch (event) {
             case 'run-started':
                 this.panel?.prepareResults?.(data.iterations, data.iterationLabels, data.timeline);
-                updateStatusDisplay(translateCount('runner.running_requests', data.total, {
-                    one: 'Running {{count}} request...',
-                    other: 'Running {{count}} requests...'
-                }), null);
                 break;
 
             case 'request-started':
                 this.panel?.markRequestRunning?.(data.index, data);
-                break;
-
-            case 'request-completed': {
-                const succeeded = data.result.status === 'success';
-                updateStatusDisplay(
-                    translate('runner.request_status', 'Request {{number}}: {{detail}}', {
-                        number: data.index + 1,
-                        detail: succeeded ? data.result.statusCode : data.result.error
-                    }),
-                    succeeded ? data.result.statusCode : null
-                );
-                break;
-            }
-
-            case 'run-completed':
-                updateStatusDisplay(
-                    data.error || translate('runner.completed', 'Completed: {{passed}} passed, {{failed}} failed ({{time}}ms)', {
-                        passed: data.passed,
-                        failed: data.failed,
-                        time: data.totalTime
-                    }),
-                    data.failed === 0 && !data.error ? 200 : null
-                );
                 break;
         }
     }

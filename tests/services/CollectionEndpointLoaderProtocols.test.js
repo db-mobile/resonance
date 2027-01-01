@@ -161,6 +161,47 @@ describe('CollectionEndpointLoaderService protocol handling', () => {
         expect(data.persistedWebSocketData).toEqual({ protocols: ['chat'], messages: [] });
         expect(data.persistedMqttData).toBeNull();
     });
+
+    test('opens the request in a new tab when asked, and in the active tab otherwise', async () => {
+        const loadEndpointInNewTab = jest.fn().mockResolvedValue(undefined);
+        loader.loadEndpointInNewTab = loadEndpointInNewTab;
+        const endpoint = { id: 'e1', protocol: 'http', method: 'GET', path: '/pets' };
+
+        await loader.loadEndpointIntoWorkspaceTab(collection, endpoint, { newTab: true });
+        expect(loadEndpointInNewTab).toHaveBeenCalledTimes(1);
+        expect(loadEndpointInNewTab.mock.calls[0][0]).toMatchObject({ id: 'e1', collectionId: 'c1' });
+        expect(loadEndpoint).not.toHaveBeenCalled();
+
+        await loader.loadEndpointIntoWorkspaceTab(collection, endpoint);
+        expect(loadEndpoint).toHaveBeenCalledTimes(1);
+    });
+
+    test('building a cURL command loads nothing into a tab and restores the active OpenAPI spec', async () => {
+        const activeSpec = { openapi: '3.0.0', info: { title: 'active' } };
+        const schemaProcessor = {
+            currentOpenApiSpec: activeSpec,
+            setOpenApiSpec(spec) { this.currentOpenApiSpec = spec; }
+        };
+        const buildCurl = jest.fn().mockResolvedValue('curl x');
+        loader = new CollectionEndpointLoaderService({
+            repository,
+            collectionService: { generateRequestBody: jest.fn(() => '') },
+            schemaProcessor,
+            setActiveEndpoint: jest.fn(),
+            loadEndpoint,
+            buildCurl
+        });
+
+        const command = await loader.buildCurlCommand(
+            { ...collection, _openApiSpec: { openapi: '3.0.0', info: { title: 'other' } } },
+            { id: 'e1', protocol: 'http', method: 'GET', path: '/pets' }
+        );
+
+        expect(command).toBe('curl x');
+        expect(buildCurl.mock.calls[0][0]).toMatchObject({ id: 'e1', collectionId: 'c1' });
+        expect(loadEndpoint).not.toHaveBeenCalled();
+        expect(schemaProcessor.currentOpenApiSpec).toBe(activeSpec);
+    });
 });
 
 describe('CollectionEndpointLoaderService OpenAPI spec resolution', () => {

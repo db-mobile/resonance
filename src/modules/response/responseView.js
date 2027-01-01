@@ -122,6 +122,7 @@ export function displayResponseWithLineNumbersForTab(content, contentType = null
     if (containerElements && containerElements.editor) {
         containerElements.renderedResponse = null;
         containerElements.inspection?.setSource(null);
+        containerElements.wrapper?.classList.remove('is-empty');
         containerElements.editor.setContent(content, contentType, languageHint);
 
         if (containerElements.previewManager && containerElements.tabId) {
@@ -151,6 +152,7 @@ export function clearResponseDisplayForTab(tabId = null) {
         containerElements.renderedResponse = null;
         containerElements.inspection?.setSource(null);
         containerElements.editor.clear();
+        containerElements.wrapper?.classList.add('is-empty');
     } else {
         initResponseEditor();
         if (responseEditor) {

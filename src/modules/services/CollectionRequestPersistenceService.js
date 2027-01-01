@@ -12,16 +12,14 @@ export class CollectionRequestPersistenceService {
      * @param {Object} deps
      * @param {Object} deps.repository
      * @param {Object} deps.collectionService
-     * @param {Object} deps.statusDisplay
      * @param {Function} deps.refreshCollections
      * @param {import('../request/RequestFormReader.js').RequestFormReader} deps.formReader
      * @param {() => Promise<Object|null|undefined>} [deps.getActiveTab]
      * @param {(request: Object) => Promise<*>} [deps.updateActiveTabRequest]
      */
-    constructor({ repository, collectionService, statusDisplay, refreshCollections, formReader, getActiveTab = null, updateActiveTabRequest = null }) {
+    constructor({ repository, collectionService, refreshCollections, formReader, getActiveTab = null, updateActiveTabRequest = null }) {
         this.repository = repository;
         this.collectionService = collectionService;
-        this.statusDisplay = statusDisplay;
         this.refreshCollections = refreshCollections;
         this.formReader = formReader;
         this.getActiveTab = getActiveTab;
@@ -45,26 +43,21 @@ export class CollectionRequestPersistenceService {
      * @returns {Promise<void>}
      */
     async saveAllRequestModifications(collectionId, endpointId) {
-        try {
-            const collection = await this.repository.readForUpdate(collectionId);
-            if (!collection) {
-                return;
-            }
-            const endpoint = findRequest(collection, endpointId);
-            const descriptor = getProtocol(endpoint?.protocol);
-            const savers = {
-                grpc: () => this.saveGrpcRequest(collectionId, endpointId, endpoint, collection),
-                websocket: () => this.saveWebSocketRequest(collectionId, endpointId),
-                graphql: () => this.saveGraphQLRequest(collectionId, endpointId),
-                sse: () => this.saveSseRequest(collectionId, endpointId, collection),
-                mqtt: () => this.saveMqttRequest(collectionId, endpointId),
-                http: () => this.saveHttpRequest(collectionId, endpointId, collection)
-            };
-            await (savers[descriptor.builder] || savers.http)();
-        } catch (error) {
-            this.statusDisplay.update(`Error saving request: ${error.message}`, null);
-            throw error;
+        const collection = await this.repository.readForUpdate(collectionId);
+        if (!collection) {
+            return;
         }
+        const endpoint = findRequest(collection, endpointId);
+        const descriptor = getProtocol(endpoint?.protocol);
+        const savers = {
+            grpc: () => this.saveGrpcRequest(collectionId, endpointId, endpoint, collection),
+            websocket: () => this.saveWebSocketRequest(collectionId, endpointId),
+            graphql: () => this.saveGraphQLRequest(collectionId, endpointId),
+            sse: () => this.saveSseRequest(collectionId, endpointId, collection),
+            mqtt: () => this.saveMqttRequest(collectionId, endpointId),
+            http: () => this.saveHttpRequest(collectionId, endpointId, collection)
+        };
+        await (savers[descriptor.builder] || savers.http)();
     }
 
     /**

@@ -18,7 +18,7 @@ export const runnerFeature = {
             backendAPI: ctx.backendAPI,
             repository,
             historyRepository,
-            statusDisplay: ctx.statusDisplay,
+            notifier: ctx.toast,
             addHistoryEntry: (...entry) => ctx.get('historyController')?.addHistoryEntry(...entry)
         };
         return { repository, historyRepository, bookkeeping, runnerDeps };

@@ -20,7 +20,7 @@ async function loadHarness() {
     const authManagerStub = { getAuthConfig: jest.fn(() => ({})), loadAuthConfig: jest.fn() };
     jest.doMock('../../src/modules/mqtt/mqttHandler.js', () => ({ refreshMqttConnectionUi: jest.fn() }));
     jest.doMock('../../src/modules/response/statusDisplay.js', () => ({
-        updateStatusDisplay: statusCalls.status,
+        showHttpStatus: statusCalls.status, clearHttpStatus: jest.fn(),
         updateResponseTime: statusCalls.time,
         updateResponseSize: statusCalls.size
     }));

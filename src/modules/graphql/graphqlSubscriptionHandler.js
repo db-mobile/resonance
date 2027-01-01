@@ -71,7 +71,7 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'open') {
         session.set(tabId, { ...current, url, state: 'open' });
-        await session.updateStatus(tabId, 'Subscription connected', 101);
+        await session.showHttpStatus(tabId, 101);
         await session.append(tabId, `CONNECTED ${url}`);
         return;
     }
@@ -88,7 +88,7 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'close') {
         session.set(tabId, { ...current, url, state: 'closed' });
-        await session.updateStatus(tabId, `Subscription closed (${payload.code ?? 1005})`, null);
+        await session.showHttpStatus(tabId);
         await session.append(
             tabId,
             `CLOSED ${payload.code ?? 1005}${payload.reason ? ` ${payload.reason}` : ''}`
@@ -98,11 +98,6 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'error') {
         session.set(tabId, { ...current, url, state: current.state === 'connecting' ? 'closed' : current.state || 'closed' });
-        await session.updateStatus(
-            tabId,
-            `Subscription error${payload.message ? `: ${payload.message}` : ''}`,
-            null
-        );
         await session.append(tabId, 'ERROR', payload.message || 'Subscription error');
     }
 }
@@ -121,7 +116,6 @@ async function handleProtocolMessage(tabId, entry, msg) {
             return;
         }
         case 'next': {
-            await session.updateStatus(tabId, 'Subscription event received', 101);
             await session.append(tabId, 'DATA', JSON.stringify(msg.payload, null, 2));
             return;
         }
@@ -132,7 +126,7 @@ async function handleProtocolMessage(tabId, entry, msg) {
         case 'complete': {
             session.set(tabId, { ...entry, state: 'closed' });
             await session.append(tabId, 'COMPLETE', 'server completed the subscription');
-            await session.updateStatus(tabId, 'Subscription complete', null);
+            await session.showHttpStatus(tabId);
             try {
                 await window.backendAPI?.graphqlSubscription?.close(tabId);
             } catch {}
@@ -205,7 +199,7 @@ export async function handleGraphQLSubscriptionStart({ url, headers = {}, query,
     };
     session.set(tabId, entry);
     clearResponseDisplayForTab(tabId);
-    await session.updateStatus(tabId, 'Subscription connecting...', null);
+    await session.showHttpStatus(tabId);
 
     try {
         await sendFrame(tabId, entry, buildConnectionInit(connectionInitPayload(headers)));
@@ -214,7 +208,7 @@ export async function handleGraphQLSubscriptionStart({ url, headers = {}, query,
         if (!current || current.attemptId !== entry.attemptId || current.state === 'closed') { return; }
         session.set(tabId, { ...current, state: 'closed' });
         await session.append(tabId, 'ERROR', `Connection failed: ${error.message || error}`);
-        await session.updateStatus(tabId, 'Subscription connection failed', null);
+        await session.showHttpStatus(tabId);
     }
 }
 
@@ -228,7 +222,7 @@ export async function handleGraphQLSubscriptionCancel() {
     }
 
     session.set(tabId, { ...entry, state: 'closed' });
-    await session.updateStatus(tabId, 'Subscription stopped', null);
+    await session.showHttpStatus(tabId);
     await session.append(tabId, 'STOPPED', 'subscription stopped by user');
     try {
         if (entry.acked) {

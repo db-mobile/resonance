@@ -14,7 +14,7 @@ export async function installTestRequestPipeline(app, backendAPI) {
     const pipeline = createRequestPipeline({
         backendAPI,
         secretStore: null,
-        statusDisplay: { update() {} },
+        notifier: { error() {}, success() {}, info() {}, warning() {} },
         collectionRepository: new CollectionRepository(backendAPI, null),
         environmentRepository: new EnvironmentRepository(backendAPI, null),
         mockServerService: new MockServerService({ repository: new MockServerRepository(backendAPI), backendAPI }),

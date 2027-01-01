@@ -10,7 +10,6 @@ import { sendRequestBtn, cancelRequestBtn, curlBtn, urlInput, methodSelect, body
 import { initKeyValueListeners, addKeyValueRow, updateQueryParamsFromUrl } from './modules/request/keyValueManager.js';
 import { initTabListeners, activateTab } from './modules/shell/tabManager.js';
 import { initializeScriptSubTabs } from './modules/shell/scriptSubTabs.js';
-import { updateStatusDisplay } from './modules/response/statusDisplay.js';
 import { handleSendRequest, handleCancelRequest, handleGenerateCurl } from './modules/request/apiHandler.js';
 import { handleWebSocketConnectionAction } from './modules/websocket/websocketSend.js';
 import { markTabModified } from './modules/state/activeTab.js';
@@ -47,7 +46,6 @@ import { protocolsFeature } from './modules/features/protocols.feature.js';
 import { settingsFeature } from './modules/features/settings.feature.js';
 import { editorsFeature } from './modules/features/editors.feature.js';
 import { statusBarFeature } from './modules/features/statusBar.feature.js';
-import { StatusDisplayAdapter } from './modules/interfaces/IStatusDisplay.js';
 import { warmEditors } from './modules/editors/editorLoader.js';
 import { initAppShortcuts } from './modules/shell/appShortcuts.js';
 import { initPrimaryMenu } from './modules/shell/primaryMenu.js';
@@ -60,8 +58,6 @@ import { logger } from './modules/core/logger.js';
 installGlobalErrorHandlers();
 setErrorNotifier((message) => toast.error(message));
 
-const statusDisplayAdapter = new StatusDisplayAdapter(updateStatusDisplay);
-
 const secretStore = new SecretStore(window.backendAPI, {
     onFallback: () => toast.warning(
         'No OS keychain available — secrets are stored locally without encryption at rest.'
@@ -70,7 +66,6 @@ const secretStore = new SecretStore(window.backendAPI, {
 
 const featureRegistry = new FeatureRegistry({
     backendAPI: window.backendAPI,
-    statusDisplay: statusDisplayAdapter,
     secretStore,
     toast,
     _shared: new Map(),
@@ -169,8 +164,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initializeScriptSubTabs();
 
     activateTab('response', 'response-body');
-
-    updateStatusDisplay('Ready', null);
 
     initKeyValueListeners();
     collectionController.initializeBodyTracking(bodyInput);

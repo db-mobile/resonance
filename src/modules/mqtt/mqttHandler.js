@@ -1,7 +1,6 @@
 import { clearResponseDisplayForTab } from '../response/responseView.js';
 import { getSettings } from '../state/settingsCache.js';
 import { app } from '../core/appContext.js';
-import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { toast } from '../ui/Toast.js';
 import { i18n } from '../../i18n/I18nManager.js';
 import {
@@ -160,7 +159,6 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'connect') {
         session.transition(tabId, current, { broker, state: 'open' });
-        await session.updateStatus(tabId, 'MQTT connected', 101);
         await session.append(tabId, `CONNECTED ${broker}`);
         await updateMqttUiIfActive(tabId);
         return;
@@ -172,7 +170,6 @@ async function handleBackendEvent(event) {
             state: 'open',
             messageCount: (current.messageCount || 0) + 1
         });
-        await session.updateStatus(tabId, 'MQTT message received', 101);
         await session.append(tabId, receivedLabel(payload), payload.message || '');
         await updateMqttUiIfActive(tabId, true);
         return;
@@ -180,7 +177,6 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'disconnect') {
         session.transition(tabId, current, { broker, state: 'closed' });
-        await session.updateStatus(tabId, 'MQTT disconnected', null);
         await session.append(tabId, 'DISCONNECTED');
         await updateMqttUiIfActive(tabId);
         return;
@@ -188,11 +184,6 @@ async function handleBackendEvent(event) {
 
     if (payload.eventType === 'error') {
         session.transition(tabId, current, { broker, state: current.state || 'closed' });
-        await session.updateStatus(
-            tabId,
-            `MQTT error${payload.message ? `: ${payload.message}` : ''}`,
-            null
-        );
         await session.append(tabId, 'ERROR', payload.message || 'MQTT error');
         await updateMqttUiIfActive(tabId);
     }
@@ -313,7 +304,6 @@ export async function handleMqttSend(broker, options = {}) {
     }
 
     if (session.get(tabId)?.state !== 'open') {
-        await session.updateStatus(tabId, 'MQTT connecting...', null);
         await updateMqttUiIfActive(tabId);
     }
 
@@ -373,7 +363,7 @@ export async function handleMqttCancel() {
     const tabId = await getActiveTabId();
 
     if (!window.backendAPI?.mqtt) {
-        updateStatusDisplay('MQTT backend is not available', null);
+        toast.error('MQTT backend is not available');
         return false;
     }
 
@@ -384,7 +374,6 @@ export async function handleMqttCancel() {
 
     if (wasActive) {
         session.set(tabId, { ...current, state: 'closed' });
-        await session.updateStatus(tabId, 'MQTT disconnected', null);
         await session.append(tabId, 'DISCONNECTED');
     }
     await updateMqttUiIfActive(tabId);

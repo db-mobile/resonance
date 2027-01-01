@@ -19,18 +19,28 @@ export class CollectionEndpointLoaderService {
      * @param {SchemaProcessor} options.schemaProcessor
      * @param {Function} options.setActiveEndpoint
      * @param {(endpointData: Object) => Promise<*>} options.loadEndpoint
+     * @param {(endpointData: Object) => Promise<*>} [options.loadEndpointInNewTab]
+     * @param {(endpointData: Object) => Promise<string>} [options.buildCurl]
      */
-    constructor({ repository, collectionService, schemaProcessor, setActiveEndpoint, loadEndpoint }) {
+    constructor({ repository, collectionService, schemaProcessor, setActiveEndpoint, loadEndpoint, loadEndpointInNewTab = null, buildCurl = null }) {
         this.repository = repository;
         this.collectionService = collectionService;
         this.schemaProcessor = schemaProcessor;
         this.setActiveEndpoint = setActiveEndpoint;
         this.loadEndpoint = loadEndpoint;
+        this.loadEndpointInNewTab = loadEndpointInNewTab;
+        this.buildCurl = buildCurl;
     }
 
-    async handleEndpointClick(collection, endpoint) {
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @param {{newTab?: boolean}} [options]
+     * @returns {Promise<void>}
+     */
+    async handleEndpointClick(collection, endpoint, { newTab = false } = {}) {
         try {
-            await this.loadEndpointIntoWorkspaceTab(collection, endpoint);
+            await this.loadEndpointIntoWorkspaceTab(collection, endpoint, { newTab });
 
             await this.repository.saveLastSelectedRequest(collection.id, endpoint.id);
             this.setActiveEndpoint?.(collection.id, endpoint.id);
@@ -52,7 +62,43 @@ export class CollectionEndpointLoaderService {
         return full?._openApiSpec || null;
     }
 
-    async loadEndpointIntoWorkspaceTab(collection, endpoint) {
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @returns {Promise<string>}
+     */
+    async buildCurlCommand(collection, endpoint) {
+        const activeSpec = this.schemaProcessor.currentOpenApiSpec;
+        let endpointData;
+        try {
+            endpointData = await this.buildEndpointData(collection, endpoint);
+        } finally {
+            this.schemaProcessor.setOpenApiSpec(activeSpec);
+        }
+        return this.buildCurl(endpointData);
+    }
+
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @param {{newTab?: boolean}} [options]
+     * @returns {Promise<void>}
+     */
+    async loadEndpointIntoWorkspaceTab(collection, endpoint, { newTab = false } = {}) {
+        const endpointData = await this.buildEndpointData(collection, endpoint);
+        if (newTab && this.loadEndpointInNewTab) {
+            await this.loadEndpointInNewTab(endpointData);
+        } else {
+            await this.loadEndpoint(endpointData);
+        }
+    }
+
+    /**
+     * @param {Object} collection
+     * @param {Object} endpoint
+     * @returns {Promise<Object>}
+     */
+    async buildEndpointData(collection, endpoint) {
         await flushPendingSaves();
         this.schemaProcessor.setOpenApiSpec(await this.resolveOpenApiSpec(collection));
 
@@ -87,6 +133,6 @@ export class CollectionEndpointLoaderService {
             grpcData: allowed.grpcData
         };
 
-        await this.loadEndpoint(endpointData);
+        return endpointData;
     }
 }

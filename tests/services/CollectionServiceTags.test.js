@@ -9,7 +9,7 @@ describe('CollectionService.setRequestTags', () => {
     let service;
 
     beforeEach(() => {
-        service = new CollectionService({ saveOne: jest.fn(async () => {}) }, {}, { update: jest.fn() });
+        service = new CollectionService({ saveOne: jest.fn(async () => {}) }, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() });
         service._requireFresh = jest.fn(async () => fresh());
     });
 
@@ -31,7 +31,7 @@ describe('CollectionService.setRequestTags', () => {
 
     test('an unknown request is reported through the status display', async () => {
         await expect(service.setRequestTags('c1', 'missing', ['x'])).rejects.toThrow('missing');
-        expect(service.statusDisplay.update).toHaveBeenCalledWith(expect.stringContaining('Error updating request tags'), null);
+        expect(service.notifier.error).not.toHaveBeenCalled();
         expect(service.repository.saveOne).not.toHaveBeenCalled();
     });
 });

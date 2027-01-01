@@ -5,7 +5,7 @@ jest.mock('../../src/modules/response/responseView.js', () => ({
 }));
 
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn(),
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
@@ -23,7 +23,7 @@ jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({
 }));
 
 import { displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
+import { showHttpStatus } from '../../src/modules/response/statusDisplay.js';
 import { initWebSocketHandler, handleWebSocketConnect, clearWebSocketState } from '../../src/modules/websocket/websocketHandler.js';
 import { initMqttHandler } from '../../src/modules/mqtt/mqttHandler.js';
 import { bindTabController } from '../helpers/activeTab.js';
@@ -78,7 +78,7 @@ describe('streaming handlers ignore events for tabs with no session', () => {
         });
 
         expect(displayResponseWithLineNumbersForTab).not.toHaveBeenCalled();
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
     });
 
     test('a websocket error for an unknown tab renders nothing', async () => {
@@ -87,7 +87,7 @@ describe('streaming handlers ignore events for tabs with no session', () => {
         });
 
         expect(displayResponseWithLineNumbersForTab).not.toHaveBeenCalled();
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
     });
 
     test('an mqtt disconnect for an unknown tab renders nothing', async () => {
@@ -96,7 +96,7 @@ describe('streaming handlers ignore events for tabs with no session', () => {
         });
 
         expect(displayResponseWithLineNumbersForTab).not.toHaveBeenCalled();
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
     });
 
     test('a live websocket tab still renders its open and message events', async () => {
@@ -113,7 +113,7 @@ describe('streaming handlers ignore events for tabs with no session', () => {
         });
         await new Promise((resolve) => setTimeout(resolve, 120));
 
-        expect(updateStatusDisplay).toHaveBeenCalledWith('WebSocket connected', 101);
+        expect(showHttpStatus).toHaveBeenCalledWith(101, '');
         expect(displayResponseWithLineNumbersForTab).toHaveBeenCalled();
         const rendered = displayResponseWithLineNumbersForTab.mock.calls.at(-1)[0];
         expect(rendered).toContain('RECEIVED');
@@ -153,12 +153,11 @@ describe('an MQTT send on a live connection', () => {
 
         await mqtt.handleMqttSend('mqtt://broker.test', { publishTopic: 't', payload: '1' });
         await handlers['mqtt-event']({ payload: { tabId: 'tab-m', broker: 'mqtt://broker.test', eventType: 'connect' } });
-        status.updateStatusDisplay.mockClear();
+        status.showHttpStatus.mockClear();
 
         await mqtt.handleMqttSend('mqtt://broker.test', { publishTopic: 't', payload: '2' });
 
-        const texts = status.updateStatusDisplay.mock.calls.map(call => call[0]);
-        expect(texts).not.toContain('MQTT connecting...');
+        expect(status.showHttpStatus).not.toHaveBeenCalled();
         expect(window.backendAPI.mqtt.publish).toHaveBeenCalledTimes(2);
         tabController = null;
         bindTabController(null);

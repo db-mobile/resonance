@@ -6,7 +6,7 @@ jest.mock('../../src/modules/ui/Toast.js', () => ({
 
 describe('CollectionService exports, opening and row saves', () => {
     let repository;
-    let statusDisplay;
+    let notifier;
     let service;
 
     beforeEach(() => {
@@ -17,8 +17,8 @@ describe('CollectionService exports, opening and row saves', () => {
             savePersistedHeaders: jest.fn().mockResolvedValue(undefined),
             exportOpenApi: jest.fn().mockResolvedValue({ success: true })
         };
-        statusDisplay = { update: jest.fn() };
-        service = new CollectionService(repository, {}, statusDisplay);
+        notifier = { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() };
+        service = new CollectionService(repository, {}, notifier);
     });
 
     describe('exportCollectionAsOpenApi', () => {
@@ -31,17 +31,13 @@ describe('CollectionService exports, opening and row saves', () => {
             expect(repository.exportOpenApi).toHaveBeenNthCalledWith(2, 'c1', 'json');
             expect(yaml).toEqual({ success: true });
             expect(json).toEqual({ success: true, skipped: { count: 2 } });
-            expect(statusDisplay.update.mock.calls).toEqual([
-                ['Exporting collection...', null],
-                ['Collection exported successfully to YAML', null],
-                ['Exporting collection...', null],
-                ['Collection exported successfully to JSON (2 items skipped)', null]
+            expect(notifier.success.mock.calls).toEqual([
+                ['Collection exported successfully to YAML'],
+                ['Collection exported successfully to JSON (2 items skipped)']
             ]);
         });
 
         test('skipped requests are named by reason in a warning toast', async () => {
-            const toast = { warning: jest.fn(), success: jest.fn() };
-            service = new CollectionService(repository, {}, statusDisplay, toast);
             const duplicates = Array.from({ length: 7 }, (_, index) => ({ name: `Dup ${index + 1}`, reason: 'duplicate_path' }));
             repository.exportOpenApi.mockResolvedValue({
                 success: true,
@@ -50,69 +46,55 @@ describe('CollectionService exports, opening and row saves', () => {
 
             await service.exportCollectionAsOpenApi('c1', 'json');
 
-            expect(toast.warning).toHaveBeenCalledTimes(1);
-            expect(toast.warning).toHaveBeenCalledWith(
+            expect(notifier.warning).toHaveBeenCalledTimes(1);
+            expect(notifier.warning).toHaveBeenCalledWith(
                 'Not exported, OpenAPI cannot describe them: "Live Feed". '
                 + 'Not exported, another request already uses the same method and path: '
                 + '"Dup 1", "Dup 2", "Dup 3", "Dup 4", "Dup 5", and 2 more.'
             );
+            expect(notifier.success).not.toHaveBeenCalled();
         });
 
         test('an export without skipped requests raises no warning', async () => {
-            const toast = { warning: jest.fn(), success: jest.fn() };
-            service = new CollectionService(repository, {}, statusDisplay, toast);
 
             await service.exportCollectionAsOpenApi('c1', 'json');
 
-            expect(toast.warning).not.toHaveBeenCalled();
+            expect(notifier.warning).not.toHaveBeenCalled();
         });
 
         test('a cancelled export returns the cancelled shape', async () => {
             repository.exportOpenApi.mockResolvedValue({ cancelled: true });
 
             expect(await service.exportCollectionAsOpenApi('c1', 'json')).toEqual({ success: false, cancelled: true });
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('Export cancelled', null);
+            expect(notifier.success).not.toHaveBeenCalled();
+            expect(notifier.error).not.toHaveBeenCalled();
         });
 
         test('an unsuccessful result or a thrown error is reported and rethrown', async () => {
             repository.exportOpenApi.mockResolvedValue({ success: false });
             await expect(service.exportCollectionAsOpenApi('c1', 'json')).rejects.toThrow('Export failed');
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('Export error: Export failed', null);
+            expect(notifier.error).toHaveBeenLastCalledWith('Export error: Export failed');
 
             repository.exportOpenApi.mockRejectedValue(new Error('disk'));
             await expect(service.exportCollectionAsOpenApi('c1', 'json')).rejects.toThrow('disk');
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('Export error: disk', null);
+            expect(notifier.error).toHaveBeenLastCalledWith('Export error: disk');
         });
     });
 
     describe('openExistingCollection', () => {
-        test('reports the opened count', async () => {
+        test('returns the outcome and leaves the message to the caller', async () => {
             const result = await service.openExistingCollection('/p');
 
             expect(result).toEqual({ opened: [{ id: 'a' }, { id: 'b' }] });
-            expect(statusDisplay.update.mock.calls).toEqual([
-                ['Opening collection...', null],
-                ['Opened 2 collections', null]
-            ]);
+            expect(notifier.success).not.toHaveBeenCalled();
         });
 
-        test('uses the singular and clears the status when nothing opened', async () => {
-            repository.openExisting.mockResolvedValue({ opened: [{ id: 'a' }] });
-            await service.openExistingCollection('/p');
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('Opened 1 collection', null);
-
-            repository.openExisting.mockResolvedValue({ opened: [] });
-            await service.openExistingCollection('/p');
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('', null);
-        });
-
-        test('wraps string and Error failures and clears the status', async () => {
+        test('wraps string and Error failures', async () => {
             repository.openExisting.mockRejectedValue('plain failure');
             await expect(service.openExistingCollection('/p')).rejects.toThrow('plain failure');
 
             repository.openExisting.mockRejectedValue(new Error('typed'));
             await expect(service.openExistingCollection('/p')).rejects.toThrow('typed');
-            expect(statusDisplay.update).toHaveBeenLastCalledWith('', null);
         });
     });
 

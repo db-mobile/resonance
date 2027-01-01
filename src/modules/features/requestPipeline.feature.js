@@ -16,7 +16,7 @@ import { HeaderAutocomplete } from '../ui/HeaderAutocomplete.js';
  * @param {Object} deps
  * @param {Object} deps.backendAPI
  * @param {Object|null} [deps.secretStore]
- * @param {Object|null} [deps.statusDisplay]
+ * @param {Object|null} [deps.notifier]
  * @param {Object} deps.collectionRepository
  * @param {Object} deps.environmentRepository
  * @param {Object} deps.mockServerService
@@ -29,7 +29,7 @@ import { HeaderAutocomplete } from '../ui/HeaderAutocomplete.js';
 export function createRequestPipeline({
     backendAPI,
     secretStore = null,
-    statusDisplay = null,
+    notifier = null,
     collectionRepository,
     environmentRepository,
     mockServerService,
@@ -39,7 +39,7 @@ export function createRequestPipeline({
     scripts = null
 }) {
     const variableRepository = new VariableRepository(backendAPI, secretStore);
-    const variableService = new VariableService(variableRepository, new VariableProcessor(), statusDisplay, environmentRepository);
+    const variableService = new VariableService(variableRepository, new VariableProcessor(), notifier, environmentRepository);
     const requestBuilder = new RequestBuilderService(() => variableService, () => collectionRepository);
     return new RequestPipeline({
         backendAPI,
@@ -62,7 +62,7 @@ export const requestPipelineFeature = {
         const pipeline = createRequestPipeline({
             backendAPI: ctx.backendAPI,
             secretStore: ctx.secretStore,
-            statusDisplay: ctx.statusDisplay,
+            notifier: ctx.toast,
             collectionRepository: ctx.get('collectionRepository'),
             environmentRepository: ctx.get('environmentRepository'),
             mockServerService: ctx.get('mockServerService'),

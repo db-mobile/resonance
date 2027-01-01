@@ -4,7 +4,7 @@ jest.mock('../../src/modules/response/responseView.js', () => ({
     clearResponseDisplayForTab: jest.fn()
 }));
 jest.mock('../../src/modules/response/statusDisplay.js', () => ({
-    updateStatusDisplay: jest.fn(),
+    showHttpStatus: jest.fn(), clearHttpStatus: jest.fn(),
     updateResponseTime: jest.fn(),
     updateResponseSize: jest.fn()
 }));
@@ -16,7 +16,7 @@ jest.mock('../../src/modules/state/settingsCache.js', () => ({ resolveRequestSet
 jest.mock('../../src/modules/request/requestBodyHelper.js', () => ({ getRequestBodyContent: jest.fn() }));
 
 import { clearResponseDisplayForTab, displayResponseWithLineNumbersForTab } from '../../src/modules/response/responseView.js';
-import { updateStatusDisplay } from '../../src/modules/response/statusDisplay.js';
+import { showHttpStatus } from '../../src/modules/response/statusDisplay.js';
 import { resolveTlsOptions } from '../../src/modules/core/tlsOptions.js';
 import { resolveRequestSettings } from '../../src/modules/state/settingsCache.js';
 import { getRequestBodyContent } from '../../src/modules/request/requestBodyHelper.js';
@@ -261,7 +261,6 @@ describe('WebSocket connection lifecycle', () => {
 
         expect(toast.error).toHaveBeenCalledTimes(1);
         expect(toast.error).toHaveBeenCalledWith(`WebSocket error: ${message}`);
-        expect(updateStatusDisplay).not.toHaveBeenCalledWith(expect.stringContaining(message), null);
         expect(await transcript()).toContain(message);
         expect(isWebSocketLive('tab-1')).toBe(false);
     });
@@ -352,7 +351,7 @@ describe('WebSocket connection lifecycle', () => {
         }
 
         expect(getWebSocketState('tab-1')).toBe('connecting');
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
         expect(toast.error).not.toHaveBeenCalled();
     });
 
@@ -375,7 +374,7 @@ describe('WebSocket connection lifecycle', () => {
 
         expect(window.backendAPI.websocket.close).toHaveBeenCalledWith('tab-1', connection.connectionId);
         expect(displayResponseWithLineNumbersForTab).not.toHaveBeenCalled();
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
         expect(toast.error).not.toHaveBeenCalled();
     });
 
@@ -386,13 +385,13 @@ describe('WebSocket connection lifecycle', () => {
         tabController.service.getActiveTabId.mockResolvedValue('tab-2');
         gate.resolve({ verifySsl: true });
         await connecting;
-        updateStatusDisplay.mockClear();
+        showHttpStatus.mockClear();
         await emit('open');
 
         expect(connection.tabId).toBe('tab-1');
         expect(getWebSocketState('tab-1')).toBe('open');
         expect(getWebSocketState('tab-2')).toBe('closed');
-        expect(updateStatusDisplay).not.toHaveBeenCalled();
+        expect(showHttpStatus).not.toHaveBeenCalled();
     });
 
     test.each([1005, 1006, 4001])('preserves the reported close code %i and reason', async (code) => {
@@ -400,7 +399,7 @@ describe('WebSocket connection lifecycle', () => {
         await emit('open');
         await emit('close', { code, reason: 'Server reason' });
 
-        expect(updateStatusDisplay).toHaveBeenLastCalledWith(`WebSocket closed (${code})`, null);
+        expect(showHttpStatus).toHaveBeenLastCalledWith(null, '');
         expect(await transcript()).toContain(`CLOSED ${code} Server reason`);
         expect(isWebSocketLive('tab-1')).toBe(false);
     });
@@ -434,7 +433,7 @@ describe('WebSocket connection lifecycle', () => {
         expect(text).toContain('EVENT ask [ack #4 requested]');
         expect(text).toContain('EMIT echo [ack #0]\n[\n  "hi"\n]');
         expect(text).toContain('ACK #0\n[\n  "hi back"\n]');
-        expect(updateStatusDisplay).toHaveBeenLastCalledWith('Socket.IO message received', 101);
+        expect(showHttpStatus).toHaveBeenLastCalledWith(101, '');
     });
 
     test('a failed emit preparation is reported without calling the backend', async () => {

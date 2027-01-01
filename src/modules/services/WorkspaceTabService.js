@@ -3,16 +3,16 @@
  * @module services/WorkspaceTabService
  */
 
-
+import { logger } from '../core/logger.js';
 
 export class WorkspaceTabService {
     /**
      * @param {WorkspaceTabRepository} repository
-     * @param {IStatusDisplay} statusDisplay
+     * @param {Object} notifier
      */
-    constructor(repository, statusDisplay) {
+    constructor(repository, notifier) {
         this.repository = repository;
-        this.statusDisplay = statusDisplay;
+        this.notifier = notifier;
     }
 
     /**
@@ -24,7 +24,7 @@ export class WorkspaceTabService {
         try {
             return await work();
         } catch (error) {
-            this.statusDisplay?.update(label, null);
+            logger.scope('workspace-tabs').error(label, error);
             throw error;
         }
     }
@@ -106,7 +106,7 @@ export class WorkspaceTabService {
             }
 
             if (tabs.length === 1) {
-                this.statusDisplay?.update('Cannot close the last tab', null);
+                this.notifier?.error('Cannot close the last tab');
                 return null;
             }
 

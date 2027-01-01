@@ -53,12 +53,12 @@ serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng.workspace = true
 # Validate user-provided schemas locally; no HTTP/file retrieval or extra TLS provider.
-jsonschema = { version = "0.65", default-features = false, features = ["idna"] }
+jsonschema = { version = "0.67", default-features = false, features = ["idna"] }
 # Local response queries (no script evaluation or external document retrieval).
 serde_json_path = "0.7"
 sxd-document = "0.3"
 sxd-xpath = "0.4"
-quick-xml = "0.42"
+quick-xml = "0.43"
 
 # Mock server
 axum.workspace = true

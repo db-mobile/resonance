@@ -17,7 +17,7 @@ describe('SchemaController stale-context saves', () => {
         };
         controller = new SchemaController({
             repository,
-            statusDisplay: { update: jest.fn() }
+            notifier: { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() }
         });
         editor = {
             getSchema: jest.fn(() => ({ marker: 'schema-A' })),

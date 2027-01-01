@@ -39,7 +39,6 @@ describe('CollectionRequestPersistenceService protocol routing', () => {
         service = new CollectionRequestPersistenceService({
             repository,
             collectionService: { saveBodyState: jest.fn() },
-            statusDisplay: { update: jest.fn() },
             refreshCollections: jest.fn(),
             formReader: new RequestFormReader({ authManager: { getAuthConfig: () => ({ type: 'none', config: {} }) } })
         });

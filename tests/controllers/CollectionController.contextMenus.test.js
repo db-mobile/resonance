@@ -1,11 +1,16 @@
 import { CollectionController } from '../../src/modules/controllers/CollectionController.js';
 import { endpointKey } from '../../src/modules/collections/collectionTree.js';
+import { toast } from '../../src/modules/ui/Toast.js';
+
+jest.mock('../../src/modules/ui/Toast.js', () => ({
+    toast: { success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn() }
+}));
 
 const ROUTED = [
     'handleNewRequest', 'handleNewFolder', 'handleRunRequests', 'handleVariables', 'handleCollectionAuth',
     'handleExportOpenApiJson', 'handleExportOpenApiYaml', 'handleGenerateDocumentation',
     'handleRename', 'handleReveal', 'handleClose', 'handleDelete', 'handleTogglePinned', 'handleRenameRequest', 'handleEditTags', 'handleDuplicateRequest',
-    'handleMoveRequest', 'handleDeleteRequest', 'handleRenameFolder', 'handleFolderAuth', 'handleDeleteFolder',
+    'handleMoveRequest', 'handleDeleteRequest', 'handleOpenInNewTab', 'handleCopyAsCurl', 'handleRenameFolder', 'handleFolderAuth', 'handleDeleteFolder',
     'handleNewCollection', 'handleNewRequestInEmptySpace'
 ];
 
@@ -66,9 +71,13 @@ describe('request context menu', () => {
         await controller.handleEndpointContextMenu(event(), collection, endpoint);
 
         expect(keysOf(controller)).toEqual([
-            'context_menu.pin_request', 'context_menu.rename_request', 'context_menu.edit_tags', 'context_menu.duplicate_request',
-            'context_menu.move_request', 'context_menu.delete_request'
+            'context_menu.open_in_new_tab', 'context_menu.pin_request', 'context_menu.rename_request', 'context_menu.edit_tags',
+            'context_menu.duplicate_request', 'context_menu.copy_as_curl', 'context_menu.move_request', 'context_menu.delete_request'
         ]);
+        click(controller, 'context_menu.open_in_new_tab');
+        expect(controller.handleOpenInNewTab).toHaveBeenCalledWith(collection, endpoint);
+        click(controller, 'context_menu.copy_as_curl');
+        expect(controller.handleCopyAsCurl).toHaveBeenCalledWith(collection, endpoint);
         click(controller, 'context_menu.pin_request');
         expect(controller.handleTogglePinned).toHaveBeenCalledWith(collection, endpoint);
         click(controller, 'context_menu.edit_tags');
@@ -85,8 +94,77 @@ describe('request context menu', () => {
         await controller.handleEndpointContextMenu(event(), { ...collection, folders: [] }, endpoint);
 
         expect(keysOf(controller)).toEqual([
-            'context_menu.unpin_request', 'context_menu.rename_request', 'context_menu.edit_tags', 'context_menu.duplicate_request', 'context_menu.delete_request'
+            'context_menu.open_in_new_tab', 'context_menu.unpin_request', 'context_menu.rename_request', 'context_menu.edit_tags',
+            'context_menu.duplicate_request', 'context_menu.copy_as_curl', 'context_menu.delete_request'
         ]);
+    });
+
+    test('uses separate icons for Rename and Edit Tags', async () => {
+        const controller = makeController();
+        await controller.handleEndpointContextMenu(event(), collection, endpoint);
+
+        const icon = (key) => items(controller).find((item) => item.translationKey === key).iconClass;
+        expect(icon('context_menu.edit_tags')).toBe('icon-tag');
+        expect(icon('context_menu.rename_request')).not.toBe('icon-tag');
+    });
+
+    test.each(['websocket', 'sse', 'grpc', 'mqtt'])('offers no Copy as cURL for a %s request', async (protocol) => {
+        const controller = makeController();
+        await controller.handleEndpointContextMenu(event(), collection, { ...endpoint, protocol });
+
+        expect(keysOf(controller)).not.toContain('context_menu.copy_as_curl');
+    });
+
+    test('offers Copy as cURL for a GraphQL request', async () => {
+        const controller = makeController();
+        await controller.handleEndpointContextMenu(event(), collection, { ...endpoint, protocol: 'graphql' });
+
+        expect(keysOf(controller)).toContain('context_menu.copy_as_curl');
+    });
+});
+
+describe('request context menu actions', () => {
+    function makeActionController(endpointLoaderService) {
+        const controller = Object.create(CollectionController.prototype);
+        controller.endpointLoaderService = endpointLoaderService;
+        return controller;
+    }
+
+    beforeEach(() => {
+        toast.success.mockClear();
+        toast.error.mockClear();
+    });
+
+    test('Open in New Tab loads the request with the newTab option', async () => {
+        const loader = { handleEndpointClick: jest.fn().mockResolvedValue(undefined) };
+        await makeActionController(loader).handleOpenInNewTab(collection, endpoint);
+
+        expect(loader.handleEndpointClick).toHaveBeenCalledWith(collection, endpoint, { newTab: true });
+    });
+
+    test('Copy as cURL writes the command to the clipboard and shows one success toast', async () => {
+        const writeText = jest.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const loader = { buildCurlCommand: jest.fn().mockResolvedValue("curl 'https://x.test/pets'") };
+
+        await makeActionController(loader).handleCopyAsCurl(collection, endpoint);
+
+        expect(writeText).toHaveBeenCalledWith("curl 'https://x.test/pets'");
+        expect(toast.success).toHaveBeenCalledTimes(1);
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test('Copy as cURL reports a failure with one error toast and copies nothing', async () => {
+        const writeText = jest.fn();
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const loader = { buildCurlCommand: jest.fn().mockRejectedValue(new Error('Variable processing error: boom')) };
+
+        await makeActionController(loader).handleCopyAsCurl(collection, endpoint);
+
+        expect(writeText).not.toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledTimes(1);
+        expect(toast.error.mock.calls[0][0]).toContain('boom');
     });
 });
 

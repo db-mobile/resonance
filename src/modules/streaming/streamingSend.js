@@ -5,7 +5,6 @@
 
 import { urlInput } from '../core/domElements.js';
 import { toast } from '../ui/Toast.js';
-import { updateStatusDisplay } from '../response/statusDisplay.js';
 import { parseKeyValuePairs } from '../request/keyValueManager.js';
 import { resolveRequestPipeline } from '../request/requestServices.js';
 import { scheduleEndpointSave } from '../request/endpointSave.js';
@@ -57,7 +56,7 @@ export async function runStreamingSend(protocolId, { useAuth, buildPayload, send
 
     const prepared = await prepareStreamingSend(protocolId, useAuth);
     if (!prepared.ok) {
-        updateStatusDisplay(prepared.error, null);
+        toast.error(prepared.error);
         return;
     }
 
@@ -67,7 +66,6 @@ export async function runStreamingSend(protocolId, { useAuth, buildPayload, send
             payload = buildPayload(prepared);
         } catch (error) {
             toast.error(error.message);
-            updateStatusDisplay(error.message, null);
             return;
         }
     }

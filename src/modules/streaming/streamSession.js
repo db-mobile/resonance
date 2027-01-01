@@ -1,18 +1,18 @@
 import { getVisibleTabId, hasTabs, isTabCurrentlyActive, updateTab } from '../state/activeTab.js';
 import { displayResponseWithLineNumbersForTab } from '../response/responseView.js';
-import { updateResponseSize, updateResponseTime, updateStatusDisplay } from '../response/statusDisplay.js';
+import { showHttpStatus, updateResponseSize, updateResponseTime } from '../response/statusDisplay.js';
 import { debounce } from '../utils/debounce.js';
 import { notifyStreamStateChanged, registerStreamSource } from './streamState.js';
 
 /**
  * @param {string|null} tabId
- * @param {string} text
  * @param {number|null} [status]
+ * @param {string} [statusText]
  * @returns {Promise<void>}
  */
-export async function showStatusIfActive(tabId, text, status = null) {
+export async function showHttpStatusIfActive(tabId, status = null, statusText = '') {
     if (await isTabCurrentlyActive(tabId)) {
-        updateStatusDisplay(text, status);
+        showHttpStatus(status, statusText);
         updateResponseTime(null);
         updateResponseSize(null);
     }
@@ -139,8 +139,8 @@ export class StreamSession {
         this._renderStates.delete(tabId);
     }
 
-    async updateStatus(tabId, text, status = null) {
-        await showStatusIfActive(tabId, text, status);
+    async showHttpStatus(tabId, status = null) {
+        await showHttpStatusIfActive(tabId, status);
     }
 
     /** Empty the log without changing the connection or allowing queued work to restore old entries. */

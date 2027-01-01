@@ -128,7 +128,7 @@ export const PROTOCOLS = Object.freeze({
         requestTabs: Object.freeze([
             'path-params', 'query-params', 'headers', 'body', 'scripts', 'authorization', 'schema', 'examples'
         ]),
-        defaultTab: 'path-params',
+        defaultTab: 'query-params',
         bodyModes: null,
         responseTabSet: 'http',
         persisted: Object.freeze(capabilities({

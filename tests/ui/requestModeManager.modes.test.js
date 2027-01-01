@@ -26,7 +26,7 @@ const MODES = [
 const EXPECTED = {
     [RequestMode.HTTP]: {
         tabs: ['path-params', 'query-params', 'headers', 'body', 'scripts', 'authorization', 'schema', 'examples'],
-        defaultTab: 'path-params',
+        defaultTab: 'query-params',
         methodSelect: true,
         sharedUrlBar: true,
         urlSection: null,
@@ -217,7 +217,7 @@ describe('tab fallback only fires when the active tab goes away', () => {
         document.querySelector('.tab-button[data-tab="grpc-metadata"]').click();
 
         setRequestMode(RequestMode.HTTP);
-        expect(activeRequestTab()).toBe('path-params');
+        expect(activeRequestTab()).toBe('query-params');
     });
 
     test('a tab both modes share is kept across WebSocket -> SSE', () => {

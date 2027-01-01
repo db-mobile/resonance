@@ -7,7 +7,7 @@ function makeService({ folder = null, folderAuth = null, collectionAuth = null, 
         getFolderAuthConfig: jest.fn().mockResolvedValue(folderAuth),
         getCollectionAuthConfig: jest.fn().mockResolvedValue(collectionAuth)
     };
-    return { service: new CollectionService(repository, {}, { update: jest.fn() }), repository };
+    return { service: new CollectionService(repository, {}, { error: jest.fn(), success: jest.fn(), info: jest.fn(), warning: jest.fn() }), repository };
 }
 
 describe('CollectionService.getInheritedAuthInfo', () => {
